@@ -681,3 +681,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Tool: Codex, GitHub Actions, Node.js and the published scorer.
 - Changed: Configured the live workflow for Gemini 3.5 Flash-Lite, capped calls at 60 per run and 16 per problem, and paced both datasets at six seconds between requests. Added provider HTTP status to evaluation logs and recorded the same-commit comparison procedure.
 - Rejected: Kept CI on a separate Free tier credential from Azure and used the unchanged scorer and labels. Kept live dispatch manual while the key and pilot results are pending.
+
+## 2026-11-30 — PA4 gate rollout and marking entry point
+
+- Tool: Codex, Node.js, Docker and the published scorer.
+- Changed: Added a repository variable to activate the live check on pull requests after validation. Added the held-out Docker command and ignored the separate marking credential file.
+- Rejected: Kept live eval disabled on PRs pending pilot evidence. Fork PRs never run the credentialed steps, and the `pull_request` workflow has read-only permissions.
+- Validation: `npm run check` passed under Node 22 in a container with external networking disabled. The checker image generated 102 dev predictions offline, identical to the local CLI output. The published scorer and labels still match the rubric hashes. Offline dev and custom failed the recall and unsure thresholds. GitHub confirmed the secret name, but a repository push failed in this session, so no live pilot evidence was generated.

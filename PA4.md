@@ -49,9 +49,10 @@ Workflow chạy một job live tại một thời điểm, giới hạn 60 reque
 
 1. Chạy workflow thủ công trên commit cần đo. Kiểm đủ 102 predictions dev và 20 custom. Lưu predictions, báo cáo scorer và call log dưới artifact `pa4-eval-output`. `run.json` ghi SHA, cấu hình, số lượt gọi, lỗi HTTP, timeout và cost Gemini theo billing tier đã xác nhận.
 2. Lấy ba artifact từ ba lượt trên cùng SHA và cấu hình. Chạy `node scripts/pa4-compare-eval.mjs <run-1> <run-2> <run-3>` để lấy số cặp đổi verdict, recall và unsure thấp nhất/cao nhất. Ghi kết quả và chi phí của một lượt vào báo cáo. Tách lỗi quota/provider khỏi phân tích chất lượng checker.
-3. Khi cả ba lượt đạt 0 wrongful deductions, recall ≥ 90% và unsure ≤ 20%, bật `eval-gate` bắt buộc cho các PR nội bộ tin cậy và lưu bằng chứng một PR bị gate chặn cùng commit sửa checker. PR từ fork chạy kiểm tra offline và cần một nhánh nội bộ đã review để chạy gate có secret.
+3. Khi cả ba lượt đạt 0 wrongful deductions, recall ≥ 90% và unsure ≤ 20%, đặt biến repository `PA4_EVAL_GATE_ENABLED=1`. Mở hoặc cập nhật một PR nội bộ để xác minh check `eval-gate` chạy trên PR. Sau đó chọn check từ GitHub Actions trong branch protection của `main` và lưu bằng chứng một PR bị gate chặn cùng commit sửa checker.
+4. PR từ fork chạy CI offline. Khi bật live gate, check `eval-gate` của PR từ fork thất bại với hướng dẫn cho maintainer. Maintainer kiểm tra thay đổi, gồm workflow và script CI, rồi mở PR từ nhánh nội bộ đã review để chạy live với secret.
 
-Checker hiện gọi `generativelanguage.googleapis.com`. Held-out dùng cùng CLI và biến môi trường riêng do nhóm cung cấp. Nộp `marking.env` riêng trên Classroom, cạnh ZIP.
+Checker hiện gọi `generativelanguage.googleapis.com` qua HTTPS. Dùng cùng CLI và biến môi trường riêng cho held-out. [Lệnh build và chạy container](README.md#pa4-held-out-checker). Nộp `marking.env` riêng trên Classroom, cạnh ZIP.
 
 ## Where we stop it
 

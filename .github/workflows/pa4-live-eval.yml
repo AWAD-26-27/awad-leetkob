@@ -2,19 +2,26 @@ name: PA4 live evaluation
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
 
-concurrency:
-  group: pa4-live-eval
-  cancel-in-progress: false
-
 jobs:
   eval-gate:
+    if: github.event_name == 'workflow_dispatch' || vars.PA4_EVAL_GATE_ENABLED == '1'
+    concurrency:
+      group: pa4-live-eval
+      cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
+      - name: Require a reviewed branch in this repository for live eval
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo '::error::Fork PRs run the offline CI. A maintainer must review and mirror this change to an internal PR for the live eval.'
+          exit 1
       - uses: actions/checkout@v6
         with:
           persist-credentials: false

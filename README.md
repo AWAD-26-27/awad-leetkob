@@ -60,7 +60,7 @@ After `npm ci`, run from the repository root:
 
 For browser testing, install Playwright Chromium once via `npx playwright install chromium`, then run `npm run e2e`.
 
-[CI](.github/workflows/ci.yml) runs on PRs into `main`, pushes to `main`, and tags matching `pa3`; jobs use Node 22 on `ubuntu-latest`.
+[CI](.github/workflows/ci.yml) runs on PRs into `main`, pushes to `main`, and the `pa3` and `pa4` tags. Jobs use Node 22 on `ubuntu-latest`.
 
 **Current Test Status:** The automated suite runs **64 unit tests** and **58 contract tests** (**122 automated tests passing 100%**). All RFC 7807 problem details, role boundaries, idempotent publish retries, and student privacy invariants are rigorously verified.
 
@@ -86,6 +86,21 @@ The live run wrote all 102 predictions and attempted 47 semantic calls at USD 0 
 MODEL_OFF=1 node src/checker/cli.js eval/dev /tmp/leetkob-predictions.jsonl
 docker build -f checker.Dockerfile -t leetkob-checker:pa3 .
 ```
+
+## PA4 held-out checker
+
+Build the checker image with `checker.Dockerfile`. Run the following commands as a regular user from the repo root with the dataset directory at `held-out/`.
+
+```sh
+docker build -f checker.Dockerfile -t leetkob-checker:pa4 .
+mkdir -p "$PWD/marking-output"
+docker run --rm --user "$(id -u):$(id -g)" --env-file /path/to/marking.env \
+  --mount "type=bind,source=$PWD/held-out,target=/data,readonly" \
+  --mount "type=bind,source=$PWD/marking-output,target=/output" \
+  leetkob-checker:pa4 /data /output/predictions.jsonl
+```
+
+The model host is `generativelanguage.googleapis.com` (HTTPS port 443). Supply `GEMINI_API_KEY`, `GEMINI_MODEL`, `MAX_MODEL_CALLS_PER_LAB` and, when pacing is needed, `CHECKER_MODEL_INTERVAL_MS` in `marking.env`. Use a dedicated marking key and attach the file separately on Classroom. The CLI takes the same dataset and output arguments outside Docker. See [PA4.md](PA4.md) for eval and submission evidence.
 
 ## Submission
 
