@@ -709,3 +709,31 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Recorded all three passing runs at `e7e87b6`, the per-run cost, the verdict differences and the recall and unsure ranges in `PA4.md`.
 - Rejected: Used the same checker SHA, model configuration, labels and scorer for all three runs. Kept the manual red pilot separate from required-PR evidence.
 - Validation: Re-scoring both datasets matched each artifact. Dev recall ranged from 97.3% to 100%, with no wrongful deductions or unsure verdicts and one pair whose verdict changed. Custom recall was 100% with no verdict changes. Each run recorded 57 successful HTTP 200 calls and USD 0 in provider cost.
+
+## 2026-11-30 — PA4 required eval gate evidence
+
+- Tool: Codex, Git remote refs, the PR screenshot and the linked GitHub Actions check.
+- Changed: Added the PR #30 screenshot and the required-check evidence to `PA4.md`, with links to the failed job, the checker fix and the passing PR #29.
+- Rejected: Kept the evaluation data and scorer unchanged. The screenshot documents the blocked PR; the manual pilot remains separate evidence for the checker regression.
+- Validation: The screenshot shows `eval-gate` failed and marked Required while the other three checks passed and Merge was disabled. Git refs confirmed PR #30 at `c453d23`, PR #29 at `0402566`, and `main` at `8e84bd4`. The Azure checkout was at `430d511` when checked over SSH. The rollout attempt stopped at DNS lookup, so deployment, HTTPS smoke and reboot are pending.
+
+## 2026-11-30 — PA4 Azure rollout
+
+- Tool: Codex, terminal output from the Azure release and HTTPS smoke scripts, Git remote refs and SSH.
+- Changed: Recorded the release at `8e84bd4` and the [HTTPS smoke result](evidence/pa4-deployment/azure-https-smoke.json) for lab #20 and submission #27.
+- Rejected: Used a disposable demo lab and a hard-rule constraint so the public smoke consumed zero model requests.
+- Validation: The release backup passed its SQLite integrity and SHA-256 checks. PM2 restarted both processes and saved the process list. Five demo logins worked over HTTPS, the submission reached `Accepted`, and Publish returned `409/403/404` before review and `200` after review. SSH confirmed Azure at `8e84bd4`. Reboot recovery remains pending.
+
+## 2026-11-30 — PA4 Azure reboot recovery
+
+- Tool: Codex, the Azure reboot check and the resulting terminal log.
+- Changed: Recorded the post-reboot recovery proof under `evidence/pa4-deployment/` and updated `PA4.md` with the deployment and verification status.
+- Rejected: Used only the checks that establish automatic recovery and public HTTPS health.
+- Validation: The boot ID changed, PM2 started automatically, and both web and worker were online. The script reported HTTP 200 for both loopback health and public HTTPS. [Recovery log](evidence/pa4-deployment/azure-reboot.txt)
+
+## 2026-11-30 — PA4 defensive review
+
+- Tool: Codex, the PA4 rubric and project brief, Node 22, Docker and Gitleaks.
+- Changed: Recorded the post-reboot deployment proof and linked the sandbox, guardrail, worker and Publish checks from `PA4.md`.
+- Rejected: Kept the secret scan unfiltered. The one redacted alert matched a documented local demo auth fixture in `docs/handoff-worker.md`, with its value confirmed against the seeded fixtures. The public smoke test used session-only authentication.
+- Validation: `npm run check` passed on Node 22. A scan of the checked-out tracked source and evidence and 74 commits in local refs reported the same demo-token match. SSH confirmed Azure at `8e84bd4` with both PM2 processes online.

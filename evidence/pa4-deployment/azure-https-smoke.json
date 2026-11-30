@@ -1,0 +1,13 @@
+{
+  "lab": 20,
+  "submission": 27,
+  "demoAccounts": 5,
+  "states": ["queued", "judging", "judged"],
+  "judgeVerdict": "Accepted",
+  "hardRule": "pass",
+  "crossClassQueueStatus": 404,
+  "peerSubmissionStatus": 404,
+  "modelRequests": 0,
+  "publishStatusesBeforeReview": [409, 403, 404],
+  "publishAfterReview": 200
+}

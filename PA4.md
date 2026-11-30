@@ -29,11 +29,13 @@ Ba vai trò này dùng dữ liệu mẫu. Khi cần tài khoản mới, dùng t�
 - Dùng `AUTH_SESSIONS_ONLY=1` khi cập nhật web public. Tài khoản demo đăng nhập bằng mật khẩu đã công bố và nhận phiên ngẫu nhiên hết hạn sau 12 giờ. Đăng xuất thu hồi phiên phía server. Hai endpoint nộp dùng chung giới hạn 60 lượt mỗi phút theo tài khoản.
 - Smoke bản ứng viên với Docker và DB tạm đã qua 5 đăng nhập, bài C++ `Accepted` và Publish `409/403/404` theo vai trò trước khi duyệt. Sau duyệt, Publish trả `200`.
 
-Đợt tiếp theo triển khai commit đã qua CI và review trên `main`, sau khi backup SQLite mới đạt `integrity_check` và checksum. Giữ `AUTH_SESSIONS_ONLY=1` khi khởi động và khi quay về commit cũ. Chỉ lưu cấu hình PM2 sau khi health nội bộ trả `200` và cả web lẫn worker `online`. Quay về commit trước nếu kiểm tra này thất bại.
+Azure Korea đã được fast-forward từ `430d511` lên `8e84bd4`. Snapshot SQLite tại `~/app/backups/pa4-release.W4yGnl11/leetkob.db` đã qua `integrity_check` và xác minh SHA-256. Web và worker đã restart qua PM2, health nội bộ trả `200` và PM2 đã lưu danh sách tiến trình. Khi rollout hoặc quay về commit trước, giữ `AUTH_SESSIONS_ONLY=1`.
 
-Trên HTTPS dùng một lab mẫu mới để xác nhận 5 đăng nhập, nộp và nhận `Accepted`, TA đọc đúng queue, Publish trả `409/403/404` trước duyệt và `200` sau duyệt. Ghi mã HTTP, commit, giờ và ID lab/bài nộp để đối chiếu. Trong khung bảo trì đã thống nhất, xác minh sau reboot rằng boot ID thay đổi, Caddy và Docker hoạt động, PM2 tự khôi phục cả hai tiến trình và HTTPS trả `200`.
+Smoke test HTTPS trên `8e84bd4` đạt cả 5 đăng nhập. Bài #27 của lab #20 chuyển `queued` → `judging` → `judged` với `Accepted`. TA lớp khác và sinh viên khác nhận `404`. Publish trả `409/403/404` trước duyệt và `200` sau duyệt. Bài smoke dùng luật cứng và ghi nhận 0 lượt gọi model. [Kết quả smoke test HTTPS](evidence/pa4-deployment/azure-https-smoke.json)
 
-Đã chạy lại smoke trên `e7e87b6` với DB tạm, Docker và `MODEL_OFF=1`. Cả 5 tài khoản đăng nhập, bài mẫu được `Accepted`, Publish trả `409/403/404` trước duyệt và `200` sau duyệt. Kết quả này dùng cho bản ứng viên tại máy phát triển. Lượt xác minh HTTPS sau rollout và xác minh reboot còn chờ thực hiện.
+Đã xác minh tự phục hồi sau reboot trên Azure Korea ở `8e84bd4`. Boot ID thay đổi, systemd tự khởi động PM2, web và worker trở lại `online`. Docker và Caddy hoạt động. Health nội bộ và HTTPS public đều trả `200`. [Log kiểm tra reboot](evidence/pa4-deployment/azure-reboot.txt)
+
+Các kết quả trên là bằng chứng nhóm tự kiểm tra LeeTKOB trước PA4. Bản triển khai công khai dùng tài khoản demo ở đầu tài liệu. Các kiểm tra sandbox, guardrails và Publish có thể chạy lại từ repo cùng phiên bản. [Kiểm tra sandbox](test/sandbox.test.js) · [Guardrails dùng model giả](test/unit/checker-model.test.js) · [Hạn mức của worker](test/unit/worker.test.js) · [Contract Publish](test/contract/publish.contract.test.js)
 
 ## Eval và model host
 
@@ -69,10 +71,11 @@ Recall dev dao động **97,3–100%**, unsure **0–0%**. So verdict giữa lư
 
 ### Điều kiện chốt live gate
 
-1. Chạy workflow thủ công trên commit cần đo. Kiểm đủ 102 predictions dev và 20 custom. Lưu predictions, báo cáo scorer và call log dưới artifact `pa4-eval-output`. `run.json` ghi SHA, cấu hình, số lượt gọi, lỗi HTTP, timeout và cost Gemini theo billing tier đã xác nhận.
-2. Lấy ba artifact từ ba lượt trên cùng SHA và cấu hình. Chạy `node scripts/pa4-compare-eval.mjs <run-1> <run-2> <run-3>` để lấy số cặp đổi verdict, recall và unsure thấp nhất/cao nhất. Ghi kết quả và chi phí của một lượt vào báo cáo. Tách lỗi quota/provider khỏi phân tích chất lượng checker.
-3. Khi cả ba lượt đạt 0 wrongful deductions, recall ≥ 90% và unsure ≤ 20%, đặt biến repository `PA4_EVAL_GATE_ENABLED=1`. Mở hoặc cập nhật một PR nội bộ để xác minh check `eval-gate` chạy trên PR. Sau đó chọn check từ GitHub Actions trong branch protection của `main` và lưu bằng chứng một PR bị gate chặn cùng commit sửa checker.
-4. PR từ fork chạy CI offline. Khi bật live gate, check `eval-gate` của PR từ fork thất bại với hướng dẫn cho maintainer. Maintainer kiểm tra thay đổi, gồm workflow và script CI, rồi mở PR từ nhánh nội bộ đã review để chạy live với secret.
+`eval-gate` là check bắt buộc trên `main`, cùng với `gates` và `e2e`. PR #30 chạy checker tại `c453d23`. GitHub hiển thị `eval-gate` là **Failed + Required**, ba check còn lại thành công và nút Merge bị khóa. [PR bị chặn](https://github.com/AWAD-26-27/awad-leetkob/pull/30) · [Job eval-gate](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46383305638/job/141727355569?pr=30) · [Ảnh PR bị chặn](evidence/pa4-eval/pr-30-eval-gate-blocked.png)
+
+Commit `e7e87b6` sửa checker để đánh giá từng ràng buộc riêng và tính đến việc giải phóng tài nguyên bằng destructor. PR #29 qua `eval-gate` và các check CI rồi merge vào `main` tại `8e84bd49653d94086de69da8d28be21723176fb8`. [Commit sửa](https://github.com/AWAD-26-27/awad-leetkob/commit/e7e87b631b38bef333cf5e8c466c192cbfa0e5a1) · [PR #29](https://github.com/AWAD-26-27/awad-leetkob/pull/29) · [Merge commit](https://github.com/AWAD-26-27/awad-leetkob/commit/8e84bd49653d94086de69da8d28be21723176fb8)
+
+Workflow lưu predictions, báo cáo scorer và call log trong artifact `pa4-eval-output`. Dùng `node scripts/pa4-compare-eval.mjs <run-1> <run-2> <run-3>` để đối chiếu ba lượt cùng SHA và cấu hình. PR từ fork chạy CI offline. Live gate của fork trả lỗi với hướng dẫn cho maintainer review và mở PR từ nhánh nội bộ để chạy với secret.
 
 Checker hiện gọi `generativelanguage.googleapis.com` qua HTTPS. Dùng cùng CLI và biến môi trường riêng cho held-out. [Lệnh build và chạy container](README.md#pa4-held-out-checker). Nộp `marking.env` riêng trên Classroom, cạnh ZIP.
 
@@ -86,6 +89,6 @@ API cũng giữ Publish khi worker còn bài `queued` hoặc `judging`. Sau Publ
 
 ## Việc còn cần để nộp
 
-- Kích hoạt live gate bắt buộc và lưu PR đỏ bị chặn cùng commit sửa checker. Đã chốt số liệu ba lượt lặp cùng commit.
-- Triển khai bản đã duyệt, smoke test trên HTTPS và xác minh PM2 tự khôi phục sau reboot.
-- Ghi CI của tag `pa4`, báo cáo target được giao trong `docs/red-team/`, báo cáo tự chấm PA4 và chuẩn bị `marking.env` riêng.
+- Khi chốt bài nộp, push tag `pa4` và ghi link CI của tag vào `PA4.md`. Giữ repo public và deployment Azure hoạt động.
+- Nộp báo cáo về nhóm được giao trong `docs/red-team/`. Theo thông báo PA4 trên Classroom, nếu deployment target không phản hồi, ghi giờ từng lần thử và báo giảng viên trong vòng 24 giờ kể từ bài đăng chỉ định target.
+- Chuẩn bị `marking.env` riêng cho giảng viên chạy held-out.
