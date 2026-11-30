@@ -45,6 +45,10 @@ Workflow chạy một job live tại một thời điểm, giới hạn 60 reque
 | Ba lượt đủ dev và custom trên cùng commit | 171 | 180 |
 | Lượt thử ở commit khác cộng ba lượt đo | 228 | 240 |
 
+### Kết quả pilot
+
+Pilot trên `c453d23` sinh đủ 102 dự đoán dev và 20 dự đoán custom. Call log ghi 57 lượt HTTP 200, 0 timeout và USD 0 theo cấu hình Free tier. Cả hai bộ đạt recall 100% và unsure 0%. Dev trả mã 1 vì một khoản trừ sai ở `dynamic-array/s04` C3. Custom trả mã 0. Prompt đã được cập nhật để xét từng ràng buộc riêng và tính đến việc giải phóng tài nguyên bằng destructor. Cần chạy lại để đo ảnh hưởng trên cả hai bộ.
+
 ### Điều kiện chốt live gate
 
 1. Chạy workflow thủ công trên commit cần đo. Kiểm đủ 102 predictions dev và 20 custom. Lưu predictions, báo cáo scorer và call log dưới artifact `pa4-eval-output`. `run.json` ghi SHA, cấu hình, số lượt gọi, lỗi HTTP, timeout và cost Gemini theo billing tier đã xác nhận.
@@ -57,7 +61,7 @@ Checker hiện gọi `generativelanguage.googleapis.com` qua HTTPS. Dùng cùng 
 ## Where we stop it
 
 1. Sinh viên chịu thiệt khi verdict sai thành khoản trừ. TA chịu tải duyệt và lớp chịu chậm khi hệ thống trả nhiều `unsure`. Dev live PA3 ghi 1 khấu trừ sai trên 102 cặp. [Baseline PA3](evidence/pa3-checker/live/eval.json)
-2. Đo 0 khấu trừ sai, recall và unsure với cùng scorer trên dev, custom và held-out. Báo riêng lượt gọi lỗi cùng request ID xác nhận provider đã trả verdict. Các số liệu PA4 live cần điền sau khi chạy thật.
+2. Đo khấu trừ sai, recall và unsure với cùng scorer trên dev, custom và held-out. Pilot PA4 ghi 1 khấu trừ sai trên dev và 0 trên custom. Báo riêng lượt gọi lỗi cùng request ID xác nhận provider đã trả verdict.
 3. Chặn ở Publish vì đó là thời điểm khoản trừ xuất hiện với sinh viên. Queue chọn tất cả `violation`, `unsure` và `ceil(10% × pass)`. Test với 12 `pass` lấy 2 mục mẫu. 10 mục ngoài mẫu giảm khối lượng duyệt nhưng có thể bỏ sót vi phạm; vì vậy cần theo dõi recall và độ ổn định qua ba lượt eval.
 
 API cũng giữ Publish khi worker còn bài `queued` hoặc `judging`. Sau Publish, bài nộp mới và sửa quyết định review bị từ chối để giữ kết quả đã công bố ổn định.

@@ -688,3 +688,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Added a repository variable to activate the live check on pull requests after validation. Added the held-out Docker command and ignored the separate marking credential file.
 - Rejected: Kept live eval disabled on PRs pending pilot evidence. Fork PRs never run the credentialed steps, and the `pull_request` workflow has read-only permissions.
 - Validation: `npm run check` passed under Node 22 in a container with external networking disabled. The checker image generated 102 dev predictions offline, identical to the local CLI output. The published scorer and labels still match the rubric hashes. Offline dev and custom failed the recall and unsure thresholds. GitHub confirmed the secret name, but a repository push failed in this session, so no live pilot evidence was generated.
+
+## 2026-11-30 — PA4 live pilot and constraint isolation
+
+- Tool: Codex, the GitHub Actions pilot artifact, the published scorer and Node 22.
+- Changed: Updated the semantic checker prompt to limit each verdict to its supplied constraint, account for destructor cleanup where allowed and ask for evidence that supports the specific violation.
+- Rejected: Kept datasets, labels, scorer, budget and model configuration intact. The correction applies to resource ownership generally and uses no dev-set names or snippets.
+- Validation: Re-scored both prediction files from `c453d23`. The dev set had one wrongful deduction with 100% recall and 0% unsure. Custom passed at 0 wrongful deductions, 100% recall and 0% unsure. All 57 calls returned HTTP 200, with no timeouts and USD 0 reported under Free tier. The new prompt assertion failed before the fix with the fake model. After the fix, `npm run check` passed under Node 22 with external networking disabled. Live validation of the fix remains pending.
