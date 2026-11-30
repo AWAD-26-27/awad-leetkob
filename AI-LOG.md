@@ -675,3 +675,9 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Rejected: Kept the published dev set and scorer unchanged. The public smoke uses one hard rule, so it does not consume model quota. The live workflow remains manual during configuration.
 - Validation: All five demo accounts logged in through Azure HTTPS. Lab #18 submission #25 reached `Accepted`, and the other-class TA and another student got `404`. The new Publish contract first failed with 12 sampled passes instead of 2. Offline eval generated both prediction files with zero model requests and validated them with the scorer.
 - Validation: With session-only authentication and a temporary SQLite database, the candidate logged in all five demo accounts, judged a sample in Docker and returned Publish `409/403/404` by role before review and `200` after review. `npm run check` and both Chromium E2E tests passed.
+
+## 2026-11-30 — PA4 eval budget and repeatability
+
+- Tool: Codex, GitHub Actions, Node.js and the published scorer.
+- Changed: Configured the live workflow for Gemini 3.5 Flash-Lite, capped calls at 60 per run and 16 per problem, and paced both datasets at six seconds between requests. Added provider HTTP status to evaluation logs and recorded the same-commit comparison procedure.
+- Rejected: Kept CI on a separate Free tier credential from Azure and used the unchanged scorer and labels. Kept live dispatch manual while the key and pilot results are pending.

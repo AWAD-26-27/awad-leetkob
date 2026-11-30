@@ -137,8 +137,10 @@ test('a timeout aborts the request and an offline/denied request never reaches t
 });
 
 test('the Gemini adapter records provider metadata and uses the configured free-tier cost', async (t) => {
+  let providerStatus = 200;
   t.mock.method(globalThis, 'fetch', async (url, request) => {
     requests.push({ url, request });
+    if (providerStatus !== 200) return new globalThis.Response(null, { status: providerStatus });
     return new globalThis.Response(
       JSON.stringify({
         responseId: 'provider-response',
@@ -183,6 +185,7 @@ test('the Gemini adapter records provider metadata and uses the configured free-
   assert.deepEqual(log, {
     constraint: 'C1',
     providerRequestId: 'provider-response',
+    providerHttpStatus: 200,
     model: 'fixture-model-version',
     status: 'ok',
     prompt: null,
@@ -196,4 +199,13 @@ test('the Gemini adapter records provider metadata and uses the configured free-
   assert.deepEqual(freeRun.verdicts, verdicts);
   assert.equal(freeRun.callLogs[0].costUsd, 0);
   assert.equal(requests.length, 2);
+
+  for (const status of [429, 503]) {
+    providerStatus = status;
+    const unavailable = await evaluateSubmission(input);
+    assert.deepEqual(unavailable.verdicts, [unsure]);
+    assert.equal(unavailable.callLogs[0].status, 'error');
+    assert.equal(unavailable.callLogs[0].providerHttpStatus, status);
+  }
+  assert.equal(requests.length, 4);
 });

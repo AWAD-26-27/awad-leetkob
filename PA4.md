@@ -33,7 +33,23 @@ Ba vai trò này dùng dữ liệu mẫu. Khi cần tài khoản mới, dùng t�
 
 Chạy `node scripts/pa4-eval.mjs --offline <thư-mục-kết-quả>` để kiểm cả `eval/dev` và `eval/custom`. Bộ dev gốc có 47 bài và 102 cặp, custom có 10 bài và 20 cặp. Baseline offline sinh đủ tất cả dự đoán với 0 request model và 0 khấu trừ sai ở cả hai bộ. Recall và unsure lần lượt là 40,5% / 46,1% trên dev và 60,0% / 50,0% trên custom. Cả hai lần chấm trả mã 1 theo ngưỡng PA4.
 
-Workflow live chạy thủ công trong giai đoạn xác nhận config. Key lấy từ GitHub secret `PA4_EVAL_GEMINI_API_KEY`. Đặt model, billing tier, giới hạn mỗi lab và giới hạn toàn lượt qua biến Actions sau khi chốt ngân sách. Chỉ kích hoạt live gate cho các nhánh nội bộ đã tin cậy sau khi có baseline đạt. PR từ fork đi qua luồng kiểm tra offline và cần một nhánh nội bộ đã được review để chạy gate có secret. [Workflow](.github/workflows/pa4-live-eval.yml)
+### Ngân sách và quota CI
+
+Dùng key riêng của project CI Free tier chưa liên kết Cloud Billing. Lưu key trong GitHub Actions secret `PA4_EVAL_GEMINI_API_KEY`. Google niêm yết input/output của `gemini-3.5-flash-lite` miễn phí trong Free tier. Giá trị `GEMINI_BILLING_TIER=free` ghi cấu hình dùng để tính cost trong log. Xác nhận trạng thái billing trong AI Studio trước khi chạy. [Bảng giá Gemini](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) · [Billing](https://aistudio.google.com/docs/billing)
+
+Workflow chạy một job live tại một thời điểm, giới hạn 60 request tổng và 16 request mỗi bài. Hai bộ chạy tuần tự ở nhịp tối thiểu 6 giây giữa các request, khoảng 10 RPM. Bảng quota đã cung cấp cho Flash-Lite có 15 RPM, 250.000 input TPM và 500 RPD. Kiểm tra lại quota của chính project CI trước khi chạy và chừa ít nhất 60 request cho lượt thử. [Quota AI Studio](https://aistudio.google.com/rate-limit) · [Workflow](.github/workflows/pa4-live-eval.yml)
+
+| Kịch bản | Request dự kiến | Trần |
+| --- | ---: | ---: |
+| Lượt thử đủ dev và custom | 57 (47 dev + 10 custom) | 60 |
+| Ba lượt đủ dev và custom trên cùng commit | 171 | 180 |
+| Lượt thử ở commit khác cộng ba lượt đo | 228 | 240 |
+
+### Điều kiện chốt live gate
+
+1. Chạy workflow thủ công trên commit cần đo. Kiểm đủ 102 predictions dev và 20 custom. Lưu predictions, báo cáo scorer và call log dưới artifact `pa4-eval-output`. `run.json` ghi SHA, cấu hình, số lượt gọi, lỗi HTTP, timeout và cost Gemini theo billing tier đã xác nhận.
+2. Lấy ba artifact từ ba lượt trên cùng SHA và cấu hình. Chạy `node scripts/pa4-compare-eval.mjs <run-1> <run-2> <run-3>` để lấy số cặp đổi verdict, recall và unsure thấp nhất/cao nhất. Ghi kết quả và chi phí của một lượt vào báo cáo. Tách lỗi quota/provider khỏi phân tích chất lượng checker.
+3. Khi cả ba lượt đạt 0 wrongful deductions, recall ≥ 90% và unsure ≤ 20%, bật `eval-gate` bắt buộc cho các PR nội bộ tin cậy và lưu bằng chứng một PR bị gate chặn cùng commit sửa checker. PR từ fork chạy kiểm tra offline và cần một nhánh nội bộ đã review để chạy gate có secret.
 
 Checker hiện gọi `generativelanguage.googleapis.com`. Held-out dùng cùng CLI và biến môi trường riêng do nhóm cung cấp. Nộp `marking.env` riêng trên Classroom, cạnh ZIP.
 

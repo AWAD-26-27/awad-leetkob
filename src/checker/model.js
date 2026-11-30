@@ -120,6 +120,7 @@ export async function judgeSemantic({
       'promptTokens',
       'completionTokens',
       'costUsd',
+      'providerHttpStatus',
     ]) {
       if (response?.[key] != null) log[key] = response[key];
     }
@@ -164,12 +165,14 @@ export function createGeminiClient() {
       );
       const requestId =
         response.headers.get('x-goog-request-id') ?? response.headers.get('x-request-id');
-      if (!response.ok) return { providerRequestId: requestId };
+      const providerHttpStatus = response.status;
+      if (!response.ok) return { providerRequestId: requestId, providerHttpStatus };
       const body = await response.json().catch(() => null);
-      if (!body) return { providerRequestId: requestId };
+      if (!body) return { providerRequestId: requestId, providerHttpStatus };
       const candidate = body.candidates?.[0];
       return {
         providerRequestId: requestId ?? body.responseId,
+        providerHttpStatus,
         model: body.modelVersion ?? model,
         promptTokens: body.usageMetadata?.promptTokenCount,
         completionTokens: body.usageMetadata?.candidatesTokenCount,

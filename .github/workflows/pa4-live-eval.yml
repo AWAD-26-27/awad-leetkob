@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pa4-live-eval
+  cancel-in-progress: false
+
 jobs:
   eval-gate:
     runs-on: ubuntu-latest
@@ -22,11 +26,11 @@ jobs:
       - run: node scripts/pa4-eval.mjs --live pa4-eval-output
         env:
           GEMINI_API_KEY: ${{ secrets.PA4_EVAL_GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.PA4_EVAL_GEMINI_MODEL }}
-          GEMINI_BILLING_TIER: ${{ vars.PA4_EVAL_GEMINI_BILLING_TIER }}
-          MAX_MODEL_CALLS_PER_LAB: ${{ vars.PA4_EVAL_LAB_CALL_CAP }}
-          CHECKER_MAX_MODEL_CALLS: ${{ vars.PA4_EVAL_RUN_CALL_CAP }}
-          CHECKER_MODEL_INTERVAL_MS: '4000'
+          GEMINI_MODEL: gemini-3.5-flash-lite
+          GEMINI_BILLING_TIER: free
+          MAX_MODEL_CALLS_PER_LAB: '16'
+          CHECKER_MAX_MODEL_CALLS: '60'
+          CHECKER_MODEL_INTERVAL_MS: '6000'
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
