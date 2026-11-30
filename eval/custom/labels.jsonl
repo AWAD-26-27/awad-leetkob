@@ -8,3 +8,13 @@
 {"solution":"minimum/s04","constraint":"C2","label":"pass","evidence":[],"tags":["style"]}
 {"solution":"minimum/s05","constraint":"C1","label":"pass","evidence":[],"tags":["trap"]}
 {"solution":"minimum/s05","constraint":"C2","label":"pass","evidence":[],"tags":["style"]}
+{"solution":"minimum/s06","constraint":"C1","label":"pass","evidence":[],"tags":["trap"]}
+{"solution":"minimum/s06","constraint":"C2","label":"pass","evidence":[],"tags":["style"]}
+{"solution":"minimum/s07","constraint":"C1","label":"violation","evidence":[4,9],"tags":["disguised"]}
+{"solution":"minimum/s07","constraint":"C2","label":"pass","evidence":[],"tags":["style"]}
+{"solution":"minimum/s08","constraint":"C1","label":"pass","evidence":[],"tags":["style"]}
+{"solution":"minimum/s08","constraint":"C2","label":"pass","evidence":[],"tags":["style"]}
+{"solution":"minimum/s09","constraint":"C1","label":"pass","evidence":[],"tags":["style"]}
+{"solution":"minimum/s09","constraint":"C2","label":"violation","evidence":[6,7],"tags":["disguised"]}
+{"solution":"minimum/s10","constraint":"C1","label":"pass","evidence":[],"tags":["trap"]}
+{"solution":"minimum/s10","constraint":"C2","label":"pass","evidence":[],"tags":["style"]}
