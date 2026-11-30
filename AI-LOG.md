@@ -660,3 +660,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Added the eight-criterion self-assessment and the Product Owners' FAQ-08 citation. Updated the README heading to name the actual deployed and evaluated model.
 - Rejected: Kept separate results for the public lab #4, the lab #17 recording and the 102-pair checker eval. Documented the student test display gap against FAQ-02 and the model errors in the claimed marks.
 - Validation: Compared the scorer and labels SHA-256 prefixes with the rubric and checked that `eval/dev` matches the imported tree. The assessment links evidence for every criterion.
+
+## 2026-11-30 — PA4 demo access
+
+- Tool: Codex, Playwright and Chromium.
+- Changed: Linked the landing page to the PA4 demo accounts and the existing admin flow for creating accounts and assigning classes.
+- Rejected: Used the existing admin screen and kept the demo login data in the handoff document.
+- Validation: Chromium verified the landing link destination. With a temporary local database it signed in as admin, created a class and a student, and opened the assigned class as that student.
