@@ -4,6 +4,7 @@ import { clearInterval, setInterval } from 'node:timers';
 import { setTimeout as wait } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { evaluateSubmission } from './checker/index.js';
+import { assertCppParserReady } from './checker/cpp.js';
 import { runSandbox } from './sandbox.js';
 
 const LEASE_MS = 60_000;
@@ -84,8 +85,8 @@ export function createWorker({
     `),
     verdict: db.prepare(`
       INSERT INTO constraint_verdicts
-        (submission_id, constraint_id, verdict, evidence_json, source, review_status)
-      VALUES (?, ?, ?, ?, ?, 'pending')
+        (submission_id, constraint_id, verdict, evidence_json, source, fallback_reason, review_status)
+      VALUES (?, ?, ?, ?, ?, ?, 'pending')
       ON CONFLICT(submission_id, constraint_id) DO NOTHING
     `),
     callLog: db.prepare(`
@@ -160,6 +161,7 @@ export function createWorker({
           verdict.verdict,
           JSON.stringify(verdict.evidence),
           verdict.source,
+          verdict.reason ?? null,
         );
       }
       for (const log of callLogs) {
@@ -234,6 +236,7 @@ export function createWorker({
 }
 
 async function main() {
+  assertCppParserReady();
   const db = openQueueDatabase();
   try {
     const worker = createWorker({ db });

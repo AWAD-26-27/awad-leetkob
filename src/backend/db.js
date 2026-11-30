@@ -138,6 +138,13 @@ CREATE TABLE IF NOT EXISTS users (
   phone TEXT
 );
 
+CREATE TABLE IF NOT EXISTS auth_sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS auth_sessions_expiry ON auth_sessions (expires_at);
+
 CREATE TABLE IF NOT EXISTS labs (
   id INTEGER PRIMARY KEY,
   class_id INTEGER NOT NULL REFERENCES classes(id),
@@ -197,6 +204,7 @@ CREATE TABLE IF NOT EXISTS constraint_verdicts (
   verdict TEXT NOT NULL CHECK (verdict IN ('pass','violation','unsure')),
   evidence_json TEXT NOT NULL DEFAULT '[]',
   source TEXT NOT NULL CHECK (source IN ('hard_rule','model','model_off','guardrail_fallback')),
+  fallback_reason TEXT,
   review_status TEXT NOT NULL CHECK (review_status IN ('pending','confirmed','overturned')),
   reviewed_by INTEGER REFERENCES users(id),
   reviewed_at TEXT,
@@ -217,6 +225,12 @@ CREATE TABLE IF NOT EXISTS llm_call_logs (
   cost_usd REAL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS review_sampling (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  seed TEXT NOT NULL
+);
+INSERT OR IGNORE INTO review_sampling (id, seed) VALUES (1, lower(hex(randomblob(32))));
 
 -- Backwards compatibility structures for baseline schema
 CREATE TABLE IF NOT EXISTS class_staff (
@@ -255,6 +269,14 @@ export function initDatabase(
     // In-memory ignores or falls back
   }
   db.exec(SCHEMA);
+  if (
+    !db
+      .prepare('PRAGMA table_info(constraint_verdicts)')
+      .all()
+      .some(({ name }) => name === 'fallback_reason')
+  ) {
+    db.exec('ALTER TABLE constraint_verdicts ADD COLUMN fallback_reason TEXT');
+  }
   try {
     db.exec('ALTER TABLE users ADD COLUMN avatar TEXT;');
   } catch {}
@@ -382,6 +404,7 @@ function getCachedSubmissionStatements(db) {
         INSERT INTO jobs (submission_id, status)
         VALUES (?, 'queued')
       `),
+      publication: db.prepare('SELECT published_at AS publishedAt FROM labs WHERE id = ?'),
     };
     statementCache.set(db, stmts);
   }
@@ -392,7 +415,7 @@ function getCachedSubmissionStatements(db) {
  * Creates a submission and its corresponding queued job atomically in a single SQLite transaction.
  * @param {DatabaseSync} db
  * @param {{ labId: number, studentId: number, code: string }} param1
- * @returns {number} The created submissionId
+ * @returns {number|null} The created submissionId, or null after publication
  */
 export function createSubmissionTransaction(db, { labId, studentId, code }) {
   if (!Number.isInteger(labId) || labId <= 0) {
@@ -405,10 +428,14 @@ export function createSubmissionTransaction(db, { labId, studentId, code }) {
     throw new TypeError('code must be a non-empty string');
   }
 
-  const { insertSubmission, insertJob } = getCachedSubmissionStatements(db);
+  const { insertSubmission, insertJob, publication } = getCachedSubmissionStatements(db);
 
   db.exec('BEGIN IMMEDIATE TRANSACTION;');
   try {
+    if (publication.get(labId)?.publishedAt) {
+      db.exec('ROLLBACK;');
+      return null;
+    }
     const res = insertSubmission.run(labId, studentId, code);
     const submissionId = Number(res.lastInsertRowid);
     insertJob.run(submissionId);

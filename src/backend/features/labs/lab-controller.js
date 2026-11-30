@@ -1,22 +1,10 @@
 import { sendJson, problem } from '../../middleware/rfc7807.js';
 import { isStaff } from '../../middleware/isolation.js';
 
-export function createLabController(db, labModel) {
-  const qCountPendingVerdicts = db.prepare(`
-    SELECT count(*) as count FROM constraint_verdicts cv
-    JOIN submissions s ON s.id = cv.submission_id
-    WHERE s.lab_id = ? AND cv.review_status = 'pending' AND cv.verdict IN ('violation', 'unsure')
-  `);
-
-  const qCountPendingLegacy = db.prepare(`
-    SELECT count(*) as count FROM submissions
-    WHERE lab_id = ? AND verdict IN ('violation', 'unsure') AND decision IS NULL
-  `);
-
-  const qHasVerdicts = db.prepare(
-    'SELECT 1 FROM constraint_verdicts cv JOIN submissions s ON s.id = cv.submission_id WHERE s.lab_id = ? LIMIT 1',
+export function createLabController(db, labModel, reviewModel) {
+  const unfinished = db.prepare(
+    "SELECT count(*) AS count FROM submissions WHERE lab_id = ? AND status IN ('queued', 'judging')",
   );
-
   return {
     list(req, res) {
       const items = labModel.listLabs(req.user);
@@ -168,18 +156,24 @@ export function createLabController(db, labModel) {
         return sendJson(res, 200, { lab: lab.id, publishedAt: lab.publishedAt });
       }
 
-      // Check pending constraint verdicts
-      const hasVerdicts = qHasVerdicts.get(lab.id);
-
-      const pending = hasVerdicts
-        ? qCountPendingVerdicts.get(lab.id)?.count || 0
-        : qCountPendingLegacy.get(lab.id)?.count || 0;
-
-      if (pending > 0) {
-        return problem(res, 409, 'reviews-pending', 'Reviews pending', { pending });
+      db.exec('BEGIN IMMEDIATE');
+      let pending;
+      let judging;
+      let publishedAt;
+      try {
+        pending = reviewModel
+          .getQueue(lab.id)
+          .filter((row) => row.reviewStatus === 'pending').length;
+        judging = unfinished.get(lab.id).count;
+        if (pending === 0 && judging === 0) publishedAt = labModel.publishLab(lab.id);
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
       }
-
-      const publishedAt = labModel.publishLab(lab.id);
+      if (pending > 0) return problem(res, 409, 'reviews-pending', 'Reviews pending', { pending });
+      if (judging > 0)
+        return problem(res, 409, 'judging-pending', 'Submissions still being judged', { judging });
       return sendJson(res, 200, { lab: lab.id, publishedAt });
     },
 

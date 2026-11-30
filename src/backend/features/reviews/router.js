@@ -1,10 +1,8 @@
 import { createRouter } from '../../lib/router.js';
-import { createReviewModel } from './review-model.js';
 import { createReviewController } from './review-controller.js';
 
-export function createReviewRouter(db, labModel, submissionModel, authMiddleware) {
+export function createReviewRouter(reviewModel, labModel, submissionModel, authMiddleware) {
   const router = createRouter();
-  const reviewModel = createReviewModel(db);
   const controller = createReviewController(reviewModel, labModel, submissionModel);
 
   router.get('/api/labs/:labId/queue', authMiddleware, controller.getQueue);

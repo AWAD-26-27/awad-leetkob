@@ -53,6 +53,10 @@ export function createReviewController(reviewModel, labModel, submissionModel) {
         return problem(res, 400, 'invalid-body', 'decision must be confirm or overturn');
       }
 
+      if (labModel.getLab(sub.labId)?.publishedAt) {
+        return problem(res, 409, 'lab-published', 'Lab already published');
+      }
+
       const constraint = reviewModel.findConstraint(sub.id, code);
       if (!constraint) {
         return problem(res, 404, 'not-found', `No such constraint ${code}`);
@@ -92,6 +96,9 @@ export function createReviewController(reviewModel, labModel, submissionModel) {
         return problem(res, 400, 'invalid-body', 'decision must be confirm or overturn');
       }
 
+      if (labModel.getLab(sub.labId)?.publishedAt) {
+        return problem(res, 409, 'lab-published', 'Lab already published');
+      }
       reviewModel.legacyReview(sub.id, decision);
       return sendJson(res, 200, { id: sub.id, decision });
     },

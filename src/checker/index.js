@@ -48,7 +48,10 @@ export async function evaluateSubmission({ statement, constraints, code, options
     if (verdicts[index].source === 'hard_rule') continue;
     if (options.reserveModelCall) {
       try {
-        if (!(await options.reserveModelCall({ constraintId: constraint.id }))) continue;
+        if (!(await options.reserveModelCall({ constraintId: constraint.id }))) {
+          verdicts[index].reason = 'lab_call_cap';
+          continue;
+        }
       } catch {
         continue;
       }

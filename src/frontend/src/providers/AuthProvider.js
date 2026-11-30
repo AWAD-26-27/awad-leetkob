@@ -116,11 +116,17 @@ export function AuthProvider({ children }) {
     throw new Error('Invalid login response');
   };
 
-  const loginWithSavedAccount = (account) => {
+  const loginWithSavedAccount = async (account) => {
     if (!account || !account.token) throw new Error('Invalid account');
-    persistUser(account);
-    setSavedAccounts(saveAccount(account));
-    return account;
+    try {
+      const current = { ...account, ...(await fetchMe(account.token)) };
+      persistUser(current);
+      setSavedAccounts(saveAccount(current));
+      return current;
+    } catch (error) {
+      if (error.status === 401) setSavedAccounts(removeSavedAccount(account.username));
+      throw error;
+    }
   };
 
   const forgetSavedAccount = (username) => {
@@ -133,6 +139,7 @@ export function AuthProvider({ children }) {
     } catch {
       // Best-effort logout
     }
+    if (user.token?.startsWith('lk_')) setSavedAccounts(removeSavedAccount(user.username));
     persistUser(GUEST_USER);
   };
 

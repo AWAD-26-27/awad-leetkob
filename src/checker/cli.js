@@ -2,6 +2,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { evaluateSubmission } from './index.js';
+import { assertCppParserReady } from './cpp.js';
 
 const [dataset, predictions, ...extra] = process.argv.slice(2);
 const logFile = process.env.CHECKER_CALL_LOG;
@@ -14,6 +15,7 @@ if (
   console.error('Usage: node src/checker/cli.js <dataset_dir> <predictions.jsonl>');
   process.exitCode = 2;
 } else {
+  assertCppParserReady();
   await run(dataset, predictions, logFile);
 }
 
@@ -25,6 +27,12 @@ async function run(dataset, predictions, logFile) {
   const rows = [];
   const logs = [];
   const maxCalls = Number(process.env.MAX_MODEL_CALLS_PER_LAB);
+  const totalLimit = process.env.CHECKER_MAX_MODEL_CALLS;
+  const maxTotalCalls = totalLimit === undefined ? Infinity : Number(totalLimit);
+  if (totalLimit !== undefined && (!Number.isSafeInteger(maxTotalCalls) || maxTotalCalls < 0)) {
+    throw new Error('CHECKER_MAX_MODEL_CALLS must be a non-negative integer');
+  }
+  let totalReserved = 0;
   const interval = Number(process.env.CHECKER_MODEL_INTERVAL_MS);
   const capturePrompt = Boolean(logFile && process.env.CHECKER_CAPTURE_PROMPT === '1');
   let nextCallAt = 0;
@@ -42,8 +50,14 @@ async function run(dataset, predictions, logFile) {
     const options = {
       capturePrompt,
       async reserveModelCall() {
-        if (!Number.isSafeInteger(maxCalls) || reserved >= maxCalls) return false;
+        if (
+          !Number.isSafeInteger(maxCalls) ||
+          reserved >= maxCalls ||
+          totalReserved >= maxTotalCalls
+        )
+          return false;
         reserved++;
+        totalReserved++;
         if (Number.isSafeInteger(interval) && interval > 0) {
           const delay = nextCallAt - Date.now();
           if (delay > 0) await wait(delay);

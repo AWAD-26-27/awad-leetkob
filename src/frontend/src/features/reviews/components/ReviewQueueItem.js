@@ -73,6 +73,7 @@ export function ReviewQueueItem({ item, processingId, onAction }) {
             ),
       ),
     ),
+    item.reason === 'lab_call_cap' && h('p', { role: 'note' }, 'Đã đạt hạn mức gọi model của lab.'),
     hasEvidence &&
       h(
         'div',

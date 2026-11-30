@@ -125,7 +125,7 @@ test('a timeout aborts the request and an offline/denied request never reaches t
     ...input,
     options: { ...options, reserveModelCall: () => false },
   });
-  assert.deepEqual(denied, { verdicts: [unsure], callLogs: [] });
+  assert.deepEqual(denied, { verdicts: [{ ...unsure, reason: 'lab_call_cap' }], callLogs: [] });
   assert.equal(calls, 0);
 
   const timedOut = await evaluateSubmission({ ...input, options });

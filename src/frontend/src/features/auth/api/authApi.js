@@ -4,8 +4,8 @@ export async function loginApi(username, password) {
   return api.post('/api/login', { username, password });
 }
 
-export async function fetchMe() {
-  return api.get('/api/me');
+export async function fetchMe(token) {
+  return api.get('/api/me', token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
 }
 
 export async function logoutApi() {

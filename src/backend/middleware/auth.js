@@ -1,12 +1,12 @@
 import { problem } from './rfc7807.js';
 
-export function createAuthMiddleware(db) {
+export function createAuthMiddleware(db, sessions) {
   const qUser = db.prepare(`
     SELECT id, username, name, role, avatar, phone,
            COALESCE(class_id,
                     (SELECT class_id FROM enrollments WHERE user_id = users.id LIMIT 1),
                     (SELECT class_id FROM class_staff WHERE user_id = users.id LIMIT 1)) as classId
-    FROM users WHERE token = ?
+    FROM users WHERE ${sessions ? 'id' : 'token'} = ?
   `);
 
   const qStaffClasses = db.prepare(`
@@ -22,7 +22,8 @@ export function createAuthMiddleware(db) {
       return problem(res, 401, 'unauthenticated', 'Sign in first');
     }
 
-    const user = qUser.get(m[1]);
+    const identity = sessions ? sessions.userId(m[1]) : m[1];
+    const user = identity === undefined ? undefined : qUser.get(identity);
     if (!user) {
       return problem(res, 401, 'unauthenticated', 'Invalid token');
     }

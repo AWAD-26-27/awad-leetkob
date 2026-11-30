@@ -39,6 +39,10 @@ export function parseCpp(source) {
   return createFallbackTree(source);
 }
 
+export function assertCppParserReady() {
+  if (!parser) throw new Error('Tree-sitter C++ WASM could not be initialized');
+}
+
 const loopNames = {
   for_statement: 'for',
   for_range_loop: 'for',

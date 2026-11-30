@@ -271,6 +271,20 @@ test('Full Lifecycle: Admin creates class, teacher & 3 students; teacher creates
   assert.equal(reviewRes.status, 200, 'Teacher should confirm violation');
 
   // 7.3 Teacher publishes Lab 1
+  const sampledPasses = queueLab1Res.body.items.filter((item) => item.verdict === 'pass');
+  assert.equal(sampledPasses.length, 1);
+  const blocked = await app.as({ token: 'tok-gv-nguyen' }).post(`/api/labs/${lab1Id}/publish`);
+  assert.equal(blocked.status, 409);
+  assert.equal(blocked.body.pending, 1);
+  assert.equal(app.publishedAt(lab1Id), null);
+  for (const item of sampledPasses) {
+    const audited = await app
+      .as({ token: 'tok-gv-nguyen' })
+      .post(`/api/submissions/${item.submissionId}/constraints/${item.constraintCode}/review`, {
+        decision: 'confirm',
+      });
+    assert.equal(audited.status, 200);
+  }
   const publishLab1Res = await app
     .as({ token: 'tok-gv-nguyen' })
     .post(`/api/labs/${lab1Id}/publish`);

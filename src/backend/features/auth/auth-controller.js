@@ -1,7 +1,7 @@
 import { sendJson, problem } from '../../middleware/rfc7807.js';
 import { verifyPassword, hashPassword } from '../../db.js';
 
-export function createAuthController(db) {
+export function createAuthController(db, sessions) {
   const qUser = db.prepare(`
     SELECT id, username, name, role, avatar, phone,
            COALESCE(class_id,
@@ -95,12 +95,15 @@ export function createAuthController(db) {
       if (user.phone) userData.phone = user.phone;
 
       return sendJson(res, 200, {
-        token: user.token,
+        token: sessions ? sessions.issue(user.id) : user.token,
         user: userData,
       });
     },
 
     logout(req, res) {
+      const header = req.headers.authorization || '';
+      const token = /^Bearer (\S+)$/.exec(header)?.[1];
+      sessions?.revoke(token);
       return sendJson(res, 200, {
         message: 'Logged out successfully',
       });
@@ -256,7 +259,7 @@ export function createAuthController(db) {
       }
 
       const hash = hashPassword(password);
-      const token = `tok-${cleanUsername.replace(/_/g, '-')}`;
+      const token = sessions ? null : `tok-${cleanUsername.replace(/_/g, '-')}`;
 
       db.exec('BEGIN IMMEDIATE');
       try {
@@ -286,7 +289,7 @@ export function createAuthController(db) {
             name: name.trim(),
             role,
             classId: targetClassId,
-            token,
+            ...(token && { token }),
           },
         });
       } catch (err) {

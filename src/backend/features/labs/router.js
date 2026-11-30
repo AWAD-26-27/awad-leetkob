@@ -2,10 +2,10 @@ import { createRouter } from '../../lib/router.js';
 import { createLabModel } from './lab-model.js';
 import { createLabController } from './lab-controller.js';
 
-export function createLabRouter(db, authMiddleware) {
+export function createLabRouter(db, authMiddleware, reviewModel) {
   const router = createRouter();
   const labModel = createLabModel(db);
-  const controller = createLabController(db, labModel);
+  const controller = createLabController(db, labModel, reviewModel);
 
   router.get('/api/labs', authMiddleware, controller.list);
   router.get('/api/labs/:labId', authMiddleware, controller.get);
