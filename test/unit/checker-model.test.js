@@ -63,6 +63,8 @@ test('hard rules run before model calls and capture only sanitized opt-in prompt
   assert.doesNotMatch(prompt, /C2|Do not call/);
   assert.equal(JSON.parse(prompt.split('\n').at(-1)).code.length, 6);
   assert.ok(prompt.includes('Use recursion.'));
+  assert.match(prompt, /Use the lab statement as context and judge only the supplied constraint/i);
+  assert.match(prompt, /automatic cleanup by destructors/i);
   assert.ok(Number.isInteger(latencyMs) && latencyMs >= 0);
   assert.deepEqual(log, {
     constraint: 'C1',
