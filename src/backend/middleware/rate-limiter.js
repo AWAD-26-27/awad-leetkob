@@ -15,6 +15,7 @@ export function resetRateLimits() {
  * @param {object} options
  * @param {number} options.windowMs Window duration in milliseconds (default 60,000 = 1 min)
  * @param {number} options.max Max requests allowed within window (default 10)
+ * @param {Function} options.key Shared bucket selector for authenticated routes
  */
 export function createRateLimiter(options = {}) {
   const windowMs = options.windowMs ?? 60000;
@@ -28,7 +29,7 @@ export function createRateLimiter(options = {}) {
 
     const clientIp = req.socket?.remoteAddress || '127.0.0.1';
     const path = req.url ? req.url.split('?')[0] : '';
-    const key = `${clientIp}:${path}`;
+    const key = options.key ? options.key(req) : `${clientIp}:${path}`;
     const now = Date.now();
 
     const clientHistory = attempts.get(key) || [];
