@@ -33,6 +33,8 @@ export function createSubmissionController(submissionModel, labModel) {
           studentId: req.user.id,
           code,
         });
+        if (submissionId === null)
+          return problem(res, 409, 'lab-published', 'Lab already published');
 
         return sendJson(res, 202, {
           id: submissionId,

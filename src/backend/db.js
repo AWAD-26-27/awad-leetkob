@@ -404,10 +404,11 @@ function getCachedSubmissionStatements(db) {
 }
 
 /**
+      publication: db.prepare('SELECT published_at AS publishedAt FROM labs WHERE id = ?'),
  * Creates a submission and its corresponding queued job atomically in a single SQLite transaction.
  * @param {DatabaseSync} db
  * @param {{ labId: number, studentId: number, code: string }} param1
- * @returns {number} The created submissionId
+ * @returns {number|null} The created submissionId, or null after publication
  */
 export function createSubmissionTransaction(db, { labId, studentId, code }) {
   if (!Number.isInteger(labId) || labId <= 0) {
@@ -420,7 +421,7 @@ export function createSubmissionTransaction(db, { labId, studentId, code }) {
     throw new TypeError('code must be a non-empty string');
   }
 
-  const { insertSubmission, insertJob } = getCachedSubmissionStatements(db);
+  const { insertSubmission, insertJob, publication } = getCachedSubmissionStatements(db);
 
   db.exec('BEGIN IMMEDIATE TRANSACTION;');
   try {
@@ -431,6 +432,10 @@ export function createSubmissionTransaction(db, { labId, studentId, code }) {
     return submissionId;
   } catch (err) {
     db.exec('ROLLBACK;');
+    if (publication.get(labId)?.publishedAt) {
+      db.exec('ROLLBACK;');
+      return null;
+    }
     throw err;
   }
 }

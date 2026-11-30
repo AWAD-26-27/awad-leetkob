@@ -84,6 +84,8 @@ Publishes the final marks and verdicts of an Accepted lab submission set to stud
 
 PA4 uses the same review set for the queue endpoint and the Publish guard. The set contains all `violation` and `unsure` verdicts and a server-selected `ceil(pass_count / 10)` of the `pass` verdicts. A persisted private seed keeps the selection stable for the same verdict set across requests and restarts. The pending count and timestamp update run in one SQLite write transaction. An unreviewed sampled pass contributes to `pending`; historical labs without constraint verdicts retain their legacy queue rules.
 
+Publish also returns `409 judging-pending` with the number of unfinished submissions in `judging` when the queue has no pending review but judging is still in progress. Once a lab is published, new submissions and changes to reviews return `409 lab-published`. Publish retries preserve the original timestamp.
+
 ### 4.1 Request
 
 - **HTTP Method & Path:** `POST /api/labs/{labId}/publish`

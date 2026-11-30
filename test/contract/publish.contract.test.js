@@ -108,6 +108,21 @@ test('Publish and the queue use the same stable sample of rounded-up pass verdic
   assert.equal(app.publishedAt(labId), null);
   for (const id of sampled) assert.equal((await review(id)).status, 200);
   assert.equal((await publish('ta_a', labId)).status, 200);
+  assertProblem(await review(sampled[0]), 409, 'lab-published');
+  const late = await app
+    .as('student_1')
+    .post(`/api/labs/${labId}/submissions`, { code: 'int main(){}' });
+  assertProblem(late, 409, 'lab-published');
+  assert.equal(app.db.prepare('SELECT count(*) AS count FROM jobs').get().count, 0);
+});
+
+test('Publish waits for already queued submissions', async () => {
+  const queued = await app.as('stu3').post('/api/labs/2/submissions', { code: 'int main() {}' });
+  assert.equal(queued.status, 202);
+  const blocked = await publish('ta_b', 2);
+  assertProblem(blocked, 409, 'judging-pending');
+  assert.equal(blocked.body.judging, 1);
+  assert.equal(app.publishedAt(2), null);
 });
 
 test('the TA of the class publishes a lab with no pending review', async () => {
