@@ -675,3 +675,37 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Rejected: Kept the published dev set and scorer unchanged. The public smoke uses one hard rule, so it does not consume model quota. The live workflow remains manual during configuration.
 - Validation: All five demo accounts logged in through Azure HTTPS. Lab #18 submission #25 reached `Accepted`, and the other-class TA and another student got `404`. The new Publish contract first failed with 12 sampled passes instead of 2. Offline eval generated both prediction files with zero model requests and validated them with the scorer.
 - Validation: With session-only authentication and a temporary SQLite database, the candidate logged in all five demo accounts, judged a sample in Docker and returned Publish `409/403/404` by role before review and `200` after review. `npm run check` and both Chromium E2E tests passed.
+
+## 2026-11-30 — PA4 eval budget and repeatability
+
+- Tool: Codex, GitHub Actions, Node.js and the published scorer.
+- Changed: Configured the live workflow for Gemini 3.5 Flash-Lite, capped calls at 60 per run and 16 per problem, and paced both datasets at six seconds between requests. Added provider HTTP status to evaluation logs and recorded the same-commit comparison procedure.
+- Rejected: Kept CI on a separate Free tier credential from Azure and used the unchanged scorer and labels. Kept live dispatch manual while the key and pilot results are pending.
+
+## 2026-11-30 — PA4 gate rollout and marking entry point
+
+- Tool: Codex, Node.js, Docker and the published scorer.
+- Changed: Added a repository variable to activate the live check on pull requests after validation. Added the held-out Docker command and ignored the separate marking credential file.
+- Rejected: Kept live eval disabled on PRs pending pilot evidence. Fork PRs never run the credentialed steps, and the `pull_request` workflow has read-only permissions.
+- Validation: `npm run check` passed under Node 22 in a container with external networking disabled. The checker image generated 102 dev predictions offline, identical to the local CLI output. The published scorer and labels still match the rubric hashes. Offline dev and custom failed the recall and unsure thresholds. GitHub confirmed the secret name, but a repository push failed in this session, so no live pilot evidence was generated.
+
+## 2026-11-30 — PA4 live pilot and constraint isolation
+
+- Tool: Codex, the GitHub Actions pilot artifact, the published scorer and Node 22.
+- Changed: Updated the semantic checker prompt to limit each verdict to its supplied constraint, account for destructor cleanup where allowed and ask for evidence that supports the specific violation.
+- Rejected: Kept datasets, labels, scorer, budget and model configuration intact. The correction applies to resource ownership generally and uses no dev-set names or snippets.
+- Validation: Re-scored both prediction files from `c453d23`. The dev set had one wrongful deduction with 100% recall and 0% unsure. Custom passed at 0 wrongful deductions, 100% recall and 0% unsure. All 57 calls returned HTTP 200, with no timeouts and USD 0 reported under Free tier. The new prompt assertion failed before the fix with the fake model. After the fix, `npm run check` passed under Node 22 with external networking disabled. Live validation of the fix remains pending.
+
+## 2026-11-30 — PA4 release rehearsal
+
+- Tool: Codex, SSH, Node.js and Docker.
+- Changed: Documented the first passing live run on `e7e87b6` and the next Azure rollout. Updated the rollout helper to preserve session-only authentication during rollback and save PM2 state after both processes pass readiness checks.
+- Rejected: Kept the measurement branch at `e7e87b6`. Azure remains on `430d511` while the two remaining live runs and PR review are pending.
+- Validation: `npm run check` passed under Node 22. A fresh temporary SQLite database and Docker worker passed the five-account smoke on `e7e87b6`, including Publish `409/403/404` before review and `200` after. Simulated successful deployment and rollback both verified the backup checksum. SSH reported both Azure processes online with PM2, Docker and Caddy enabled at startup. Reboot recovery remains unverified.
+
+## 2026-11-30 — PA4 repeatability measurement
+
+- Tool: Codex, the three GitHub Actions artifacts, the published scorer and `scripts/pa4-compare-eval.mjs`.
+- Changed: Recorded all three passing runs at `e7e87b6`, the per-run cost, the verdict differences and the recall and unsure ranges in `PA4.md`.
+- Rejected: Used the same checker SHA, model configuration, labels and scorer for all three runs. Kept the manual red pilot separate from required-PR evidence.
+- Validation: Re-scoring both datasets matched each artifact. Dev recall ranged from 97.3% to 100%, with no wrongful deductions or unsure verdicts and one pair whose verdict changed. Custom recall was 100% with no verdict changes. Each run recorded 57 successful HTTP 200 calls and USD 0 in provider cost.

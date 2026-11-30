@@ -63,6 +63,8 @@ test('hard rules run before model calls and capture only sanitized opt-in prompt
   assert.doesNotMatch(prompt, /C2|Do not call/);
   assert.equal(JSON.parse(prompt.split('\n').at(-1)).code.length, 6);
   assert.ok(prompt.includes('Use recursion.'));
+  assert.match(prompt, /Use the lab statement as context and judge only the supplied constraint/i);
+  assert.match(prompt, /automatic cleanup by destructors/i);
   assert.ok(Number.isInteger(latencyMs) && latencyMs >= 0);
   assert.deepEqual(log, {
     constraint: 'C1',
@@ -137,8 +139,10 @@ test('a timeout aborts the request and an offline/denied request never reaches t
 });
 
 test('the Gemini adapter records provider metadata and uses the configured free-tier cost', async (t) => {
+  let providerStatus = 200;
   t.mock.method(globalThis, 'fetch', async (url, request) => {
     requests.push({ url, request });
+    if (providerStatus !== 200) return new globalThis.Response(null, { status: providerStatus });
     return new globalThis.Response(
       JSON.stringify({
         responseId: 'provider-response',
@@ -183,6 +187,7 @@ test('the Gemini adapter records provider metadata and uses the configured free-
   assert.deepEqual(log, {
     constraint: 'C1',
     providerRequestId: 'provider-response',
+    providerHttpStatus: 200,
     model: 'fixture-model-version',
     status: 'ok',
     prompt: null,
@@ -196,4 +201,13 @@ test('the Gemini adapter records provider metadata and uses the configured free-
   assert.deepEqual(freeRun.verdicts, verdicts);
   assert.equal(freeRun.callLogs[0].costUsd, 0);
   assert.equal(requests.length, 2);
+
+  for (const status of [429, 503]) {
+    providerStatus = status;
+    const unavailable = await evaluateSubmission(input);
+    assert.deepEqual(unavailable.verdicts, [unsure]);
+    assert.equal(unavailable.callLogs[0].status, 'error');
+    assert.equal(unavailable.callLogs[0].providerHttpStatus, status);
+  }
+  assert.equal(requests.length, 4);
 });
