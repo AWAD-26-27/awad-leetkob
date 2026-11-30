@@ -2,6 +2,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { evaluateSubmission } from './index.js';
+import { assertCppParserReady } from './cpp.js';
 
 const [dataset, predictions, ...extra] = process.argv.slice(2);
 const logFile = process.env.CHECKER_CALL_LOG;
@@ -14,6 +15,7 @@ if (
   console.error('Usage: node src/checker/cli.js <dataset_dir> <predictions.jsonl>');
   process.exitCode = 2;
 } else {
+  assertCppParserReady();
   await run(dataset, predictions, logFile);
 }
 

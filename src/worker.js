@@ -4,6 +4,7 @@ import { clearInterval, setInterval } from 'node:timers';
 import { setTimeout as wait } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { evaluateSubmission } from './checker/index.js';
+import { assertCppParserReady } from './checker/cpp.js';
 import { runSandbox } from './sandbox.js';
 
 const LEASE_MS = 60_000;
@@ -160,8 +161,8 @@ export function createWorker({
           verdict.verdict,
           JSON.stringify(verdict.evidence),
           verdict.source,
-        );
           verdict.reason ?? null,
+        );
       }
       for (const log of callLogs) {
         const id = constraintIds.get(log.constraint);
@@ -235,6 +236,7 @@ export function createWorker({
 }
 
 async function main() {
+  assertCppParserReady();
   const db = openQueueDatabase();
   try {
     const worker = createWorker({ db });
