@@ -667,3 +667,11 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Linked the landing page to the PA4 demo accounts and the existing admin flow for creating accounts and assigning classes.
 - Rejected: Used the existing admin screen and kept the demo login data in the handoff document.
 - Validation: Chromium verified the landing link destination. With a temporary local database it signed in as admin, created a class and a student, and opened the assigned class as that student.
+
+## 2026-11-30 — PA4 deployment readiness
+
+- Tool: Codex, SSH, SQLite Backup API, Node.js, `node:test` and the published scorer.
+- Changed: Created and verified a WAL-consistent SQLite backup. Made Publish and the review queue share the server's pass sample. Added a per-account limit across both submission routes, five custom eval cases, a bounded eval runner and a lab-cap reason in the TA queue.
+- Rejected: Kept the published dev set and scorer unchanged. The public smoke uses one hard rule, so it does not consume model quota. The live workflow remains manual during configuration.
+- Validation: All five demo accounts logged in through Azure HTTPS. Lab #18 submission #25 reached `Accepted`, and the other-class TA and another student got `404`. The new Publish contract first failed with 12 sampled passes instead of 2. Offline eval generated both prediction files with zero model requests and validated them with the scorer.
+- Validation: With session-only authentication and a temporary SQLite database, the candidate logged in all five demo accounts, judged a sample in Docker and returned Publish `409/403/404` by role before review and `200` after review. `npm run check` and both Chromium E2E tests passed.
