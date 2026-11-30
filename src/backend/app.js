@@ -5,6 +5,7 @@ import { problem, rfc7807ErrorHandler } from './middleware/rfc7807.js';
 import { applySecurityHeaders } from './middleware/security.js';
 import { createAuthMiddleware } from './middleware/auth.js';
 import { createAuthRouter } from './features/auth/router.js';
+import { createSessions } from './features/auth/sessions.js';
 import { createClassRouter } from './features/classes/router.js';
 import { createLabRouter } from './features/labs/router.js';
 import { createSubmissionRouter } from './features/submissions/router.js';
@@ -47,9 +48,10 @@ export async function readJson(req, limit = 1024 * 1024) {
   }
 }
 
-export function createApp(db, { reviewSeed } = {}) {
-  const authMiddleware = createAuthMiddleware(db);
-  const authModule = createAuthRouter(db, authMiddleware);
+export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
+  const sessions = sessionsOnly ? createSessions(db) : undefined;
+  const authMiddleware = createAuthMiddleware(db, sessions);
+  const authModule = createAuthRouter(db, authMiddleware, sessions);
   const classModule = createClassRouter(db, authMiddleware);
   const reviewModel = createReviewModel(db, { seed: reviewSeed });
   const labModule = createLabRouter(db, authMiddleware, reviewModel);

@@ -2,9 +2,9 @@ import { createRouter } from '../../lib/router.js';
 import { createAuthController } from './auth-controller.js';
 import { createRateLimiter } from '../../middleware/rate-limiter.js';
 
-export function createAuthRouter(db, authMiddleware) {
+export function createAuthRouter(db, authMiddleware, sessions) {
   const router = createRouter();
-  const controller = createAuthController(db);
+  const controller = createAuthController(db, sessions);
   const loginLimiter = createRateLimiter({ max: 10, windowMs: 60000 });
 
   router.get('/api/me', authMiddleware, controller.me);

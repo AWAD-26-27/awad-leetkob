@@ -60,9 +60,9 @@ export function LoginModal({ isOpen, onClose }) {
     }
   };
 
-  const handleDirectLogin = (account) => {
+  const handleDirectLogin = async (account) => {
     try {
-      loginWithSavedAccount(account);
+      await loginWithSavedAccount(account);
       toast.success(`Đăng nhập thành công với tài khoản ${account.name || account.username}!`);
       if (onClose) onClose();
     } catch {

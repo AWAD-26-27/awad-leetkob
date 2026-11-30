@@ -4,7 +4,10 @@ import { createApp } from '../src/app.js';
 
 export async function startApp(customDb, options = {}) {
   const db = customDb ?? open(options);
-  const server = createApp(db, { reviewSeed: options.reviewSeed }).listen(0);
+  const server = createApp(db, {
+    reviewSeed: options.reviewSeed,
+    sessionsOnly: options.sessionsOnly,
+  }).listen(0);
   await new Promise((r) => server.once('listening', r));
   const base = `http://localhost:${server.address().port}`;
 

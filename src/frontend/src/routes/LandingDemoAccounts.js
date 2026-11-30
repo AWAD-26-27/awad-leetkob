@@ -138,7 +138,7 @@ export function LandingDemoAccounts({ onOpenLogin }) {
               {
                 variant: 'primary',
                 size: 'sm',
-                onClick: () => loginWithSavedAccount(acc),
+                onClick: () => loginWithSavedAccount(acc).catch(onOpenLogin),
                 style: {
                   width: '100%',
                   fontWeight: '600',
