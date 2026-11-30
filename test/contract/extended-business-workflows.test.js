@@ -169,7 +169,22 @@ test('Workflow 9: Multi-Attempt Submission Lifecycle, Progress Tracking & Gradin
   assert.equal(items[2].id, id1);
   assert.equal(items[2].judgeVerdict, 'WA');
 
-  // 9.6 TA publishes grades: succeeds because all reviews for Attempt 2 are resolved and Attempt 3 has no violations needing review
+  // 9.6 TA audits the sampled pass before publishing grades.
+  const queue = await app.as('ta_a').get(`/api/labs/${labId}/queue`);
+  assert.equal(queue.status, 200);
+  const sampled = queue.body.items.filter((item) => item.verdict === 'pass');
+  assert.equal(sampled.length, 1);
+  assert.equal(sampled[0].submissionId, id3);
+  const blocked = await app.as('ta_a').post(`/api/labs/${labId}/publish`, {});
+  assert.equal(blocked.status, 409);
+  assert.equal(blocked.body.pending, 1);
+  assert.equal(app.publishedAt(labId), null);
+  const audited = await app
+    .as('ta_a')
+    .post(`/api/submissions/${id3}/constraints/${sampled[0].constraintCode}/review`, {
+      decision: 'confirm',
+    });
+  assert.equal(audited.status, 200);
   const pubRes = await app.as('ta_a').post(`/api/labs/${labId}/publish`, {});
   assert.equal(pubRes.status, 200);
   assert.ok(pubRes.body.publishedAt);

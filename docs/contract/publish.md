@@ -82,6 +82,8 @@ Content-Type: application/problem+json
 
 Publishes the final marks and verdicts of an Accepted lab submission set to students. This action is the **Human Gate** of LeeTKOB: it must only succeed once the TA has audited all flagged submissions.
 
+PA4 uses the same review set for the queue endpoint and the Publish guard. The set contains all `violation` and `unsure` verdicts and a server-selected `ceil(pass_count / 10)` of the `pass` verdicts. A persisted private seed keeps the selection stable for the same verdict set across requests and restarts. The pending count and timestamp update run in one SQLite write transaction. An unreviewed sampled pass contributes to `pending`; historical labs without constraint verdicts retain their legacy queue rules.
+
 ### 4.1 Request
 
 - **HTTP Method & Path:** `POST /api/labs/{labId}/publish`

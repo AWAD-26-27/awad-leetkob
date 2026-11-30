@@ -218,6 +218,12 @@ CREATE TABLE IF NOT EXISTS llm_call_logs (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS review_sampling (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  seed TEXT NOT NULL
+);
+INSERT OR IGNORE INTO review_sampling (id, seed) VALUES (1, lower(hex(randomblob(32))));
+
 -- Backwards compatibility structures for baseline schema
 CREATE TABLE IF NOT EXISTS class_staff (
   class_id INTEGER NOT NULL,

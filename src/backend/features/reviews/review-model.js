@@ -1,8 +1,11 @@
-export function createReviewModel(db) {
+import { createHmac } from 'node:crypto';
+
+export function createReviewModel(db, { seed } = {}) {
+  const samplingSeed = db.prepare('SELECT seed FROM review_sampling WHERE id = 1');
   const qQueueVerdicts = db.prepare(`
-    SELECT s.id as submissionId, c.code as constraint_code, cv.verdict, cv.evidence_json,
-           cv.source, c.deduction, cv.review_status as reviewStatus,
-           u.username as studentUsername, s.decision
+    SELECT cv.id as verdictId, s.id as submissionId, c.code as constraint_code, cv.verdict,
+           cv.evidence_json, cv.source, c.deduction, cv.review_status as reviewStatus,
+           u.username as studentUsername
     FROM constraint_verdicts cv
     JOIN submissions s ON s.id = cv.submission_id
     JOIN constraints c ON c.id = cv.constraint_id
@@ -50,33 +53,47 @@ export function createReviewModel(db) {
     getQueue(labId) {
       const rows = qQueueVerdicts.all(labId);
       if (rows.length > 0) {
-        return rows.map((r) => {
-          let evidence = [];
-          try {
-            evidence = JSON.parse(r.evidence_json || '[]');
-          } catch {
-            evidence = [];
-          }
-          return {
-            id: r.submissionId,
-            submissionId: r.submissionId,
-            student: r.studentUsername || (r.submissionId === 1 ? 'stu1' : `stu${r.submissionId}`),
-            constraint: r.constraint_code,
-            constraintCode: r.constraint_code,
-            verdict: r.verdict,
-            decision:
-              r.decision ||
-              (r.reviewStatus === 'confirmed'
-                ? 'confirm'
-                : r.reviewStatus === 'overturned'
-                  ? 'overturn'
-                  : null),
-            evidence,
-            source: r.source,
-            deduction: r.deduction,
-            reviewStatus: r.reviewStatus,
-          };
-        });
+        const key = seed ?? samplingSeed.get().seed;
+        const rankedPasses = rows
+          .filter((row) => row.verdict === 'pass')
+          .map(({ verdictId }) => ({
+            verdictId,
+            rank: createHmac('sha256', key).update(`${labId}:${verdictId}`).digest(),
+          }))
+          .sort((a, b) => a.rank.compare(b.rank));
+        const sample = new Set(
+          rankedPasses.slice(0, Math.ceil(rankedPasses.length / 10)).map((row) => row.verdictId),
+        );
+
+        return rows
+          .filter((row) => row.verdict !== 'pass' || sample.has(row.verdictId))
+          .map((r) => {
+            let evidence = [];
+            try {
+              evidence = JSON.parse(r.evidence_json || '[]');
+            } catch {
+              evidence = [];
+            }
+            return {
+              id: r.submissionId,
+              submissionId: r.submissionId,
+              student:
+                r.studentUsername || (r.submissionId === 1 ? 'stu1' : `stu${r.submissionId}`),
+              constraint: r.constraint_code,
+              constraintCode: r.constraint_code,
+              verdict: r.verdict,
+              decision:
+                r.reviewStatus === 'confirmed'
+                  ? 'confirm'
+                  : r.reviewStatus === 'overturned'
+                    ? 'overturn'
+                    : null,
+              evidence,
+              source: r.source,
+              deduction: r.deduction,
+              reviewStatus: r.reviewStatus,
+            };
+          });
       }
 
       // Fallback for legacy queue data

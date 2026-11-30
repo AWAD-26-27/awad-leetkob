@@ -9,6 +9,7 @@ import { createClassRouter } from './features/classes/router.js';
 import { createLabRouter } from './features/labs/router.js';
 import { createSubmissionRouter } from './features/submissions/router.js';
 import { createReviewRouter } from './features/reviews/router.js';
+import { createReviewModel } from './features/reviews/review-model.js';
 import { createDocsRouter } from './features/docs/router.js';
 
 const HTML_PATH = new URL('../../public/index.html', import.meta.url);
@@ -46,14 +47,15 @@ export async function readJson(req, limit = 1024 * 1024) {
   }
 }
 
-export function createApp(db) {
+export function createApp(db, { reviewSeed } = {}) {
   const authMiddleware = createAuthMiddleware(db);
   const authModule = createAuthRouter(db, authMiddleware);
   const classModule = createClassRouter(db, authMiddleware);
-  const labModule = createLabRouter(db, authMiddleware);
+  const reviewModel = createReviewModel(db, { seed: reviewSeed });
+  const labModule = createLabRouter(db, authMiddleware, reviewModel);
   const subModule = createSubmissionRouter(db, labModule.labModel, authMiddleware);
   const revModule = createReviewRouter(
-    db,
+    reviewModel,
     labModule.labModel,
     subModule.submissionModel,
     authMiddleware,
