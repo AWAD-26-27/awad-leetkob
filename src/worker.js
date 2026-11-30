@@ -84,8 +84,8 @@ export function createWorker({
     `),
     verdict: db.prepare(`
       INSERT INTO constraint_verdicts
-        (submission_id, constraint_id, verdict, evidence_json, source, review_status)
-      VALUES (?, ?, ?, ?, ?, 'pending')
+        (submission_id, constraint_id, verdict, evidence_json, source, fallback_reason, review_status)
+      VALUES (?, ?, ?, ?, ?, ?, 'pending')
       ON CONFLICT(submission_id, constraint_id) DO NOTHING
     `),
     callLog: db.prepare(`
@@ -161,6 +161,7 @@ export function createWorker({
           JSON.stringify(verdict.evidence),
           verdict.source,
         );
+          verdict.reason ?? null,
       }
       for (const log of callLogs) {
         const id = constraintIds.get(log.constraint);

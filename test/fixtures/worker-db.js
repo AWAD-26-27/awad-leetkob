@@ -49,7 +49,7 @@ export function workerDatabase(t) {
     CREATE TABLE constraint_verdicts (
       submission_id INTEGER NOT NULL REFERENCES submissions(id),
       constraint_id INTEGER NOT NULL REFERENCES constraints(id), verdict TEXT NOT NULL,
-      evidence_json TEXT NOT NULL, source TEXT NOT NULL, review_status TEXT NOT NULL,
+      evidence_json TEXT NOT NULL, source TEXT NOT NULL, fallback_reason TEXT, review_status TEXT NOT NULL,
       UNIQUE(submission_id, constraint_id)
     );
     CREATE TABLE llm_call_logs (

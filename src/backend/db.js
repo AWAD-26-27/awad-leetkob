@@ -204,6 +204,7 @@ CREATE TABLE IF NOT EXISTS constraint_verdicts (
 );
 
 CREATE TABLE IF NOT EXISTS llm_call_logs (
+  fallback_reason TEXT,
   id INTEGER PRIMARY KEY,
   submission_id INTEGER NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
   constraint_id INTEGER NOT NULL REFERENCES constraints(id) ON DELETE CASCADE,
@@ -268,6 +269,14 @@ export function initDatabase(
     db.exec('ALTER TABLE users ADD COLUMN phone TEXT;');
   } catch {}
 
+  if (
+    !db
+      .prepare('PRAGMA table_info(constraint_verdicts)')
+      .all()
+      .some(({ name }) => name === 'fallback_reason')
+  ) {
+    db.exec('ALTER TABLE constraint_verdicts ADD COLUMN fallback_reason TEXT');
+  }
   if (seed) {
     const insertClass = db.prepare('INSERT OR IGNORE INTO classes (id, name) VALUES (?, ?)');
     for (const c of CLASSES) insertClass.run(c.id, c.name);

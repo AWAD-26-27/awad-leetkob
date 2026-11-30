@@ -149,3 +149,30 @@ test('model calls reserve the lab quota atomically and only persist operational 
   assert.equal(logs[0].cost_usd, 0);
   assert.ok(!JSON.stringify(logs).includes('synthetic prompt fixture'));
 });
+
+test('worker persists the lab cap reason without making a provider call', async (t) => {
+  const { db, enqueue } = workerDatabase(t);
+  const id = enqueue();
+  const worker = createWorker({
+    db,
+    judge: accepted,
+    maxModelCalls: 1,
+    check: async ({ options }) => {
+      assert.equal(options.reserveModelCall({ constraintId: 'C2' }), false);
+      const [hardRule, semantic] = checkerFixture.expected.verdicts;
+      return {
+        verdicts: [hardRule, { ...semantic, source: 'guardrail_fallback', reason: 'lab_call_cap' }],
+        callLogs: [],
+      };
+    },
+  });
+  db.exec('UPDATE labs SET model_calls_reserved = 1');
+  assert.equal(await worker.runOnce(), true);
+  const row = db
+    .prepare(
+      'SELECT fallback_reason FROM constraint_verdicts WHERE submission_id = ? AND source = ?',
+    )
+    .get(id, 'guardrail_fallback');
+  assert.equal(row.fallback_reason, 'lab_call_cap');
+  assert.equal(db.prepare('SELECT count(*) AS count FROM llm_call_logs').get().count, 0);
+});
