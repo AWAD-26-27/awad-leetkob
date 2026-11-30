@@ -1,0 +1,4 @@
+Boot ID before reboot: 5d4cc8b9-667b-44a9-8d1d-22595c364dfb
+Boot ID after reboot: 02123171-e5ab-4a82-b6c9-45a9cc11a8b6
+PM2 started automatically, web and worker are online, and loopback health is HTTP 200.
+Public HTTPS health: HTTP 200
