@@ -89,8 +89,14 @@ Checker hiện gọi `generativelanguage.googleapis.com` qua HTTPS. Dùng cùng 
 
 API cũng giữ Publish khi worker còn bài `queued` hoặc `judging`. Sau Publish, bài nộp mới và sửa quyết định review bị từ chối để giữ kết quả đã công bố ổn định.
 
+## CI của bản nộp
+
+GitHub Actions chạy workflow `CI` khi push tag `pa4`. Dùng trang đã lọc theo tag và sự kiện push để xem kết quả của đúng bản nộp. [CI của tag `pa4`](https://github.com/AWAD-26-27/awad-leetkob/actions/workflows/ci.yml?query=branch%3Apa4+event%3Apush)
+
+Nhóm lưu thêm một lượt CI tham chiếu trong quá trình chốt hồ sơ. [GitHub Actions run 46863709065](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46863709065)
+
 ## Việc còn cần để nộp
 
-- Khi chốt bài nộp, push tag `pa4` và ghi link CI của tag vào `PA4.md`. Giữ repo public và deployment Azure hoạt động.
-- Nộp báo cáo về nhóm được giao trong `docs/red-team/`. Theo thông báo PA4 trên Classroom, nếu deployment target không phản hồi, ghi giờ từng lần thử và báo giảng viên trong vòng 24 giờ kể từ bài đăng chỉ định target.
+- Push tag `pa4` trên commit chốt và kiểm tra CI ở mục trên. Giữ repo public và deployment Azure hoạt động.
+- Nhóm chưa thấy target được giao khi chuẩn bị hồ sơ và tự chấm 0/20 cho mục red-team. Kết quả kiểm thử LeeTKOB được lưu trong [bằng chứng phòng thủ](evidence/pa4-deployment/defensive-review-2026-12-02.txt).
 - Chuẩn bị `marking.env` riêng cho giảng viên chạy held-out.
