@@ -737,3 +737,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Recorded the post-reboot deployment proof and linked the sandbox, guardrail, worker and Publish checks from `PA4.md`.
 - Rejected: Kept the secret scan unfiltered. The one redacted alert matched a documented local demo auth fixture in `docs/handoff-worker.md`, with its value confirmed against the seeded fixtures. The public smoke test used session-only authentication.
 - Validation: `npm run check` passed on Node 22. A scan of the checked-out tracked source and evidence and 74 commits in local refs reported the same demo-token match. SSH confirmed Azure at `8e84bd4` with both PM2 processes online.
+
+## 2026-12-02 — PA4 submission evidence and self-assessment
+
+- Tool: Codex, the PA4 rubric, earlier course self-assessments, Node 22, Docker and SSH.
+- Changed: Wrote the six-criterion PA4 self-assessment and added the internal defensive review. The older reports informed the sections on scope, limitations, what we would do differently, AI use and submission status.
+- Rejected: Used a dev-set estimate for held-out and recorded 0/20 for red-team, as the team had not seen a target assignment. The defensive check used a seeded local verdict and zero provider requests.
+- Validation: All 83 unit and 62 contract tests passed. A separate local API check verified five logins, Publish responses 409/403/404 before review and 200 afterward, and the student's grade of 7 becoming visible only after Publish. SSH verified `8e84bd4` and both Azure PM2 processes online. A fresh direct HTTPS request was blocked by DNS. [Internal review](evidence/pa4-deployment/defensive-review-2026-12-02.txt)

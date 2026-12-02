@@ -37,6 +37,8 @@ Smoke test HTTPS trên `8e84bd4` đạt cả 5 đăng nhập. Bài #27 của lab
 
 Các kết quả trên là bằng chứng nhóm tự kiểm tra LeeTKOB trước PA4. Bản triển khai công khai dùng tài khoản demo ở đầu tài liệu. Các kiểm tra sandbox, guardrails và Publish có thể chạy lại từ repo cùng phiên bản. [Kiểm tra sandbox](test/sandbox.test.js) · [Guardrails dùng model giả](test/unit/checker-model.test.js) · [Hạn mức của worker](test/unit/worker.test.js) · [Contract Publish](test/contract/publish.contract.test.js)
 
+Ngày 02/12, nhóm chạy lại test Node 22 và kiểm tra Publish trên SQLite tạm. Điểm mẫu chỉ xuất hiện sau Publish và khớp mức trừ do TA đặt. SSH xác nhận Azure ở `8e84bd4`, cả web lẫn worker `online`. [Kết quả kiểm thử phòng thủ](evidence/pa4-deployment/defensive-review-2026-12-02.txt)
+
 ## Eval và model host
 
 Chạy `node scripts/pa4-eval.mjs --offline <thư-mục-kết-quả>` để kiểm cả `eval/dev` và `eval/custom`. Bộ dev gốc có 47 bài và 102 cặp, custom có 10 bài và 20 cặp. Baseline offline sinh đủ tất cả dự đoán với 0 request model và 0 khấu trừ sai ở cả hai bộ. Recall và unsure lần lượt là 40,5% / 46,1% trên dev và 60,0% / 50,0% trên custom. Cả hai lần chấm trả mã 1 theo ngưỡng PA4.

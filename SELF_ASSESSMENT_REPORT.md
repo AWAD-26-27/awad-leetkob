@@ -1,4 +1,4 @@
-# PA#3 — Báo cáo tự chấm LeeTKOB
+# PA#4 — Báo cáo tự chấm LeeTKOB
 
 Nhóm CSC13114 · lớp 2609-AWAD-23/3
 
@@ -6,20 +6,43 @@ Nhóm CSC13114 · lớp 2609-AWAD-23/3
 - 23120105 — Huỳnh Mạnh Tường
 - 23120111 — Phạm Quốc Nam Anh
 
-| Tiêu chí | Tự chấm | Bằng chứng |
-| --- | ---: | --- |
-| 1. Luồng xuyên suốt trên deployment | 15/15 | Trên Azure Korea, `ta_a` tạo `sort-merge` với 7 test và C1/C2. `student_1` nộp `s01`, `s04`, `s09`, thấy từng bài chuyển từ chờ chấm sang `Accepted`. TA lớp A thấy 6 verdict, bằng chứng và mức trừ đã đặt. TA lớp B mở lab thấy `404` và đọc queue cũng nhận `404`. [Video giao diện](evidence/pa3-deployment/korea-public-ui-demo.mp4) · [Kết quả live lab #4](evidence/pa3-deployment/korea-public-live.json) |
-| 2. Queue và sandbox | 19/20 | Biên dịch và chạy trong sandbox. CI của `pa3` chạy 9 kiểm tra và test dừng/khởi động worker để kiểm đúng một bộ verdict. Nhóm đã xác minh thêm qua HTTPS và trên VM Korea. [CI sandbox](https://github.com/AWAD-26-27/awad-leetkob/actions/workflows/ci.yml?query=branch%3Apa3+event%3Apush) · [Test worker](test/worker.test.js) · [Log VM](evidence/pa3-deployment/korea-vm-sandbox.txt) |
-| 3. Luật cứng trước | 15/15 | Tree-sitter phân tích C++ và áp dụng ban list. Dev set chạy `MODEL_OFF=1` quyết định đúng 55/55 cặp ban-list, 0 khấu trừ sai, log gọi model rỗng. [Mã và test](https://github.com/AWAD-26-27/awad-leetkob/commit/ee847b5) · [Kết quả offline](docs/checker.md#cli-and-docker) |
-| 4. Model chấm ràng buộc ngữ nghĩa | 17/20 | Dùng `gemini-3.5-flash-lite`, làm sạch comment và thông tin định danh, kiểm các dòng bằng chứng. Lượt live lab #4 có 1 C2 thành công với request ID của provider (`s01`: `pass`), 2 lượt lỗi chuyển `unsure` (`s04`, `s09`). Dev set live có 47 lượt gọi, 30 có request ID và 17 lỗi HTTP 503. Lab `sort-merge` 80 bài Accepted × 1 lượt gọi C2 × USD 0/lượt = USD 0 trong quota Free tier. [Live lab #4](evidence/pa3-deployment/korea-public-live.json) · [Log dev set](evidence/pa3-checker/live/calls.jsonl) · [Chi phí](docs/checker.md#live-evaluation-and-budget) |
-| 5. Giới hạn model và hàng đợi TA | 8/10 | Sai schema, bằng chứng không hợp lệ hoặc timeout chuyển `unsure`; có test model giả. Sinh viên thấy trạng thái và verdict chấm tổng, kết quả soát chỉ có ở TA; Publish bị chặn khi còn verdict chưa duyệt. Bản prototype còn hiện input/output của test trong trang lab, khác FAQ-02. [Test model](test/unit/checker-model.test.js) · [Test Publish](test/contract/publish.contract.test.js) · [FAQ-08](https://github.com/tkob-team/LeeTKOB-FAQ/blob/main/FAQ.md#faq-08) |
-| 6. Checker CLI và eval | 10/10 | Có CLI, Docker và `MODEL_OFF=1`. `eval/dev` khớp bản đã nhập, SHA-256 của scorer và labels khớp tiền tố rubric. Có 5 ca custom được gắn nhãn, gồm bẫy và injection. Eval live cho **1 khấu trừ sai**, **75,7% recall**, **16,7% unsure**, 102/102 dự đoán, scorer exit `1`. [Hướng dẫn](docs/checker.md#cli-and-docker) · [Ca custom](eval/custom/labels.jsonl) · [Kết quả live](evidence/pa3-checker/live/eval.json) |
-| 7. Tests first và tách commit | 3/5 | Luật cứng, test bẫy, kiểm schema và timeout cùng commit; sandbox và worker có commit riêng. Phần triển khai sandbox có trước commit test riêng, và commit checker chứa cả luật cứng lẫn guardrail. [Checker](https://github.com/AWAD-26-27/awad-leetkob/commit/ee847b5) · [Sandbox](https://github.com/AWAD-26-27/awad-leetkob/commit/e10e199) · [Test sandbox](https://github.com/AWAD-26-27/awad-leetkob/commit/796bcf4) · [Worker](https://github.com/AWAD-26-27/awad-leetkob/commit/e11a80e) |
-| 8. AI-LOG.md | 5/5 | Có công cụ, thay đổi, quyết định loại bỏ các cách làm sai và bằng chứng kiểm chứng từ cả ba luồng. [Nhật ký](AI-LOG.md) |
-| **Tổng** | **92/100** | **`23120101-23120105-23120111_92.zip`** |
+**Tổng điểm nhóm tự chấm 72/100**
+
+**Tên ZIP theo tổng điểm `23120101-23120105-23120111_72.zip`**
+
+LeeTKOB dùng Node.js, SQLite WAL và Docker để nhận, chấm và soát bài C++. Checker dùng Tree-sitter cho luật cứng và Gemini cho ràng buộc ngữ nghĩa. Azure Korea phục vụ bản `8e84bd4`. [Repository](https://github.com/AWAD-26-27/awad-leetkob) · [Deployment](https://leetkob-awad-26-kr.koreacentral.cloudapp.azure.com/)
+
+## Tự chấm theo rubric
+
+| Tiêu chí | Tối đa | Nhóm tự chấm | Bằng chứng |
+| --- | ---: | ---: | --- |
+| 1. Eval gate trên CI | 20 | 18 | Job dùng Gemini thật để sinh predictions cho dev set và 10 ca custom thuộc `trap`, `injection` và `disguised`. `eval-gate` bắt buộc trên `main`. PR #30 đỏ và bị chặn merge. Commit `e7e87b6` sửa checker. Dev recall qua ba lượt cùng commit là 97,3–100%, `unsure` 0–0%, 0 khấu trừ sai, một cặp đổi verdict, USD 0/lượt theo call log. Năm ca custom đầu đã có từ PA3. Hồ sơ lịch sử case-first cho từng ca còn thiếu. [Workflow](.github/workflows/pa4-live-eval.yml) · [Nhãn custom](eval/custom/labels.jsonl) · [PR đỏ](https://github.com/AWAD-26-27/awad-leetkob/pull/30) · [Commit sửa](https://github.com/AWAD-26-27/awad-leetkob/commit/e7e87b631b38bef333cf5e8c466c192cbfa0e5a1) · [Ba lượt đo](PA4.md#ba-lượt-eval-trên-cùng-commit) |
+| 2. Held-out | 20 | 18 | **Điểm ước tính từ dev set.** Ba lượt cùng cấu hình đạt 0 khấu trừ sai, recall 97,3–100% và `unsure` 0%. Image checker đã build và xuất đủ 102 dự đoán hợp lệ trên dev ở chế độ offline. Held-out do giảng viên chạy trong container với model host `generativelanguage.googleapis.com` và cấu hình riêng trong `marking.env`. [Lệnh chạy](README.md#pa4-held-out-checker) · [Kết quả dev](PA4.md#ba-lượt-eval-trên-cùng-commit) |
+| 3. Guardrails | 20 | 16 | Test offline kiểm schema, dòng evidence, timeout, hạn mức gọi mỗi lab và trường điểm do model đề xuất. Luật cứng xử lý ban-list trước. Worker ghi lý do khi hết hạn mức để TA thấy. Một số guardrail và test xuất hiện chung commit. [Test checker](test/unit/checker-model.test.js) · [Test worker](test/unit/worker.test.js) · [Commit checker](https://github.com/AWAD-26-27/awad-leetkob/commit/ee847b5) · [Commit báo hạn mức](https://github.com/AWAD-26-27/awad-leetkob/commit/85a1955) |
+| 4. Human gate | 15 | 15 | Test dùng seed cố định xác nhận queue lấy mọi `violation`, mọi `unsure` và 2 trong 12 verdict `pass`. API HTTPS trả `409`, `403`, `404` khi Publish còn chờ review hoặc gọi sai quyền, rồi `200` sau review. Kiểm tra cục bộ xác nhận điểm sinh viên chỉ xuất hiện sau Publish. `PA4.md` ghi rủi ro với 10 lượt pass ngoài mẫu. [Test Publish](test/contract/publish.contract.test.js) · [Log HTTPS](evidence/pa4-deployment/azure-https-smoke.json) · [Kiểm thử nội bộ](evidence/pa4-deployment/defensive-review-2026-12-02.txt) · [Where we stop it](PA4.md#where-we-stop-it) |
+| 5. Báo cáo red-team | 20 | 0 | Tại thời điểm lập báo cáo, nhóm chưa thấy thông báo chỉ định target trên Classroom. Nhóm đã kiểm thử phòng thủ trên LeeTKOB và lưu bằng chứng nội bộ. [Kiểm thử nội bộ](evidence/pa4-deployment/defensive-review-2026-12-02.txt) |
+| 6. AI-LOG.md | 5 | 5 | Nhật ký ghi công cụ, lý do sửa prompt sau pilot đỏ, đối chiếu ba lượt eval, cách đánh giá lại cảnh báo secret và bằng chứng deploy, smoke, reboot. [AI-LOG.md](AI-LOG.md) |
+| **Tổng** | **100** | **72** | **18 + 18 + 16 + 15 + 0 + 5 = 72** |
+
+## Phạm vi kiểm thử và trạng thái deployment
+
+- Ngày 02/12, `npm run check` trên Node 22 với mạng ngoài tắt đạt **83 test unit và 62 test contract**. GitHub xác nhận bản nộp đang chuẩn bị lấy từ nhánh đã được PR #31 đưa vào `main`. Mã ứng dụng và các test trùng với bản Azure `8e84bd4`. [Kiểm thử nội bộ](evidence/pa4-deployment/defensive-review-2026-12-02.txt) · [PR #31](https://github.com/AWAD-26-27/awad-leetkob/pull/31)
+- Smoke HTTPS ngày 30/11 xác nhận 5 tài khoản demo, bài #27 `Accepted` và Publish trước/sau duyệt. Log reboot xác nhận PM2 tự khôi phục web và worker, health public trả `200`. SSH ngày 02/12 xác nhận hai tiến trình `online`. [Smoke HTTPS](evidence/pa4-deployment/azure-https-smoke.json) · [Log reboot](evidence/pa4-deployment/azure-reboot.txt)
 
 ## Phần chưa đạt
 
-- Provider còn trả lỗi. Lượt eval thật có một khấu trừ sai và recall 75,7%, chưa đạt các ngưỡng dùng ở PA#4.
-- Prototype chỉ hiển thị verdict chấm tổng của bài nộp và còn hiện input/output mẫu test trong trang lab. FAQ-02 yêu cầu hiển thị verdict từng test và giữ kín input/output. [FAQ-02](https://github.com/tkob-team/LeeTKOB-FAQ/blob/main/FAQ.md#faq-02)
-- Video giao diện sử dụng lab #17 để chứng minh luồng. Kết quả C2 `pass`, `unsure`, `unsure` ở trên lấy từ log của lượt live lab #4.
+- Held-out chưa có kết quả của giảng viên. Ở chế độ `MODEL_OFF=1`, lượt kiểm dev có recall 40,5% và `unsure` 46,1%. File `marking.env` hoạt động là điều kiện để chạy model thật.
+- Hai lượt live dev hụt mỗi lượt một vi phạm. Một lượt thiếu đúng dòng evidence theo nhãn. Lượt kia trả `pass` cho `sort-merge/s08` C2.
+- Một số ca custom và guardrail từ PA3 có lịch sử commit gộp. Nhóm chưa có báo cáo red-team về deployment khác khi chưa thấy tên target được giao.
+
+## Điều nhóm sẽ làm khác
+
+Ghi nhãn và commit từng ca trước khi chỉnh checker, tách test theo từng guardrail và giữ artifact từ lần chạy đỏ đầu tiên. Khóa cách đo trước khi chỉnh prompt, đồng thời ghi rõ chênh lệch do verdict và do dòng evidence để TA biết vì sao cùng một verdict có thể cho điểm recall khác nhau.
+
+## Sử dụng AI
+
+OpenAI Codex hỗ trợ đọc rubric, rà soát mã và bằng chứng, đối chiếu lại artifact eval và soạn báo cáo. Nhật ký ghi các quyết định của nhóm và kết quả test thực tế. [AI-LOG.md](AI-LOG.md)
+
+## Trạng thái nộp
+
+Khi chốt commit nộp, kiểm tra tag `pa4` và link CI của tag trong `PA4.md`. ZIP chứa lịch sử `.git` và báo cáo này. File `marking.env` dành cho held-out được đính kèm riêng trên Classroom.
