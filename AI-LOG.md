@@ -744,3 +744,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Wrote the six-criterion PA4 self-assessment and added the internal defensive review. The older reports informed the sections on scope, limitations, what we would do differently, AI use and submission status.
 - Rejected: Used a dev-set estimate for held-out and recorded 0/20 for red-team, as the team had not seen a target assignment. The defensive check used a seeded local verdict and zero provider requests.
 - Validation: All 83 unit and 62 contract tests passed. A separate local API check verified five logins, Publish responses 409/403/404 before review and 200 afterward, and the student's grade of 7 becoming visible only after Publish. SSH verified `8e84bd4` and both Azure PM2 processes online. A fresh direct HTTPS request was blocked by DNS. [Internal review](evidence/pa4-deployment/defensive-review-2026-12-02.txt)
+
+## 2026-12-02 — PA4 submission CI links
+
+- Tool: Codex, Git remote refs and GitHub CLI.
+- Changed: Added the CI view filtered to pushes of `pa4` and recorded the run URL supplied by the team in `PA4.md`.
+- Rejected: Kept the supplied run as a reference because its event metadata could not be read. The tag link identifies the marking run after the tag is pushed.
+- Validation: Git refs confirmed `main` at the merge of PR #32 and showed no remote `pa4` tag at this point. GitHub CLI authentication and repository lookup worked. The Actions run metadata request failed to connect.
