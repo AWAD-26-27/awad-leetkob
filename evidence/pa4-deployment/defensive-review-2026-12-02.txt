@@ -1,0 +1,22 @@
+LeeTKOB PA4 — Kiểm thử phòng thủ nội bộ ngày 02/12/2026
+
+Phạm vi
+- GitHub main ở 0f6a255 khi kiểm tra. Checkout dùng để kiểm thử là 390acbd, commit tài liệu và bằng chứng của PR #31.
+- Đã đối chiếu mã ứng dụng, test, eval và workflow. Nội dung trùng với bản 8e84bd4 đã triển khai trên Azure Korea.
+- Các kiểm tra cục bộ chạy trong container Node 22, với mạng ngoài tắt và cơ sở dữ liệu kiểm thử. Phần này ghi nhận bằng chứng phòng thủ trên LeeTKOB.
+
+Kết quả kiểm tra ngày 02/12
+- `npm run check` trả mã 0. Unit 83 đạt, 0 thất bại. Contract 62 đạt, 0 thất bại.
+- Test đăng nhập xác nhận phiên có hạn, thu hồi được và chỉ lưu hash của token trong SQLite. Test Publish xác nhận lấy 2 trong 12 pass, cùng mọi violation và unsure. Kiểm tra bằng model giả đạt cho schema, evidence, timeout và hạn mức.
+- Một lượt kiểm API độc lập trên SQLite tạm đăng nhập đủ 5 tài khoản trong chế độ session-only. Với một bản ghi chấm mẫu, Publish trước duyệt trả 409/403/404. Điểm học viên vẫn ẩn sau khi TA xác nhận verdict. Publish trả 200 rồi API sinh viên hiển thị điểm 7 từ mức trừ 3 do TA đặt. Lượt kiểm dùng 0 request model.
+- SSH đọc được revision 8e84bd4. PM2 báo leetkob-web và leetkob-worker online. Unit khởi động PM2, Docker và Caddy đều enabled.
+- Lượt thử HTTPS trực tiếp trong phiên kiểm tra gặp lỗi DNS. Bằng chứng HTTPS được dẫn dưới đây là từ lượt public ngày 30/11 trên cùng revision.
+
+Bằng chứng đã lưu trên bản triển khai
+- `azure-https-smoke.json`: 5 đăng nhập, bài #27 accepted, TA ngoài lớp và sinh viên khác nhận 404. Publish trước duyệt trả 409/403/404, sau duyệt trả 200.
+- `azure-reboot.txt`: boot ID đổi, PM2 tự khởi động và phục hồi web cùng worker. Health loopback và HTTPS public đều 200.
+- `../pa4-eval/pr-30-eval-gate-blocked.png`: eval-gate Required + Failed trên PR #30, nút merge bị khóa.
+
+Kiểm tra checker
+- Chấm lại ba artifact live ở e7e87b6 bằng scorer gốc. Dev recall 97,3–100%, custom 100%, 0 khấu trừ sai và 0% unsure. Một cặp dev đổi verdict.
+- Build lại checker image và chạy với MODEL_OFF=1, mạng tắt. Có đủ 102 dự đoán dev, 0 cặp thiếu, 0 khấu trừ sai. Định dạng hợp lệ. Scorer trả mã 1 do recall 40,5% và unsure 46,1%.
