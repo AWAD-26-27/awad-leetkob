@@ -754,6 +754,8 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 
 ## 2026-12-16 · Nam Anh · PA5 #38
 
+- Integration scope: The initial local run included app and worker wiring. Moved those calls into the isolated test fixture for handoff to Tú and Tường. The dashboard and worker spans require their production integration.
+
 - Tools: Codex, GitHub CLI, Node SQLite, Playwright. [Operations and evidence](docs/pa5-ops.md) · [Incident](docs/postmortem/2026-11-30-resource-lifetime.md).
 - Changed: Generated the trace on the web server and saved it with the job. The HTTP test supplied a private request ID and code comment and verified that neither reached the dashboard. A local three-minute drill fired after two bad samples and recovered at 19/20.
 - Rejected: Counting only completed jobs would hide a paused worker. The first alert sample included a job with no verdict. Rejected attributing PR #30 to a provider outage after checking both original artifacts. Both scorers flagged the same C3 pair with zero timeouts.

@@ -1,5 +1,12 @@
 # PA5 operations handoff
 
+## Integration required
+
+The [isolated fixture](../test/unit/ops.test.js) connects the modules for local tests. The production entry points need these changes during integration.
+
+- Tú · In `src/backend/app.js`, initialize `const ops = createOps(db, server, process.env.OPS_PASSWORD)` once after creating the server. After security headers and URL parsing, call `if (ops?.(req, res, url)) return;` before routing. This also attaches the server receipt time and trace to normal submissions.
+- Tường · In `src/worker.js`, call `workerTrace(db, job)` after each successful claim. Time the sandbox and verdict transaction with `trace?.span('sandbox')` and `trace?.span('save-verdict')`. Call each returned function with the outcome. Pass `span: trace?.span` to checker options and call `trace?.finish(status)` in finally. Use `ok` only for a committed successful operation. Mark stale claims and errors explicitly. Legacy jobs can return an undefined trace.
+
 ## Access and lookup
 
 Tú sets a unique high-entropy `OPS_PASSWORD` on the web service through the deployment secret store. Serve only over HTTPS. Give the marker username `grader` and the password privately. The account uses HTTP Basic on GET `/ops` only. Without a password the feature stays off. Set the same `MAX_MODEL_CALLS_PER_LAB` and `GEMINI_BILLING_TIER` on web and worker. Start web first with the same persistent `DB_PATH` as the worker. Use synthetic submissions. Share only the filtered events, excluding startup output and other application logs.

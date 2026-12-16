@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { createServer } from 'node:http';
+import { createOps } from '../../src/backend/features/ops/router.js';
+import { workerTrace } from '../../src/backend/features/ops/telemetry.js';
 import { open, createSubmissionTransaction } from '../../src/backend/db.js';
 import { createApp } from '../../src/backend/app.js';
 import { createWorker } from '../../src/worker.js';
@@ -10,7 +13,12 @@ import { setupOps, snapshot, sample } from '../../src/backend/features/ops/ops-m
 test('grader follows one sanitized submission from HTTP to a committed verdict', async (t) => {
   const db = open();
   const opsPassword = randomUUID();
-  const server = createApp(db, { opsPassword }).listen(0, '127.0.0.1');
+  const app = createApp(db);
+  const server = createServer((req, res) => {
+    if (!ops(req, res, new URL(req.url, 'http://localhost'))) app.emit('request', req, res);
+  });
+  const ops = createOps(db, server, opsPassword);
+  server.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   t.after(async () => {
     await new Promise((resolve) => server.close(resolve));
@@ -34,16 +42,25 @@ test('grader follows one sanitized submission from HTTP to a committed verdict',
   });
   assert.equal(response.status, 202);
   const { id } = await response.json();
+  let trace;
+  let saveDone;
   const worker = createWorker({
     db,
     modelOff: false,
     maxModelCalls: 1,
-    judge: async () => ({ verdict: 'Accepted' }),
-    check: (input) =>
-      evaluateSubmission({
+    judge: async () => {
+      trace = workerTrace(db, { submissionId: id, attempts: 1 });
+      const sandboxDone = trace.span('sandbox');
+      const judgment = { verdict: 'Accepted' };
+      sandboxDone();
+      return judgment;
+    },
+    check: async (input) => {
+      const evaluation = await evaluateSubmission({
         ...input,
         options: {
           ...input.options,
+          span: trace.span,
           capturePrompt: true,
           modelClient: {
             model: 'fixture',
@@ -55,9 +72,15 @@ test('grader follows one sanitized submission from HTTP to a committed verdict',
             }),
           },
         },
-      }),
+      });
+      saveDone = trace.span('save-verdict');
+      return evaluation;
+    },
   });
   await worker.runOnce();
+  assert.equal(db.prepare('SELECT status FROM jobs WHERE submission_id=?').get(id).status, 'done');
+  saveDone();
+  trace.finish('ok');
   const { events, http, labs } = snapshot(db, id);
   assert.equal(http.errors, 1);
   assert.equal(labs[0].calls, 1);
