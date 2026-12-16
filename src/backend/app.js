@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { createOps } from './features/ops/router.js';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { problem, rfc7807ErrorHandler } from './middleware/rfc7807.js';
@@ -48,7 +49,10 @@ export async function readJson(req, limit = 1024 * 1024) {
   }
 }
 
-export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
+export function createApp(
+  db,
+  { reviewSeed, sessionsOnly = false, opsPassword = process.env.OPS_PASSWORD } = {},
+) {
   const sessions = sessionsOnly ? createSessions(db) : undefined;
   const authMiddleware = createAuthMiddleware(db, sessions);
   const authModule = createAuthRouter(db, authMiddleware, sessions);
@@ -79,6 +83,7 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
     applySecurityHeaders(req, res);
 
     const url = new URL(req.url, 'http://x');
+    if (ops?.(req, res, url)) return;
     const pathname = url.pathname;
 
     // Attach parsed query parameters
@@ -202,6 +207,7 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
     }),
   );
 
+  const ops = createOps(db, server, opsPassword);
   server.db = db;
   return server;
 }

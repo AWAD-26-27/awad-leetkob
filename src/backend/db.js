@@ -397,8 +397,8 @@ function getCachedSubmissionStatements(db) {
   if (!stmts) {
     stmts = {
       insertSubmission: db.prepare(`
-        INSERT INTO submissions (lab_id, student_id, source_code, status)
-        VALUES (?, ?, ?, 'queued')
+        INSERT INTO submissions (lab_id, student_id, source_code, status, created_at)
+        VALUES (?, ?, ?, 'queued', ?)
       `),
       insertJob: db.prepare(`
         INSERT INTO jobs (submission_id, status)
@@ -417,7 +417,7 @@ function getCachedSubmissionStatements(db) {
  * @param {{ labId: number, studentId: number, code: string }} param1
  * @returns {number|null} The created submissionId, or null after publication
  */
-export function createSubmissionTransaction(db, { labId, studentId, code }) {
+export function createSubmissionTransaction(db, { labId, studentId, code, trace }) {
   if (!Number.isInteger(labId) || labId <= 0) {
     throw new TypeError('labId must be a positive integer');
   }
@@ -436,10 +436,20 @@ export function createSubmissionTransaction(db, { labId, studentId, code }) {
       db.exec('ROLLBACK;');
       return null;
     }
-    const res = insertSubmission.run(labId, studentId, code);
+    const createdAt = new Date(trace?.started ?? Date.now()).toISOString();
+    const res = insertSubmission.run(labId, studentId, code, createdAt);
     const submissionId = Number(res.lastInsertRowid);
     insertJob.run(submissionId);
+    if (trace) {
+      db.prepare('INSERT INTO job_traces VALUES (?, ?, ?, ?)').run(
+        submissionId,
+        trace.traceId,
+        trace.spanId,
+        Date.now(),
+      );
+    }
     db.exec('COMMIT;');
+    if (trace) trace.submissionId = submissionId;
     return submissionId;
   } catch (err) {
     db.exec('ROLLBACK;');

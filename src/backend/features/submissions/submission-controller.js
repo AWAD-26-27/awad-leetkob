@@ -31,6 +31,7 @@ export function createSubmissionController(submissionModel, labModel) {
         const submissionId = submissionModel.createQueuedSubmission({
           labId,
           studentId: req.user.id,
+          trace: req.trace,
           code,
         });
         if (submissionId === null)

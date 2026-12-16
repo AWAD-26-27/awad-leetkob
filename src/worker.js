@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { evaluateSubmission } from './checker/index.js';
 import { assertCppParserReady } from './checker/cpp.js';
 import { runSandbox } from './sandbox.js';
+import { workerTrace } from './backend/features/ops/telemetry.js';
 
 const LEASE_MS = 60_000;
 const POLL_MS = 300;
@@ -144,7 +145,7 @@ export function createWorker({
   }
 
   function finish(job, judgment, constraintIds, evaluation) {
-    transaction(db, () => {
+    return transaction(db, () => {
       if (!owns(job)) return;
       const timestamp = isoTime(now());
       const { verdicts, callLogs } = evaluation;
@@ -185,6 +186,7 @@ export function createWorker({
       const detail = testIndex == null ? null : JSON.stringify({ testIndex, limit });
       query.judged.run(verdict, detail, timestamp, job.submissionId);
       query.done.run(timestamp, job.jobId);
+      return true;
     });
   }
 
@@ -192,6 +194,8 @@ export function createWorker({
     const job = claim();
     if (!job) return false;
     if (job.expired) return true;
+    const trace = workerTrace(db, job);
+    let outcome = 'error';
 
     const heartbeat = setInterval(() => {
       const time = now();
@@ -201,8 +205,11 @@ export function createWorker({
         // The next renewal can retry. Completion and quota reservations still check the lease.
       }
     }, LEASE_MS / 4);
+    let active = trace?.span('sandbox');
     try {
       const judgment = await judge({ code: job.code, testCases: query.tests.all(job.labId) });
+      active?.(judgment.verdict === 'SystemError' ? 'error' : 'ok');
+      active = undefined;
       if (!owns(job)) return true;
       const constraints = judgment.verdict === 'Accepted' ? query.constraints.all(job.labId) : [];
       const constraintIds = new Map(constraints.map(({ id, code }) => [code, id]));
@@ -212,11 +219,19 @@ export function createWorker({
               statement: job.statement,
               code: job.code,
               constraints: constraints.map(({ code, text }) => ({ id: code, text })),
-              options: { modelOff, reserveModelCall: () => reserveModelCall(job) },
+              options: {
+                modelOff,
+                reserveModelCall: () => reserveModelCall(job),
+                span: trace?.span,
+              },
             })
           : { verdicts: [], callLogs: [] };
-      finish(job, judgment, constraintIds, evaluation);
+      active = trace?.span('save-verdict');
+      const committed = finish(job, judgment, constraintIds, evaluation);
+      active?.(committed ? 'ok' : 'stale');
+      if (committed && judgment.verdict !== 'SystemError') outcome = 'ok';
     } catch {
+      active?.('error');
       transaction(db, () => {
         if (!owns(job)) return;
         if (job.attempts >= MAX_ATTEMPTS) {
@@ -228,6 +243,7 @@ export function createWorker({
       });
     } finally {
       clearInterval(heartbeat);
+      trace?.finish(outcome);
     }
     return true;
   }

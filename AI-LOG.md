@@ -751,3 +751,11 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Added the CI view filtered to pushes of `pa4` and recorded the run URL supplied by the team in `PA4.md`.
 - Rejected: Kept the supplied run as a reference because its event metadata could not be read. The tag link identifies the marking run after the tag is pushed.
 - Validation: Git refs confirmed `main` at the merge of PR #32 and showed no remote `pa4` tag at this point. GitHub CLI authentication and repository lookup worked. The Actions run metadata request failed to connect.
+
+## 2026-12-16 · Nam Anh · PA5 #38
+
+- Tools: Codex, GitHub CLI, Node SQLite, Playwright. [Operations and evidence](docs/pa5-ops.md) · [Incident](docs/postmortem/2026-11-30-resource-lifetime.md).
+- Changed: Generated the trace on the web server and saved it with the job. The HTTP test supplied a private request ID and code comment and verified that neither reached the dashboard. A local three-minute drill fired after two bad samples and recovered at 19/20.
+- Rejected: Counting only completed jobs would hide a paused worker. The first alert sample included a job with no verdict. Rejected attributing PR #30 to a provider outage after checking both original artifacts. Both scorers flagged the same C3 pair with zero timeouts.
+- Measured historical lab: filtered [pilot dev.calls.jsonl](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46369349213) by `sort-merge/`. Nine successful Gemini 3.5 Flash-Lite Free calls, 8,858 input and 1,405 output tokens, USD 0 logged, cap 16. The [worker configuration and measured smoke](docs/checker.md) records 184 input and 88 output tokens, USD 0 and a stop at 80 reservations. PA5 production lab totals await the Azure run.
+- Validation: npm run check passed (85 unit, 62 contract), both Playwright tests passed, and Chromium exercised grader access and search at 390 and 1440 px. Synthetic judge and provider for the local trace.
