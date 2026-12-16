@@ -761,3 +761,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Rejected: Counting only completed jobs would hide a paused worker. The first alert sample included a job with no verdict. Rejected attributing PR #30 to a provider outage after checking both original artifacts. Both scorers flagged the same C3 pair with zero timeouts.
 - Measured historical lab: filtered [pilot dev.calls.jsonl](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46369349213) by `sort-merge/`. Nine successful Gemini 3.5 Flash-Lite Free calls, 8,858 input and 1,405 output tokens, USD 0 logged, cap 16. The [worker configuration and measured smoke](docs/checker.md) records 184 input and 88 output tokens, USD 0 and a stop at 80 reservations. PA5 production lab totals await the Azure run.
 - Validation: npm run check passed (85 unit, 62 contract), both Playwright tests passed, and Chromium exercised grader access and search at 390 and 1440 px. Synthetic judge and provider for the local trace.
+
+### Live evaluation retries
+
+- Codex and GitHub Actions artifacts: [attempt 2](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/49833023270/attempts/2) recorded 17 HTTP 503s and two timeouts across 57 calls.
+- Changed: Retry HTTP 503 after both datasets finish, up to twice per pair within the approved free-tier CI limits of 90 total and 28 per lab. The artifact retains all attempts.
+- Rejected: Dropping unavailable pairs would change the scoring denominator. Unlimited retries could exhaust the shared quota.
+- Validation: 87 unit and 62 contract tests passed. Simulated intermittent and complete outages retained all 122 predictions. The complete outage stopped at 90 calls and failed the gate.

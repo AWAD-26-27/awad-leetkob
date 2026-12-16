@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
+import { retryUnavailable } from './pa4-retry.mjs';
 
 const [mode, output] = process.argv.slice(2);
 if (!['--offline', '--live'].includes(mode) || !output) {
@@ -44,13 +45,13 @@ mkdirSync(output, { recursive: true });
 let remaining = live ? configuredBudget : 0;
 let failed = false;
 const datasets = [];
+const batches = [];
 for (const name of ['dev', 'custom']) {
   // Each dataset starts a fresh CLI process with its own pacing timer.
   if (live && name === 'custom') await wait(intervalMs);
   const dataset = `eval/${name}`;
   const predictions = join(output, `${name}.predictions.jsonl`);
   const callsPath = join(output, `${name}.calls.jsonl`);
-  const reportPath = join(output, `${name}.eval.json`);
   const checker = spawnSync(process.execPath, ['src/checker/cli.js', dataset, predictions], {
     stdio: 'inherit',
     env: {
@@ -65,6 +66,25 @@ for (const name of ['dev', 'custom']) {
   const calls = readFileSync(callsPath, 'utf8').split('\n').filter(Boolean).map(JSON.parse);
   remaining -= calls.length;
   if (remaining < 0) throw new Error('Checker exceeded the global call limit');
+  const rows = readFileSync(predictions, 'utf8').split('\n').filter(Boolean).map(JSON.parse);
+  batches.push({ name, dataset, predictions, callsPath, calls, rows });
+}
+
+if (live) {
+  process.env.MODEL_OFF = '0';
+  await retryUnavailable(batches, config);
+}
+
+for (const { name, dataset, predictions, callsPath, calls, rows } of batches) {
+  if (calls.some((call) => call.retry)) {
+    for (const [path, entries] of [
+      [predictions, rows],
+      [callsPath, calls],
+    ]) {
+      writeFileSync(path, entries.map((entry) => JSON.stringify(entry) + '\n').join(''));
+    }
+  }
+  const reportPath = join(output, `${name}.eval.json`);
 
   const scorer = spawnSync(
     process.execPath,
@@ -83,6 +103,7 @@ for (const name of ['dev', 'custom']) {
   datasets.push({
     name,
     calls: calls.length,
+    retries: calls.filter((call) => call.retry).length,
     confirmed,
     scorerExit: scorer.status,
     pairs: report.pairs,

@@ -35,8 +35,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.PA4_EVAL_GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-3.5-flash-lite
           GEMINI_BILLING_TIER: free
-          MAX_MODEL_CALLS_PER_LAB: '16'
-          CHECKER_MAX_MODEL_CALLS: '60'
+          MAX_MODEL_CALLS_PER_LAB: '28'
+          CHECKER_MAX_MODEL_CALLS: '90'
           CHECKER_MODEL_INTERVAL_MS: '6000'
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
