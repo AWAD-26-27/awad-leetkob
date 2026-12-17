@@ -73,8 +73,13 @@ export function createWorker({
       AND julianday(locked_at) > julianday(?)
     `),
     tests: db.prepare(`
-      SELECT input_text AS input, expected_output AS expectedOutput
+      SELECT ordinal, input_text AS input, expected_output AS expectedOutput
       FROM test_cases WHERE lab_id = ? ORDER BY ordinal
+    `),
+    testVerdict: db.prepare(`
+      INSERT INTO submission_test_verdicts (submission_id, ordinal, verdict)
+      VALUES (?, ?, ?)
+      ON CONFLICT(submission_id, ordinal) DO UPDATE SET verdict = excluded.verdict
     `),
     constraints: db.prepare(`
       SELECT id, code, text FROM constraints WHERE lab_id = ? ORDER BY id
@@ -113,9 +118,9 @@ export function createWorker({
   const cutoff = (time) => isoTime(time - LEASE_MS);
   const owns = (job) => Boolean(query.own.get(job.jobId, job.attempts, cutoff(now())));
 
-  function failPermanently(job, timestamp) {
-    query.fail.run(timestamp, 'judging-failed', job.jobId);
-    query.judged.run('SystemError', null, timestamp, job.submissionId);
+  function failPermanently(job, timestamp, errorMessage = 'judging-failed') {
+    query.fail.run(timestamp, errorMessage, job.jobId);
+    query.judged.run('SystemError', JSON.stringify({ error: errorMessage }), timestamp, job.submissionId);
   }
 
   function claim() {
@@ -181,7 +186,12 @@ export function createWorker({
           timestamp,
         );
       }
-      const { verdict, testIndex, limit } = judgment;
+      const { verdict, testIndex, limit, testVerdicts } = judgment;
+      if (Array.isArray(testVerdicts)) {
+        for (const tv of testVerdicts) {
+          query.testVerdict.run(job.submissionId, tv.ordinal, tv.verdict);
+        }
+      }
       const detail = testIndex == null ? null : JSON.stringify({ testIndex, limit });
       query.judged.run(verdict, detail, timestamp, job.submissionId);
       query.done.run(timestamp, job.jobId);
@@ -216,13 +226,14 @@ export function createWorker({
             })
           : { verdicts: [], callLogs: [] };
       finish(job, judgment, constraintIds, evaluation);
-    } catch {
+    } catch (error) {
+      console.error(`[worker] job ${job.jobId} (submission ${job.submissionId}) failed:`, error);
       transaction(db, () => {
         if (!owns(job)) return;
         if (job.attempts >= MAX_ATTEMPTS) {
-          failPermanently(job, isoTime(now()));
+          failPermanently(job, isoTime(now()), error?.message || 'judging-failed');
         } else {
-          query.retry.run('judging-failed', job.jobId);
+          query.retry.run(error?.message || 'judging-failed', job.jobId);
           query.queued.run(job.submissionId);
         }
       });

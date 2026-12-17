@@ -1,9 +1,9 @@
 // Manual setup check only. Never run this in unit/contract tests or CI.
 // Sends synthetic text, never student data. The project must remain free-tier.
-const key = process.env.GEMINI_API_KEY;
-const model = process.env.GEMINI_MODEL;
+const key = process.env.API_KEY;
+const model = process.env.API_MODEL;
 if (!key || model !== 'gemini-3.8-flash') {
-  throw new Error('Set GEMINI_API_KEY and GEMINI_MODEL=gemini-3.8-flash in ignored .env');
+  throw new Error('Set API_KEY and API_MODEL=gemini-3.8-flash in ignored .env');
 }
 
 const response = await fetch(

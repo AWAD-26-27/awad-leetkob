@@ -19,7 +19,9 @@ export function CodeEditorWindow({ labId = '1', onSubmit, submitting = false }) 
   const textareaRef = useRef(null);
   const { draft, saveCode, lastSaved } = useCodeDraft(labId, DEFAULT_STARTER_CODE);
   const codeRef = useRef(draft);
-  const [lineCount, setLineCount] = useState(14);
+  const [lineCount, setLineCount] = useState(() =>
+    Math.max((draft.match(/\n/g) || []).length + 1, 14),
+  );
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {

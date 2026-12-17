@@ -57,6 +57,13 @@ export function workerDatabase(t) {
       attempt INTEGER NOT NULL, provider_request_id TEXT, model TEXT, status TEXT NOT NULL,
       prompt_tokens INTEGER, completion_tokens INTEGER, latency_ms INTEGER, cost_usd REAL, created_at TEXT NOT NULL
     );
+    CREATE TABLE submission_test_verdicts (
+      id INTEGER PRIMARY KEY,
+      submission_id INTEGER NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
+      ordinal INTEGER NOT NULL CHECK (ordinal >= 1),
+      verdict TEXT NOT NULL CHECK (verdict IN ('Accepted','WA','TLE','MLE','CE','RE','OLE','SystemError','SKIPPED')),
+      UNIQUE(submission_id, ordinal)
+    );
   `);
   db.prepare('INSERT INTO labs (id, statement_md) VALUES (1, ?)').run(
     checkerFixture.input.statement,

@@ -92,7 +92,7 @@ HOST=127.0.0.1 PORT=3007 DB_PATH="$HOME/app/data/leetkob.db" \
 ```bash
 cd "$HOME/app/code"
 docker build -t leetkob-cpp-sandbox:latest sandbox
-DB_PATH="$HOME/app/data/leetkob.db" MODEL_OFF=1 GEMINI_API_KEY='' \
+DB_PATH="$HOME/app/data/leetkob.db" MODEL_OFF=1 API_KEY='' \
   pm2 start "$(command -v node)" --interpreter none --name leetkob-worker \
   --kill-timeout 10000 -- "$PWD/src/worker.js"
 pm2 save

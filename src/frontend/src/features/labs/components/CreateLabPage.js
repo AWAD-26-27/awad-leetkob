@@ -19,8 +19,37 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
   const [title, setTitle] = useState('');
   const [statement, setStatement] = useState('');
   const [testCases, setTestCases] = useState([{ input: '', output: '' }]);
+  const [testCaseMode, setTestCaseMode] = useState('form'); // 'form' | 'json'
+  const [testCasesJson, setTestCasesJson] = useState(
+    JSON.stringify([{ input: '', output: '' }], null, 2),
+  );
   const [constraints, setConstraints] = useState([{ code: 'C1', text: '', deduction: 2.0 }]);
   const [submitting, setSubmitting] = useState(false);
+
+  const switchTestCaseMode = (mode) => {
+    if (mode === testCaseMode) return;
+    if (mode === 'json') {
+      setTestCasesJson(JSON.stringify(testCases, null, 2));
+      setTestCaseMode('json');
+    } else {
+      try {
+        const parsed = JSON.parse(testCasesJson);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          toast.error('JSON phải là một mảng có ít nhất 1 test case');
+          return;
+        }
+        setTestCases(
+          parsed.map((tc) => ({
+            input: String(tc.input ?? tc.inputText ?? ''),
+            output: String(tc.output ?? tc.expectedOutput ?? ''),
+          })),
+        );
+        setTestCaseMode('form');
+      } catch {
+        toast.error('JSON test cases không hợp lệ');
+      }
+    }
+  };
 
   const addTestCase = () => setTestCases([...testCases, { input: '', output: '' }]);
   const removeTestCase = (idx) => setTestCases(testCases.filter((_, i) => i !== idx));
@@ -47,6 +76,46 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
       toast.error('Tiêu đề và đề bài không được để trống');
       return;
     }
+    let resolvedTestCases = testCases;
+    if (testCaseMode === 'json') {
+      try {
+        const parsed = JSON.parse(testCasesJson);
+        if (!Array.isArray(parsed)) {
+          toast.error('JSON test cases phải là một mảng');
+          return;
+        }
+        resolvedTestCases = parsed.map((tc) => ({
+          input: String(tc.input ?? tc.inputText ?? ''),
+          output: String(tc.output ?? tc.expectedOutput ?? ''),
+        }));
+      } catch {
+        toast.error('JSON test cases không hợp lệ');
+        return;
+      }
+    }
+    if (resolvedTestCases.length === 0 || resolvedTestCases.every((tc) => !tc.output.trim())) {
+      toast.error('Cần ít nhất 1 test case có kết quả mong đợi (output)');
+      return;
+    }
+    const seenCodes = new Set();
+    for (const c of constraints) {
+      const code = (c.code || '').trim();
+      const text = (c.text || '').trim();
+      const deduction = typeof c.deduction === 'number' ? c.deduction : parseFloat(c.deduction);
+      if (!code || !text) {
+        toast.error('Mỗi ràng buộc cần có mã (VD: C1) và nội dung mô tả');
+        return;
+      }
+      if (seenCodes.has(code)) {
+        toast.error(`Mã ràng buộc "${code}" bị trùng lặp`);
+        return;
+      }
+      seenCodes.add(code);
+      if (Number.isNaN(deduction) || deduction < 0) {
+        toast.error(`Điểm trừ của ràng buộc "${code}" phải >= 0`);
+        return;
+      }
+    }
     setSubmitting(true);
     try {
       const res = await createLab({
@@ -54,7 +123,7 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
         title,
         statement,
         statementMd: statement,
-        testCases: testCases.map((tc, idx) => ({
+        testCases: resolvedTestCases.map((tc, idx) => ({
           ordinal: idx + 1,
           input: tc.input,
           inputText: tc.input,
@@ -183,12 +252,49 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
           onInput: (e) => setStatement(e.target.value),
           required: true,
         }),
-        h(TestCaseInputs, {
-          testCases,
-          onAdd: addTestCase,
-          onRemove: removeTestCase,
-          onUpdate: updateTestCase,
-        }),
+        h(
+          'div',
+          { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' } },
+          h('span', { style: { fontSize: '13px', fontWeight: '600', color: '#475569' } }, 'Chế độ nhập Test Cases:'),
+          h(
+            'div',
+            { style: { display: 'flex', gap: '6px' } },
+            h(
+              Button,
+              {
+                type: 'button',
+                size: 'sm',
+                variant: testCaseMode === 'form' ? 'primary' : 'outline',
+                onClick: () => switchTestCaseMode('form'),
+              },
+              'Visual Form',
+            ),
+            h(
+              Button,
+              {
+                type: 'button',
+                size: 'sm',
+                variant: testCaseMode === 'json' ? 'primary' : 'outline',
+                onClick: () => switchTestCaseMode('json'),
+              },
+              'Raw JSON',
+            ),
+          ),
+        ),
+        testCaseMode === 'form'
+          ? h(TestCaseInputs, {
+              testCases,
+              onAdd: addTestCase,
+              onRemove: removeTestCase,
+              onUpdate: updateTestCase,
+            })
+          : h(Textarea, {
+              value: testCasesJson,
+              onInput: (e) => setTestCasesJson(e.target.value),
+              rows: 8,
+              style: { fontFamily: 'monospace', fontSize: '13px' },
+              placeholder: '[\n  { "input": "1 2", "output": "3" }\n]',
+            }),
         h(ConstraintInputs, {
           constraints,
           onAdd: addConstraint,

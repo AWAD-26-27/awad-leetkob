@@ -23,7 +23,7 @@ Google's paid project caps are documented as experimental and may overshoot duri
 
 ## Reproduce the manual setup check
 
-The project owner provisions a separate key to a developer privately. Store it only in ignored `.env` as `GEMINI_API_KEY` and set `GEMINI_MODEL` to `gemini-3.8-flash`. Keep optional `PORT`/`CHROME_PATH` unset unless needed. Then run:
+The project owner provisions a separate key to a developer privately. Store it only in ignored `.env` as `API_KEY` and set `API_MODEL` to `gemini-3.8-flash`. Keep optional `PORT`/`CHROME_PATH` unset unless needed. Then run:
 
 ```sh
 node --env-file=.env scripts/model-smoke.js

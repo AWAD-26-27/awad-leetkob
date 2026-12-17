@@ -48,7 +48,7 @@ Luồng 3 export `async evaluateSubmission({ statement, constraints, code, optio
 | `DB_PATH` | Web và worker | Cùng đường dẫn tuyệt đối trên VM, ví dụ `/var/lib/leetkob/leetkob.db`. Khi chạy local, mặc định `./data/leetkob.db`. |
 | `SANDBOX_IMAGE` | Worker | Mặc định `leetkob-cpp-sandbox:latest`. |
 | `MODEL_OFF` | Worker và CLI | `1` cho chế độ offline. Demo có model thật dùng cấu hình provider đã xác minh. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Worker và CLI chạy thật | Chỉ nạp vào tiến trình cần gọi provider. Chốt model cho deployment sau lần inference thành công có request ID. |
+| `API_KEY`, `GEMINI_MODEL` | Worker và CLI chạy thật | Chỉ nạp vào tiến trình cần gọi provider. Chốt model cho deployment sau lần inference thành công có request ID. |
 | `GEMINI_BILLING_TIER` | Checker khi chạy với Gemini | Dùng `free` cho project đã xác nhận Free Tier để ghi `costUsd: 0` theo bảng giá. Để trống khi chưa biết tier. Giới hạn chi phí ở cài đặt billing của provider. |
 | `MAX_MODEL_CALLS_PER_LAB` | Worker ở chế độ có model | Số nguyên dương. Chốt giá trị deploy từ quota và lượt gọi đo được. Cấu hình thiếu hoặc lỗi làm phần semantic trả `unsure` trước khi gửi request. |
 

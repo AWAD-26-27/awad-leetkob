@@ -29,6 +29,10 @@ const dockerEnv = Object.fromEntries(
     'DOCKER_CERT_PATH',
     'SSH_AUTH_SOCK',
     'XDG_RUNTIME_DIR',
+    'USERPROFILE',
+    'SystemRoot',
+    'LOCALAPPDATA',
+    'APPDATA',
   ]
     .filter((name) => process.env[name] !== undefined)
     .map((name) => [name, process.env[name]]),
@@ -171,7 +175,7 @@ function verdictFor(state, compiled, stdout, expectedOutput) {
   if (state.ExitCode === 152 || state.ExitCode === 137) return 'TLE';
   if (!compiled) {
     if (state.ExitCode === COMPILE_FAILED) return 'CE';
-    throw new Error('Sandbox image did not reach the execution phase');
+    throw new Error(`Sandbox image did not reach the execution phase (exit=${state.ExitCode})`);
   }
   if (state.ExitCode !== 0) return 'RE';
   const normalize = (text) => text.replaceAll('\r\n', '\n').trimEnd();
@@ -239,11 +243,22 @@ export async function runSandbox({ code, testCases, limits: overrides = {} }) {
   }
 
   const source = Buffer.from(code);
+  const testVerdicts = [];
+  let firstFailure = null;
   for (const [index, test] of testCases.entries()) {
+    const ordinal = test.ordinal ?? index + 1;
+    if (firstFailure && (firstFailure.verdict === 'CE' || firstFailure.verdict === 'SystemError')) {
+      testVerdicts.push({ ordinal, verdict: 'SKIPPED' });
+      continue;
+    }
     const result = await runCase(source, test, limits);
-    if (result.verdict !== 'Accepted') {
-      return { ...result, testIndex: index + 1 };
+    testVerdicts.push({ ordinal, verdict: result.verdict });
+    if (result.verdict !== 'Accepted' && !firstFailure) {
+      firstFailure = { ...result, testIndex: index + 1 };
     }
   }
-  return { verdict: 'Accepted' };
+  if (firstFailure) {
+    return { ...firstFailure, testVerdicts };
+  }
+  return { verdict: 'Accepted', testVerdicts };
 }

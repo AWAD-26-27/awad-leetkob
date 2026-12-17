@@ -1,9 +1,10 @@
-import { h } from '../../../lib/react.js';
+import { h, useState } from '../../../lib/react.js';
 import { Card } from '../../../components/ui/index.js';
 import { EmptyState } from '../../../components/feedback/index.js';
 import { SubmissionRow } from './SubmissionRow.js';
 
 export function StudentSubmissionsTable({ submissions = [] }) {
+  const [selectedId, setSelectedId] = useState(null);
   if (submissions.length === 0) {
     return h(
       Card,
@@ -72,7 +73,14 @@ export function StudentSubmissionsTable({ submissions = [] }) {
         h(
           'tbody',
           null,
-          submissions.map((sub) => h(SubmissionRow, { key: sub.id, sub })),
+          submissions.map((sub) =>
+            h(SubmissionRow, {
+              key: sub.id,
+              sub,
+              isSelected: sub.id === selectedId,
+              onSelect: () => setSelectedId((prev) => (prev === sub.id ? null : sub.id)),
+            }),
+          ),
         ),
       ),
     ),

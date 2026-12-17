@@ -63,10 +63,10 @@ A local worker smoke used real Docker judging and synthetic C++. With the test l
 
 | Variable | Worker value |
 | --- | --- |
-| `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+| `API_MODEL` | `gemini-3.5-flash-lite` |
 | `GEMINI_BILLING_TIER` | `free` for the verified free-tier project |
 | `MAX_MODEL_CALLS_PER_LAB` | `80` |
-| `GEMINI_API_KEY` | Approved free-tier LeeTKOB project key in the private worker environment |
+| `API_KEY` | Approved free-tier LeeTKOB project key in the private worker environment |
 
 `GEMINI_BILLING_TIER=free` records `costUsd: 0` for each attempt. The number comes from the free-tier rates. The flag declares the project's billing tier for the log. The provider's billing settings control paid usage. Leave the flag unset when the tier is unknown and the checker records `costUsd: null`. Provider-supplied request IDs and token counts are recorded when present. Deployment logs retain metadata, and the public dev-set CLI can also record sanitized prompts for the rubric.
 
@@ -76,7 +76,7 @@ Put the private project key in an ignored `.env`. The following public dev-set c
 
 ```sh
 mkdir -p evidence/pa3-checker/live
-GEMINI_MODEL=gemini-3.5-flash-lite GEMINI_BILLING_TIER=free MAX_MODEL_CALLS_PER_LAB=16 \
+API_MODEL=gemini-3.5-flash-lite GEMINI_BILLING_TIER=free MAX_MODEL_CALLS_PER_LAB=16 \
   CHECKER_MODEL_INTERVAL_MS=4000 CHECKER_CAPTURE_PROMPT=1 \
   CHECKER_CALL_LOG=evidence/pa3-checker/live/calls.jsonl \
   node --env-file=.env src/checker/cli.js eval/dev evidence/pa3-checker/live/predictions.jsonl

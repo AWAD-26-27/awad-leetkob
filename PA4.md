@@ -45,7 +45,7 @@ Chạy `node scripts/pa4-eval.mjs --offline <thư-mục-kết-quả>` để ki�
 
 ### Ngân sách và quota CI
 
-Dùng key riêng của project CI Free tier chưa liên kết Cloud Billing. Lưu key trong GitHub Actions secret `PA4_EVAL_GEMINI_API_KEY`. Google niêm yết input/output của `gemini-3.5-flash-lite` miễn phí trong Free tier. Giá trị `GEMINI_BILLING_TIER=free` ghi cấu hình dùng để tính cost trong log. Xác nhận trạng thái billing trong AI Studio trước khi chạy. [Bảng giá Gemini](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) · [Billing](https://aistudio.google.com/docs/billing)
+Dùng key riêng của project CI Free tier chưa liên kết Cloud Billing. Lưu key trong GitHub Actions secret `PA4_EVAL_API_KEY`. Google niêm yết input/output của `gemini-3.5-flash-lite` miễn phí trong Free tier. Giá trị `GEMINI_BILLING_TIER=free` ghi cấu hình dùng để tính cost trong log. Xác nhận trạng thái billing trong AI Studio trước khi chạy. [Bảng giá Gemini](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) · [Billing](https://aistudio.google.com/docs/billing)
 
 Workflow chạy một job live tại một thời điểm, giới hạn 60 request tổng và 16 request mỗi bài. Hai bộ chạy tuần tự ở nhịp tối thiểu 6 giây giữa các request, khoảng 10 RPM. Bảng quota đã cung cấp cho Flash-Lite có 15 RPM, 250.000 input TPM và 500 RPD. Kiểm tra lại quota của chính project CI trước khi chạy và chừa ít nhất 60 request cho lượt thử. [Quota AI Studio](https://aistudio.google.com/rate-limit) · [Workflow](.github/workflows/pa4-live-eval.yml)
 

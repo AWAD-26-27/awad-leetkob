@@ -30,23 +30,9 @@ export function AppFooter() {
       h(
         'div',
         { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-        h('span', {
-          style: {
-            display: 'inline-block',
-            width: '8px',
-            height: '8px',
-            borderRadius: '50%',
-            backgroundColor: '#10b981',
-          },
-        }),
-        h(
-          'span',
-          { style: { fontWeight: '600', color: '#059669', fontSize: '13px' } },
-          'Hệ thống hoạt động',
-        ),
+
       ),
-      h('span', { style: { color: '#cbd5e1' } }, '•'),
-      h('span', { style: { fontSize: '12.5px', color: '#94a3b8' } }, 'AWAD 2609 • Node.js & C++20'),
+      h('span', { style: { fontSize: '12.5px', color: '#94a3b8' } }, 'About me'),
     ),
   );
 }

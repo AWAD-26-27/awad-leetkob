@@ -9,6 +9,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
   const { toast } = useToast();
   const [title, setTitle] = useState('');
   const [statement, setStatement] = useState('');
+  const [deadlineAt, setDeadlineAt] = useState('');
   const [testCases, setTestCases] = useState([{ input: '', output: '' }]);
   const [constraints, setConstraints] = useState([{ code: 'C1', text: '', deduction: 2.0 }]);
   const [submitting, setSubmitting] = useState(false);
@@ -47,6 +48,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
         title,
         statement,
         statementMd: statement,
+        ...(deadlineAt ? { deadlineAt: new Date(deadlineAt).toISOString() } : {}),
         testCases: testCases.map((tc, idx) => ({
           ordinal: idx + 1,
           input: tc.input,
@@ -63,6 +65,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
       toast.success('Lab created successfully');
       setTitle('');
       setStatement('');
+      setDeadlineAt('');
       setIsOpen(false);
       if (onSuccess) onSuccess(res);
     } catch (err) {
@@ -111,6 +114,12 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
         value: statement,
         onChange: (e) => setStatement(e.target.value),
         required: true,
+      }),
+      h(Input, {
+        label: 'Hạn nộp bài (Deadline - tùy chọn)',
+        type: 'datetime-local',
+        value: deadlineAt,
+        onChange: (e) => setDeadlineAt(e.target.value),
       }),
       h(TestCaseInputs, {
         testCases,

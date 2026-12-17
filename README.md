@@ -16,6 +16,8 @@ See [PHAN_CONG_PA3.md](../PHAN_CONG_PA3.md) for team ownership and [PA3_HANDOFF.
 
 ## Install and Run
 
+See [SETUP.md](SETUP.md) for the complete local and deployed setup guide.
+
 Requirements: Git, Node.js 22.13+, npm, and Docker (for C++ sandbox execution). No database server, provider key, or `.env` file is required for local demo or tests.
 
 ```sh
@@ -23,7 +25,10 @@ git -c core.autocrlf=false clone https://github.com/AWAD-26-27/awad-leetkob.git
 cd awad-leetkob
 git config --local core.autocrlf false
 npm ci
+docker build -f sandbox/Dockerfile -t leetkob-cpp-sandbox:latest sandbox
 npm start
+# In a second terminal (for background judging):
+npm run worker
 ```
 
 Open [http://localhost:3007](http://localhost:3007) in your browser:
@@ -37,13 +42,18 @@ Open [http://localhost:3007](http://localhost:3007) in your browser:
 
 [.env.example](.env.example) lists application environment variables with default fallback behaviors:
 
-| Variable      | Used by                | Behavior when unset             |
-| ------------- | ---------------------- | ------------------------------- |
-| `PORT`        | `src/backend/server.js`| Listen on 3007                  |
-| `CHROME_PATH` | `playwright.config.js` | Playwright's installed Chromium |
-| `DB_PATH`     | `src/backend/db.js`    | In-memory database `:memory:`   |
+| Variable                  | Used by                                | Behavior when unset                                           |
+| ------------------------- | -------------------------------------- | ------------------------------------------------------------- |
+| `DB_PATH`                 | `src/backend/db.js`, `src/worker.js`   | Server uses `:memory:`; worker uses `./data/leetkob.db`       |
+| `PORT`                    | `src/backend/server.js`                | Listen on `3007` (empty `PORT=` requests random port `0`)     |
+| `HOST`                    | `src/backend/server.js`                | Bind to `127.0.0.1`                                           |
+| `API_KEY`                 | `src/checker/model.js`                 | LLM semantic checks skipped / fallback to static analysis     |
+| `BASE_URL`                | `src/checker/model.js`                 | Uses Gemini endpoint; if set, calls `${BASE_URL}/chat/completions` |
+| `API_MODEL`               | `src/checker/model.js`                 | Model ID for the configured provider                          |
+| `MAX_MODEL_CALLS_PER_LAB` | `src/worker.js`                        | `<= 0` or unset disables LLM calls                            |
+| `CHROME_PATH`             | `playwright.config.js`                 | Playwright's installed Chromium                               |
 
-The application does not load `.env` automatically; set shell variables only when customizing defaults.
+Both `npm start` and `npm run worker` load `.env` automatically via `node --env-file=.env`.
 
 ## Checks: Local and CI
 
@@ -62,7 +72,7 @@ For browser testing, install Playwright Chromium once via `npx playwright instal
 
 [CI](.github/workflows/ci.yml) runs on PRs into `main`, pushes to `main`, and the `pa3` and `pa4` tags. Jobs use Node 22 on `ubuntu-latest`.
 
-**Current Test Status:** The automated suite runs **64 unit tests** and **58 contract tests** (**122 automated tests passing 100%**). All RFC 7807 problem details, role boundaries, idempotent publish retries, and student privacy invariants are rigorously verified.
+**Current Test Status:** The automated suite runs **83 unit tests** and **58 contract tests**. All RFC 7807 problem details, role boundaries, idempotent publish retries, and student privacy invariants are rigorously verified.
 
 ## Assistant and Security Rules
 
@@ -100,7 +110,7 @@ docker run --rm --user "$(id -u):$(id -g)" --env-file /path/to/marking.env \
   leetkob-checker:pa4 /data /output/predictions.jsonl
 ```
 
-The model host is `generativelanguage.googleapis.com` (HTTPS port 443). Supply `GEMINI_API_KEY`, `GEMINI_MODEL`, `MAX_MODEL_CALLS_PER_LAB` and, when pacing is needed, `CHECKER_MODEL_INTERVAL_MS` in `marking.env`. Use a dedicated marking key and attach the file separately on Classroom. The CLI takes the same dataset and output arguments outside Docker. See [PA4.md](PA4.md) for eval and submission evidence.
+The model host is `generativelanguage.googleapis.com` (HTTPS port 443). Supply `API_KEY`, `API_MODEL`, `MAX_MODEL_CALLS_PER_LAB` and, when pacing is needed, `CHECKER_MODEL_INTERVAL_MS` in `marking.env`. Use a dedicated marking key and attach the file separately on Classroom. The CLI takes the same dataset and output arguments outside Docker. See [PA4.md](PA4.md) for eval and submission evidence.
 
 ## Submission
 

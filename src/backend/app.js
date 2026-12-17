@@ -11,6 +11,7 @@ import { createLabRouter } from './features/labs/router.js';
 import { createSubmissionRouter } from './features/submissions/router.js';
 import { createReviewRouter } from './features/reviews/router.js';
 import { createReviewModel } from './features/reviews/review-model.js';
+import { createAppealRouter } from './features/appeals/router.js';
 import { createDocsRouter } from './features/docs/router.js';
 
 const HTML_PATH = new URL('../../public/index.html', import.meta.url);
@@ -62,6 +63,7 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
     subModule.submissionModel,
     authMiddleware,
   );
+  const appealModule = createAppealRouter(db, labModule.labModel, authMiddleware);
   const docsModule = createDocsRouter();
 
   // Combine all route descriptors from feature subsystems
@@ -71,6 +73,7 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
     ...labModule.router.routes,
     ...subModule.router.routes,
     ...revModule.router.routes,
+    ...appealModule.router.routes,
     ...docsModule.router.routes,
   ];
 
