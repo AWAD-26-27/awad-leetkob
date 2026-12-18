@@ -42,7 +42,10 @@ export function createWorker({
   check = evaluateSubmission,
   now = Date.now,
   modelOff = process.env.MODEL_OFF === '1',
-  maxModelCalls = Number(process.env.MAX_MODEL_CALLS_PER_LAB),
+  maxModelCalls = Number.isSafeInteger(Number(process.env.MAX_MODEL_CALLS_PER_LAB)) &&
+  Number(process.env.MAX_MODEL_CALLS_PER_LAB) > 0
+    ? Number(process.env.MAX_MODEL_CALLS_PER_LAB)
+    : 16,
 }) {
   const query = {
     available: db.prepare(`
