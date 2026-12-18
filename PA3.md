@@ -45,15 +45,15 @@ Bản eval thật trong `evidence/pa3-checker/live/` dùng `gemini-3.5-flash-lit
 
 Hệ thống được khởi tạo sẵn với 2 lớp học rỗng (`Class A` - ID 1, `Class B` - ID 2) và 5 tài khoản demo phục vụ đánh giá:
 
-| STT | Tên tài khoản (Username) | Mật khẩu (Password) | Vai trò (Role) | Phạm vi Lớp (Scope) | Token Bearer Demo | Ghi chú quyền hạn |
-| :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **1** | `admin` | `password123` | `admin` | Toàn quyền (All Classes) | `tok-admin` | Quản trị viên quản lý người dùng, tạo và gán lớp |
-| **2** | `ta_a` | `password123` | `ta` | Class A (ID: 1) | `tok-ta-a` | Giảng viên Lớp A tạo lab và duyệt hàng đợi review |
-| **3** | `ta_b` | `password123` | `ta` | Class B (ID: 2) | `tok-ta-b` | Giảng viên Lớp B nhận `404` khi xem queue Lab Lớp A |
-| **4** | `student_1` | `password123` | `student` | Class A (ID: 1) | `tok-student-1` | Sinh viên 1 Lớp A nộp C++ và tra cứu kết quả cá nhân |
-| **5** | `student_2` | `password123` | `student` | Class A (ID: 1) | `tok-student-2` | Sinh viên 2 Lớp A nhận `404` khi xem bài nộp của bạn |
+|  STT  | Tên tài khoản (Username) | Mật khẩu (Password) | Vai trò (Role) |   Phạm vi Lớp (Scope)    | Token Bearer Demo | Ghi chú quyền hạn                                    |
+| :---: | :----------------------: | :-----------------: | :------------: | :----------------------: | :---------------: | :--------------------------------------------------- |
+| **1** |         `admin`          |    `password123`    |    `admin`     | Toàn quyền (All Classes) |    `tok-admin`    | Quản trị viên quản lý người dùng, tạo và gán lớp     |
+| **2** |          `ta_a`          |    `password123`    |      `ta`      |     Class A (ID: 1)      |    `tok-ta-a`     | Giảng viên Lớp A tạo lab và duyệt hàng đợi review    |
+| **3** |          `ta_b`          |    `password123`    |      `ta`      |     Class B (ID: 2)      |    `tok-ta-b`     | Giảng viên Lớp B nhận `404` khi xem queue Lab Lớp A  |
+| **4** |       `student_1`        |    `password123`    |   `student`    |     Class A (ID: 1)      |  `tok-student-1`  | Sinh viên 1 Lớp A nộp C++ và tra cứu kết quả cá nhân |
+| **5** |       `student_2`        |    `password123`    |   `student`    |     Class A (ID: 1)      |  `tok-student-2`  | Sinh viên 2 Lớp A nhận `404` khi xem bài nộp của bạn |
 
-> *Ghi chú:* Endpoint đăng nhập `POST /api/login` chấp nhận cả password gốc và hashed; nếu nhập sai trả về `401 Unauthorized` dạng RFC 9457 Problem Details (`https://leetkob.example/problems/unauthenticated`).
+> _Ghi chú:_ Endpoint đăng nhập `POST /api/login` chấp nhận cả password gốc và hashed; nếu nhập sai trả về `401 Unauthorized` dạng RFC 9457 Problem Details (`https://leetkob.example/problems/unauthenticated`).
 
 ---
 
@@ -61,13 +61,13 @@ Hệ thống được khởi tạo sẵn với 2 lớp học rỗng (`Class A` -
 
 ### 3.1. Biến môi trường chuẩn hóa (Environment Variables)
 
-| Biến môi trường | Dịch vụ sử dụng | Giá trị trên Azure VM | Giá trị mặc định (Local) | Mô tả |
-| :--- | :--- | :--- | :--- | :--- |
-| `HOST` | Web Server | `127.0.0.1` | `127.0.0.1` | Caddy / Nginx reverse proxy chuyển tiếp HTTPS về host này |
-| `PORT` | Web Server | `3007` | `3007` | Cổng HTTP lắng nghe của Web API |
-| `DB_PATH` | Web & Worker | `/home/azureuser/app/data/leetkob.db` | `./data/leetkob.db` hoặc `:memory:` | Đường dẫn tệp SQLite WAL dùng chung |
-| `MODEL_OFF` | Worker & CLI | Bỏ biến ở worker public | Đặt `1` để chạy offline | Hard rules dùng AST, semantic gọi Gemini ở chế độ live |
-| `SANDBOX_IMAGE`| Worker | `leetkob-cpp-sandbox:latest` | `leetkob-cpp-sandbox:latest` | Tên Docker Image biên dịch & thực thi sandbox C++20 |
+| Biến môi trường | Dịch vụ sử dụng | Giá trị trên Azure VM                 | Giá trị mặc định (Local)            | Mô tả                                                     |
+| :-------------- | :-------------- | :------------------------------------ | :---------------------------------- | :-------------------------------------------------------- |
+| `HOST`          | Web Server      | `127.0.0.1`                           | `127.0.0.1`                         | Caddy / Nginx reverse proxy chuyển tiếp HTTPS về host này |
+| `PORT`          | Web Server      | `3007`                                | `3007`                              | Cổng HTTP lắng nghe của Web API                           |
+| `DB_PATH`       | Web & Worker    | `/home/azureuser/app/data/leetkob.db` | `./data/leetkob.db` hoặc `:memory:` | Đường dẫn tệp SQLite WAL dùng chung                       |
+| `MODEL_OFF`     | Worker & CLI    | Bỏ biến ở worker public               | Đặt `1` để chạy offline             | Hard rules dùng AST, semantic gọi Gemini ở chế độ live    |
+| `SANDBOX_IMAGE` | Worker          | `leetkob-cpp-sandbox:latest`          | `leetkob-cpp-sandbox:latest`        | Tên Docker Image biên dịch & thực thi sandbox C++20       |
 
 ### 3.2. Lệnh khởi tạo Cơ sở Dữ liệu & Tài khoản Demo
 
@@ -92,7 +92,7 @@ HOST=127.0.0.1 PORT=3007 DB_PATH="$HOME/app/data/leetkob.db" \
 ```bash
 cd "$HOME/app/code"
 docker build -t leetkob-cpp-sandbox:latest sandbox
-DB_PATH="$HOME/app/data/leetkob.db" MODEL_OFF=1 GEMINI_API_KEY='' \
+DB_PATH="$HOME/app/data/leetkob.db" MODEL_OFF=1 API_KEY='' \
   pm2 start "$(command -v node)" --interpreter none --name leetkob-worker \
   --kill-timeout 10000 -- "$PWD/src/worker.js"
 pm2 save
@@ -104,13 +104,13 @@ Cấu hình riêng của worker đặt tại `~/app/.env`, quyền tệp `600`. 
 
 Caddy chuyển HTTPS về `127.0.0.1:3007` và trả `403` cho route Publish trên bản public theo [contract PA3](docs/contract/pa3-integration.md). Trên Korea, HTTP/2 và một phiên Chromium mới tắt QUIC tải được trang chủ và `/api/health`. Điều chỉnh MSS cho TCP 443 thuộc bản East Asia.
 
-| Triệu chứng | Cách kiểm tra hoặc xử lý |
-| --- | --- |
-| `Bad owner or permissions` ở cấu hình SSH hệ thống | Dùng `ssh -F ~/.ssh/config leetkob-kr` để nạp cấu hình người dùng. Korea dùng cổng 22. |
-| `npm ci` báo `EUSAGE` về lockfile | Chạy trong `~/app/code`, nơi có `package-lock.json`. |
-| Caddy trả `502` | Kiểm tra `curl http://127.0.0.1:3007/api/health` trên VM trước, rồi gọi HTTPS qua Caddy. |
-| Worker `online` nhưng bài còn `queued` | Kiểm tra log `PA3 worker ready`, cấu hình PM2 gọi trực tiếp Node và `DB_PATH` trùng web. |
-| HTTPS timeout ở phiên mới | Kiểm tra phiên Chromium tắt QUIC và HTTP/2 ngoài VM. Korea đã qua hai kiểm tra này. |
+| Triệu chứng                                        | Cách kiểm tra hoặc xử lý                                                                 |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `Bad owner or permissions` ở cấu hình SSH hệ thống | Dùng `ssh -F ~/.ssh/config leetkob-kr` để nạp cấu hình người dùng. Korea dùng cổng 22.   |
+| `npm ci` báo `EUSAGE` về lockfile                  | Chạy trong `~/app/code`, nơi có `package-lock.json`.                                     |
+| Caddy trả `502`                                    | Kiểm tra `curl http://127.0.0.1:3007/api/health` trên VM trước, rồi gọi HTTPS qua Caddy. |
+| Worker `online` nhưng bài còn `queued`             | Kiểm tra log `PA3 worker ready`, cấu hình PM2 gọi trực tiếp Node và `DB_PATH` trùng web. |
+| HTTPS timeout ở phiên mới                          | Kiểm tra phiên Chromium tắt QUIC và HTTP/2 ngoài VM. Korea đã qua hai kiểm tra này.      |
 
 ---
 
@@ -195,17 +195,17 @@ Trong PA#3, sinh viên xem trạng thái và verdict chấm tổng của bài m�
 
 Bảng đánh dấu rõ ràng bước nào đã được kiểm thử với Docker & Worker thực tế vs Mock/Test runner:
 
-| Hạng mục kiểm thử | Môi trường kiểm thử | Trạng thái | Ghi chú kỹ thuật |
-| :--- | :---: | :---: | :--- |
-| **Clean Install trên Node 22** | Host OS (Node v22.13.0) | ✅ **PASS** | Đã gỡ `express` không dùng, đồng bộ `package.json` và `package-lock.json`, `npm ci` hoàn tất trong 4 giây. |
-| **Lint & Format Style Gate** | ESLint 9 & Prettier 3 | ✅ **PASS** | Bổ sung `window`, `Buffer` vào globals; sửa lỗi YAML syntax trong `openapi.yaml`. Tất cả file đều đạt chuẩn. |
-| **Unit & Contract Suite (140 tests)** | Node.js Test Runner (`--test`) | ✅ **PASS** | 82 unit tests + 58 contract tests chạy in-memory SQLite (`node:sqlite`), kiểm tra toàn bộ 14 workflow nghiệp vụ, vòng đời lớp học và Problem Details RFC 9457. |
-| **Playwright Browser E2E** | Headless Chrome (Host) | ✅ **PASS** | `e2e/publish.spec.js` chạy trên Chromium thực tế: xử lý dứt điểm lỗi trùng `role="status"` bằng cách chuyển toast sang `role="alert"` và spinner sang `aria-hidden="true"`. |
-| **Worker Handoff & Claim Loop** | Node.js Worker (`src/worker.js`) | ✅ **PASS** | Kiểm chứng cơ chế atomic lease lock, tăng `attempts`, phục hồi sau crash, và ghi kết quả `done`/`judged`. |
-| **C++ Sandbox Container** | Docker Engine (`sandbox/Dockerfile`) | ✅ **Đã chuẩn hóa** | Sandbox image `leetkob-cpp-sandbox:latest` biên dịch với g++ C++20, cô lập mạng `--network none`, non-root user `sandbox`, giới hạn CPU & Memory cgroups. Sẵn sàng chạy trên Azure VM. |
-| **Tree-sitter AST Checker** | `@vscode/tree-sitter-wasm` | ✅ **PASS** | Phân tích cú pháp C++ offline, trích xuất chính xác số dòng và nội dung code vi phạm không cần mạng hay LLM provider. |
-| **Kịch bản ghép Web + Worker** | File SQLite chung (`DB_PATH`) | ✅ **PASS** | Web API tạo `queued` job $\rightarrow$ Worker claim và ghi nhận `constraint_verdicts` $\rightarrow$ Web API trả review queue cho TA. |
-| **Live Browser UI Subagent** | Google Chrome DevTools | ✅ **PASS** | Kiểm chứng trực tiếp 4 bước trên browser thực tế tại `http://localhost:3007`: Admin tạo lớp & user (modal Xem thêm), GV tạo 3 lab, 3 SV nộp 9 bài, GV duyệt vi phạm & publish. |
+| Hạng mục kiểm thử                     |         Môi trường kiểm thử          |     Trạng thái      | Ghi chú kỹ thuật                                                                                                                                                                       |
+| :------------------------------------ | :----------------------------------: | :-----------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Clean Install trên Node 22**        |       Host OS (Node v22.13.0)        |     ✅ **PASS**     | Đã gỡ `express` không dùng, đồng bộ `package.json` và `package-lock.json`, `npm ci` hoàn tất trong 4 giây.                                                                             |
+| **Lint & Format Style Gate**          |        ESLint 9 & Prettier 3         |     ✅ **PASS**     | Bổ sung `window`, `Buffer` vào globals; sửa lỗi YAML syntax trong `openapi.yaml`. Tất cả file đều đạt chuẩn.                                                                           |
+| **Unit & Contract Suite (140 tests)** |    Node.js Test Runner (`--test`)    |     ✅ **PASS**     | 82 unit tests + 58 contract tests chạy in-memory SQLite (`node:sqlite`), kiểm tra toàn bộ 14 workflow nghiệp vụ, vòng đời lớp học và Problem Details RFC 9457.                         |
+| **Playwright Browser E2E**            |        Headless Chrome (Host)        |     ✅ **PASS**     | `e2e/publish.spec.js` chạy trên Chromium thực tế: xử lý dứt điểm lỗi trùng `role="status"` bằng cách chuyển toast sang `role="alert"` và spinner sang `aria-hidden="true"`.            |
+| **Worker Handoff & Claim Loop**       |   Node.js Worker (`src/worker.js`)   |     ✅ **PASS**     | Kiểm chứng cơ chế atomic lease lock, tăng `attempts`, phục hồi sau crash, và ghi kết quả `done`/`judged`.                                                                              |
+| **C++ Sandbox Container**             | Docker Engine (`sandbox/Dockerfile`) | ✅ **Đã chuẩn hóa** | Sandbox image `leetkob-cpp-sandbox:latest` biên dịch với g++ C++20, cô lập mạng `--network none`, non-root user `sandbox`, giới hạn CPU & Memory cgroups. Sẵn sàng chạy trên Azure VM. |
+| **Tree-sitter AST Checker**           |      `@vscode/tree-sitter-wasm`      |     ✅ **PASS**     | Phân tích cú pháp C++ offline, trích xuất chính xác số dòng và nội dung code vi phạm không cần mạng hay LLM provider.                                                                  |
+| **Kịch bản ghép Web + Worker**        |    File SQLite chung (`DB_PATH`)     |     ✅ **PASS**     | Web API tạo `queued` job $\rightarrow$ Worker claim và ghi nhận `constraint_verdicts` $\rightarrow$ Web API trả review queue cho TA.                                                   |
+| **Live Browser UI Subagent**          |        Google Chrome DevTools        |     ✅ **PASS**     | Kiểm chứng trực tiếp 4 bước trên browser thực tế tại `http://localhost:3007`: Admin tạo lớp & user (modal Xem thêm), GV tạo 3 lab, 3 SV nộp 9 bài, GV duyệt vi phạm & publish.         |
 
 ---
 
@@ -213,13 +213,13 @@ Bảng đánh dấu rõ ràng bước nào đã được kiểm thử với Dock
 
 Các tệp bên dưới được ghi lại trên máy kiểm thử của Luồng 1. Link video trên deployment sẽ được bổ sung ở mục 1.
 
-| Hạng mục | Đường dẫn tệp bằng chứng | Mô tả nội dung kiểm chứng |
-| :--- | :--- | :--- |
-| **1. Admin Portal & User Modal** | [e2e_browser_admin_portal.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_admin_portal.png) | Tạo lớp #3 "Lớp C++ Nâng Cao K23", tạo gv_nguyen, sv_an, sv_binh, sv_cuong, mở modal "Xem thêm" lớp học. |
-| **2. 3 Bài Lab của Giảng viên** | [e2e_browser_teacher_labs.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_teacher_labs.png) | Giảng viên tạo thành công 3 bài lab kèm ràng buộc cấm hàm AST (`std::min`, `std::sort`, `std::reverse`). |
-| **3. Sinh viên nộp bài giải thuật** | [e2e_browser_student_view.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_student_view.png) | Sinh viên nộp code C++20 qua trình soạn thảo; sv_binh nộp code gọi `std::min` ở Lab 1. |
-| **4. Hàng đợi duyệt vi phạm** | [e2e_browser_review_queue.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_review_queue.png) | Bài nộp vi phạm của sv_binh xuất hiện trong hàng đợi duyệt của giảng viên kèm bằng chứng. |
-| **5. Bảng điểm lớp học (Grades)** | [e2e_browser_grade_roster.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_grade_roster.png) | Bảng điểm theo dõi 3 sinh viên, số lần submit và điểm trừ vi phạm. |
-| **6. Trạng thái công bố điểm** | [e2e_browser_published.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_published.png) | Giảng viên bấm Publish grades, giao diện chuyển sang trạng thái "Đã công bố điểm". |
-| **7. Kết quả sinh viên sau publish**| [e2e_browser_student_published.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_student_published.png) | Sinh viên xem trạng thái đã công bố và điểm số chính thức. |
-| **8. Video toàn bộ phiên test** | [e2e_full_workflow_walkthrough.mp4](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_full_workflow_walkthrough.mp4) | Video ghi lại toàn bộ thao tác click, nhập liệu và chuyển trang của Browser Subagent. |
+| Hạng mục                             | Đường dẫn tệp bằng chứng                                                                                                                                             | Mô tả nội dung kiểm chứng                                                                                |
+| :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- |
+| **1. Admin Portal & User Modal**     | [e2e_browser_admin_portal.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_admin_portal.png)           | Tạo lớp #3 "Lớp C++ Nâng Cao K23", tạo gv_nguyen, sv_an, sv_binh, sv_cuong, mở modal "Xem thêm" lớp học. |
+| **2. 3 Bài Lab của Giảng viên**      | [e2e_browser_teacher_labs.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_teacher_labs.png)           | Giảng viên tạo thành công 3 bài lab kèm ràng buộc cấm hàm AST (`std::min`, `std::sort`, `std::reverse`). |
+| **3. Sinh viên nộp bài giải thuật**  | [e2e_browser_student_view.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_student_view.png)           | Sinh viên nộp code C++20 qua trình soạn thảo; sv_binh nộp code gọi `std::min` ở Lab 1.                   |
+| **4. Hàng đợi duyệt vi phạm**        | [e2e_browser_review_queue.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_review_queue.png)           | Bài nộp vi phạm của sv_binh xuất hiện trong hàng đợi duyệt của giảng viên kèm bằng chứng.                |
+| **5. Bảng điểm lớp học (Grades)**    | [e2e_browser_grade_roster.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_grade_roster.png)           | Bảng điểm theo dõi 3 sinh viên, số lần submit và điểm trừ vi phạm.                                       |
+| **6. Trạng thái công bố điểm**       | [e2e_browser_published.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_published.png)                 | Giảng viên bấm Publish grades, giao diện chuyển sang trạng thái "Đã công bố điểm".                       |
+| **7. Kết quả sinh viên sau publish** | [e2e_browser_student_published.png](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_browser_student_published.png) | Sinh viên xem trạng thái đã công bố và điểm số chính thức.                                               |
+| **8. Video toàn bộ phiên test**      | [e2e_full_workflow_walkthrough.mp4](file:///C:/Users/LAPTOPBKU.COM/.gemini/antigravity/brain/40bea573-2ec2-474d-9e5b-d635eb7df5ac/e2e_full_workflow_walkthrough.mp4) | Video ghi lại toàn bộ thao tác click, nhập liệu và chuyển trang của Browser Subagent.                    |

@@ -140,14 +140,48 @@ export async function judgeSemantic({
 }
 
 export function createGeminiClient() {
-  const key = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL;
+  const key = process.env.API_KEY;
+  const model = process.env.API_MODEL;
+  const baseUrl = (process.env.BASE_URL || '').replace(/\/+$/, '');
   if (!key || !model || !/^[\w.-]+$/.test(model)) return null;
+
+  const isOpenAiCompatible =
+    Boolean(baseUrl) && !baseUrl.includes('generativelanguage.googleapis.com');
 
   return {
     model,
     costUsd: process.env.GEMINI_BILLING_TIER === 'free' ? 0 : null,
     async generate({ prompt, signal }) {
+      if (isOpenAiCompatible) {
+        const response = await fetch(`${baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            authorization: `Bearer ${key}`,
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0,
+            max_tokens: 2048,
+          }),
+          signal,
+        });
+        const requestId = response.headers.get('x-request-id');
+        const providerHttpStatus = response.status;
+        if (!response.ok) return { providerRequestId: requestId, providerHttpStatus };
+        const body = await response.json().catch(() => null);
+        if (!body) return { providerRequestId: requestId, providerHttpStatus };
+        return {
+          providerRequestId: requestId ?? body.id,
+          providerHttpStatus,
+          model: body.model ?? model,
+          promptTokens: body.usage?.prompt_tokens,
+          completionTokens: body.usage?.completion_tokens,
+          output: body.choices?.[0]?.message?.content,
+        };
+      }
+
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {

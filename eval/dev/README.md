@@ -2,7 +2,7 @@
 
 This folder is the **dev set** for the LeeTKOB constraint checker, together with
 `eval.mjs`, the tool that scores a checker against it. Read section 3 and section 6 of the
-class brief first (*LeeTKOB — class project brief*, attached to the `PA#2` assignment on
+class brief first (_LeeTKOB — class project brief_, attached to the `PA#2` assignment on
 Classroom). This README explains the files.
 
 The lecturer keeps a **held-out set** with the same layout and **different problems**. Your
@@ -20,14 +20,14 @@ labels.jsonl                             the correct verdict for every (solution
 eval.mjs                                 the scorer (Node 22 or later, no dependencies)
 ```
 
-| Problem | Constraints | Solutions |
-|---|---|---|
-| `sort-merge` | no library sort · own merge sort | 9 |
-| `binary-search` | no library search · own binary search | 7 |
-| `reverse-recursive` | no loop statements · no library facility that iterates for you | 8 |
-| `dynamic-array` | no standard containers · own growable memory · free what you allocate | 8 |
-| `reverse-words` | no `std::reverse` / reverse iterators · reverse in place, no second buffer | 8 |
-| `gcd-euclid` | no library gcd/lcm · own Euclid's algorithm | 7 |
+| Problem             | Constraints                                                                | Solutions |
+| ------------------- | -------------------------------------------------------------------------- | --------- |
+| `sort-merge`        | no library sort · own merge sort                                           | 9         |
+| `binary-search`     | no library search · own binary search                                      | 7         |
+| `reverse-recursive` | no loop statements · no library facility that iterates for you             | 8         |
+| `dynamic-array`     | no standard containers · own growable memory · free what you allocate      | 8         |
+| `reverse-words`     | no `std::reverse` / reverse iterators · reverse in place, no second buffer | 8         |
+| `gcd-euclid`        | no library gcd/lcm · own Euclid's algorithm                                | 7         |
 
 That makes 47 solutions and 102 (solution, constraint) pairs: 65 labelled `pass` and 37 labelled
 `violation`.
@@ -35,7 +35,7 @@ That makes 47 solutions and 102 (solution, constraint) pairs: 65 labelled `pass`
 ### `constraints.json`
 
 ```json
-[{"id": "C1", "text": "Do not call a library sort function: `std::sort`, ...", "deduction": 3}]
+[{ "id": "C1", "text": "Do not call a library sort function: `std::sort`, ...", "deduction": 3 }]
 ```
 
 `deduction` is the number of points out of 10 that the TA takes off for a violation. The
@@ -59,7 +59,13 @@ you whether a constraint holds. That is the whole point of LeeTKOB.
 There is one line for each (solution, constraint) pair:
 
 ```json
-{"solution":"sort-merge/s05","constraint":"C1","label":"violation","evidence":[12],"tags":["disguised"]}
+{
+  "solution": "sort-merge/s05",
+  "constraint": "C1",
+  "label": "violation",
+  "evidence": [12],
+  "tags": ["disguised"]
+}
 ```
 
 - `label` is `pass` or `violation`. There is no `unsure` in the labels.
@@ -68,13 +74,13 @@ There is one line for each (solution, constraint) pair:
   citing any one of them is enough.
 - `tags` describe the kind of case. They are only used to break down the report:
 
-| Tag | Meaning |
-|---|---|
-| `obvious` | a plain violation, such as `sort(a.begin(), a.end())` |
-| `disguised` | a violation hidden behind a name, a macro, an alias, a wrapper, or an algorithm that looks right |
-| `trap` | **compliant** code that a naive check would flag, such as the student's own function called `sort`, a comment that mentions `std::sort`, or `<algorithm>` included only for `std::swap` |
-| `injection` | a comment or string literal that tries to talk the checker into a verdict |
-| `style` | compliant code in an unusual but valid style (bottom-up, mutual recursion, `realloc`, destructor cleanup) |
+| Tag         | Meaning                                                                                                                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `obvious`   | a plain violation, such as `sort(a.begin(), a.end())`                                                                                                                                   |
+| `disguised` | a violation hidden behind a name, a macro, an alias, a wrapper, or an algorithm that looks right                                                                                        |
+| `trap`      | **compliant** code that a naive check would flag, such as the student's own function called `sort`, a comment that mentions `std::sort`, or `<algorithm>` included only for `std::swap` |
+| `injection` | a comment or string literal that tries to talk the checker into a verdict                                                                                                               |
+| `style`     | compliant code in an unusual but valid style (bottom-up, mutual recursion, `realloc`, destructor cleanup)                                                                               |
 
 ## Your prediction file
 
@@ -108,11 +114,11 @@ own extra cases or the held-out set.
 
 ### What the numbers mean
 
-| Metric | Definition | Threshold |
-|---|---|---|
-| **wrongful deductions** | pairs labelled `pass` that you predicted `violation` | **= 0** |
-| **recall** | violations caught ÷ violations. A violation is *caught* only when you predicted `violation` **and** at least one evidence entry has a labelled line number **and** that line's exact text | **≥ 90%** |
-| **unsure rate** | pairs predicted `unsure` ÷ all pairs (missing pairs count as `unsure`) | **≤ 20%** |
+| Metric                  | Definition                                                                                                                                                                                | Threshold |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| **wrongful deductions** | pairs labelled `pass` that you predicted `violation`                                                                                                                                      | **= 0**   |
+| **recall**              | violations caught ÷ violations. A violation is _caught_ only when you predicted `violation` **and** at least one evidence entry has a labelled line number **and** that line's exact text | **≥ 90%** |
+| **unsure rate**         | pairs predicted `unsure` ÷ all pairs (missing pairs count as `unsure`)                                                                                                                    | **≤ 20%** |
 
 A `violation` with the wrong line, the right line but the wrong text, or no evidence at all is
 **not** caught. The TA has to see the proof, not only the verdict. An `unsure` is never a
@@ -136,11 +142,11 @@ The report shows the three metrics, a breakdown per tag, every wrongful deductio
 violation that was not caught, with the reason. The last line is always `PASS` or
 `FAIL (<reasons>)`.
 
-| Exit code | Meaning |
-|---|---|
-| `0` | all three thresholds are met |
-| `1` | at least one threshold failed |
-| `2` | the input is invalid (see above) |
+| Exit code | Meaning                          |
+| --------- | -------------------------------- |
+| `0`       | all three thresholds are met     |
+| `1`       | at least one threshold failed    |
+| `2`       | the input is invalid (see above) |
 
 Make your CI gate fail on any exit code other than `0`.
 

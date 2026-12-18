@@ -78,15 +78,15 @@
 
 ## 4. Submission Readiness
 
-| Check Item | Status | Note |
-|---|---|---|
-| Engineering Harness & Rules (`AGENTS.md`) | Verified | 4 sections, covers incidents |
-| Permissions & Secrets (`docs/permissions.md`) | Verified | 3-tier matrix, USD 0 spending limit |
-| Checks Local & CI (`README.md`, `ci.yml`) | Verified | `npm run check`, Node 22 |
-| Blocking CI Gate (`main` ruleset) | Verified | Required checks `gates`, `e2e` |
-| Endpoint Contract (`docs/contract/publish.md`) | Verified | IA#3 format, 5 sections |
-| Hardened Contract Tests (12 tests) | Verified | Swallowed assertions removed |
-| Deliberate Contract Break (PR #5) | Verified | CI caught break, merge blocked |
-| AI Use Log (`AI-LOG.md`) | Verified | All 3 members recorded |
-| Self-Assessment (`SELF_ASSESSMENT_REPORT.md`) | Verified | 7 criteria mapped to evidence |
-| Submission Dossier (`PA2.md`) | Verified | Ready for final tag `pa2` |
+| Check Item                                     | Status   | Note                                |
+| ---------------------------------------------- | -------- | ----------------------------------- |
+| Engineering Harness & Rules (`AGENTS.md`)      | Verified | 4 sections, covers incidents        |
+| Permissions & Secrets (`docs/permissions.md`)  | Verified | 3-tier matrix, USD 0 spending limit |
+| Checks Local & CI (`README.md`, `ci.yml`)      | Verified | `npm run check`, Node 22            |
+| Blocking CI Gate (`main` ruleset)              | Verified | Required checks `gates`, `e2e`      |
+| Endpoint Contract (`docs/contract/publish.md`) | Verified | IA#3 format, 5 sections             |
+| Hardened Contract Tests (12 tests)             | Verified | Swallowed assertions removed        |
+| Deliberate Contract Break (PR #5)              | Verified | CI caught break, merge blocked      |
+| AI Use Log (`AI-LOG.md`)                       | Verified | All 3 members recorded              |
+| Self-Assessment (`SELF_ASSESSMENT_REPORT.md`)  | Verified | 7 criteria mapped to evidence       |
+| Submission Dossier (`PA2.md`)                  | Verified | Ready for final tag `pa2`           |

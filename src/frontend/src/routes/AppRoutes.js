@@ -58,7 +58,7 @@ export function AppRoutes({
         : '403 — Truy cập bị từ chối';
     return h(
       Callout,
-      { variant: 'danger', title },
+      { id: 'lab-access-error-callout', variant: 'danger', title },
       h('p', null, 'Bài thực hành này không khả dụng với tài khoản hiện tại.'),
       h(
         Button,

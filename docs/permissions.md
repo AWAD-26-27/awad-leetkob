@@ -26,7 +26,7 @@ These tiers apply to LeeTKOB. A direct user instruction authorizing an operation
 
 ## Environment and credential handling
 
-[.env.example](../.env.example) lists `PORT` and `CHROME_PATH` for the demo/browser configuration, plus `GEMINI_API_KEY` and `GEMINI_MODEL` for the explicitly manual [setup check](../scripts/model-smoke.js). The demo and CI never load or use the model credential. Leave optional demo variables unset for defaults; loading the example's blank `PORT` would request port 0, not 3007.
+[.env.example](../.env.example) lists `PORT` and `CHROME_PATH` for the demo/browser configuration, plus `API_KEY` and `GEMINI_MODEL` for the explicitly manual [setup check](../scripts/model-smoke.js). The demo and CI never load or use the model credential. Leave optional demo variables unset for defaults; loading the example's blank `PORT` would request port 0, not 3007.
 
 The `tok-*` strings in `src/db.js` are public demo identities seeded in memory at startup, not provider keys. They are unsuitable for deployed authentication; never replace them with real credentials in source.
 

@@ -15,7 +15,5 @@
   },
   "pass": false,
   "wrongfulPairs": [],
-  "missedPairs": [
-    "minimum/s03 C2"
-  ]
+  "missedPairs": ["minimum/s03 C2"]
 }

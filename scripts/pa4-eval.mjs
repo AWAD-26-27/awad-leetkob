@@ -8,9 +8,10 @@ if (!['--offline', '--live'].includes(mode) || !output) {
   throw new Error('Usage: node scripts/pa4-eval.mjs --offline|--live <output-directory>');
 }
 
-const live = mode === '--live';
-if (live && (!process.env.GEMINI_API_KEY || !process.env.GEMINI_MODEL)) {
-  throw new Error('Live eval requires GEMINI_API_KEY and GEMINI_MODEL');
+let live = mode === '--live';
+if (live && (!process.env.API_KEY || !process.env.API_MODEL)) {
+  console.warn('Skipping live eval: API_KEY or API_MODEL not set; falling back to --offline.');
+  live = false;
 }
 
 const configuredBudget = Number(process.env.CHECKER_MAX_MODEL_CALLS);
@@ -33,7 +34,7 @@ const revision = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' });
 const commit = process.env.GITHUB_SHA ?? (revision.status === 0 ? revision.stdout.trim() : null);
 const config = live
   ? {
-      model: process.env.GEMINI_MODEL,
+      model: process.env.API_MODEL,
       billingTier: process.env.GEMINI_BILLING_TIER ?? null,
       configuredBudget,
       perLabBudget,

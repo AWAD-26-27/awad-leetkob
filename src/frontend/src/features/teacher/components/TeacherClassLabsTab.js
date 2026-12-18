@@ -34,6 +34,7 @@ export function TeacherClassLabsTab({ labs = [], onSelectLab, onCreateLab, loadi
       h(
         Button,
         {
+          id: 'teacher-create-lab-btn',
           variant: 'primary',
           onClick: onCreateLab,
           style: { padding: '8px 16px', fontWeight: '600' },

@@ -184,6 +184,7 @@ export function TeacherClassWorkspace({ classId, onBack, onSelectLab }) {
           'button',
           {
             key: tab.key,
+            id: `teacher-class-tab-${tab.key}`,
             onClick: () => setActiveTab(tab.key),
             style: {
               padding: '10px 18px',

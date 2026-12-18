@@ -4,6 +4,7 @@ import { LabStatementAndRules } from './LabStatementAndRules.js';
 import { TeacherLabEditCard } from './TeacherLabEditCard.js';
 import { TeacherLabDetailHeader } from './TeacherLabDetailHeader.js';
 import { ReviewQueueTable } from '../../reviews/components/ReviewQueueTable.js';
+import { LabAppealsTab } from '../../appeals/components/LabAppealsTab.js';
 import { fetchLabGrades } from '../api/index.js';
 import { publishLab, updateLab } from '../../labs/api/index.js';
 import { useToast } from '../../../providers/ToastProvider.js';
@@ -133,6 +134,15 @@ export function TeacherLabDetailPage({
           loadGrades();
         },
         setE2eStatusText,
+      }),
+
+    activeTab === 'appeals' &&
+      h(LabAppealsTab, {
+        labId,
+        onDecision: () => {
+          loadGrades();
+          if (onLabUpdated) onLabUpdated();
+        },
       }),
   );
 }

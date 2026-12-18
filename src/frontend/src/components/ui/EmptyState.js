@@ -1,6 +1,7 @@
 import { h } from '../../lib/react.js';
 
 export function EmptyState({
+  id,
   icon = '📂',
   title = 'Không có dữ liệu',
   description = 'Hiện chưa có nội dung nào trong danh mục này.',
@@ -10,6 +11,7 @@ export function EmptyState({
   return h(
     'div',
     {
+      id,
       style: {
         display: 'flex',
         flexDirection: 'column',

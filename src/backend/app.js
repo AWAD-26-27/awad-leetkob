@@ -11,7 +11,9 @@ import { createLabRouter } from './features/labs/router.js';
 import { createSubmissionRouter } from './features/submissions/router.js';
 import { createReviewRouter } from './features/reviews/router.js';
 import { createReviewModel } from './features/reviews/review-model.js';
+import { createAppealRouter } from './features/appeals/router.js';
 import { createDocsRouter } from './features/docs/router.js';
+import { getMetricsSnapshot, recordHttpRequest } from '../observability/metrics.js';
 
 const HTML_PATH = new URL('../../public/index.html', import.meta.url);
 const PAGE = existsSync(HTML_PATH)
@@ -62,6 +64,7 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
     subModule.submissionModel,
     authMiddleware,
   );
+  const appealModule = createAppealRouter(db, labModule.labModel, authMiddleware);
   const docsModule = createDocsRouter();
 
   // Combine all route descriptors from feature subsystems
@@ -71,6 +74,7 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
     ...labModule.router.routes,
     ...subModule.router.routes,
     ...revModule.router.routes,
+    ...appealModule.router.routes,
     ...docsModule.router.routes,
   ];
 
@@ -91,6 +95,7 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
     ) {
       const health = {
         status: 'healthy',
+        version: process.env.APP_COMMIT || process.env.GIT_COMMIT || 'pa5',
         timestamp: new Date().toISOString(),
         uptimeSeconds: Math.floor(process.uptime()),
         database: {
@@ -98,8 +103,15 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
           mode: 'WAL',
         },
       };
+      recordHttpRequest(200);
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
       return res.end(JSON.stringify(health));
+    }
+
+    // 0.2 Observability metrics endpoint
+    if (req.method === 'GET' && pathname === '/api/metrics') {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+      return res.end(JSON.stringify(getMetricsSnapshot(db)));
     }
 
     // 1. Serve root page & SPA client route navigation fallback

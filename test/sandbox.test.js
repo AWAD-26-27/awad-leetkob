@@ -22,7 +22,7 @@ writeFileSync(
   JSON.stringify({ proxies: { default: { httpProxy: 'http://synthetic@proxy.invalid:9000' } } }),
 );
 process.env.DOCKER_CONFIG = directory;
-process.env.GEMINI_API_KEY = 'synthetic-sandbox-canary';
+process.env.API_KEY = 'synthetic-sandbox-canary';
 after(() => {
   try {
     rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
@@ -125,7 +125,7 @@ dockerTest('09 the compiler and program cannot see host canaries', async () => {
   const checkConfig = async () => {
     const id = await observeSandbox(before);
     const env = JSON.parse(docker('inspect', '--format', '{{json .Config.Env}}', id));
-    assert.ok(!env.some((value) => value.startsWith('GEMINI_API_KEY=')));
+    assert.ok(!env.some((value) => value.startsWith('API_KEY=')));
     assert.ok(env.includes('HTTP_PROXY='));
     assert.equal(docker('inspect', '--format', '{{.HostConfig.Privileged}}', id), 'false');
   };

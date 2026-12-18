@@ -158,7 +158,7 @@ test('the Gemini adapter records provider metadata and uses the configured free-
     );
   });
   const requests = [];
-  const keys = ['GEMINI_API_KEY', 'GEMINI_MODEL', 'GEMINI_BILLING_TIER'];
+  const keys = ['API_KEY', 'API_MODEL', 'GEMINI_BILLING_TIER'];
   const previous = keys.map((key) => process.env[key]);
   t.after(() =>
     keys.forEach((key, index) => {
@@ -166,8 +166,8 @@ test('the Gemini adapter records provider metadata and uses the configured free-
       else process.env[key] = previous[index];
     }),
   );
-  process.env.GEMINI_API_KEY = 'fixture-value';
-  process.env.GEMINI_MODEL = 'fixture-model';
+  process.env.API_KEY = 'fixture-value';
+  process.env.API_MODEL = 'fixture-model';
   delete process.env.GEMINI_BILLING_TIER;
 
   const { verdicts, callLogs } = await evaluateSubmission(input);

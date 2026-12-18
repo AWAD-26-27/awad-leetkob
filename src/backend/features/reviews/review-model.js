@@ -8,9 +8,19 @@ export function createReviewModel(db, { seed } = {}) {
            u.username as studentUsername
     FROM constraint_verdicts cv
     JOIN submissions s ON s.id = cv.submission_id
+    JOIN labs l ON l.id = s.lab_id
     JOIN constraints c ON c.id = cv.constraint_id
     LEFT JOIN users u ON u.id = s.student_id
     WHERE s.lab_id = ? AND s.status = 'judged' AND s.judge_verdict = 'Accepted'
+      AND (
+        l.deadline_at IS NULL
+        OR s.id = (
+          SELECT s2.id FROM submissions s2
+          WHERE s2.lab_id = s.lab_id AND s2.student_id = s.student_id
+          ORDER BY s2.created_at DESC, s2.id DESC
+          LIMIT 1
+        )
+      )
     ORDER BY s.id, c.id
   `);
 

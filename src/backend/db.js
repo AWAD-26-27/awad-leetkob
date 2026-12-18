@@ -151,6 +151,7 @@ CREATE TABLE IF NOT EXISTS labs (
   title TEXT NOT NULL DEFAULT '',
   statement_md TEXT NOT NULL,
   created_by INTEGER REFERENCES users(id),
+  deadline_at TEXT,
   published_at TEXT,
   model_calls_reserved INTEGER NOT NULL DEFAULT 0
 );
@@ -209,6 +210,30 @@ CREATE TABLE IF NOT EXISTS constraint_verdicts (
   reviewed_by INTEGER REFERENCES users(id),
   reviewed_at TEXT,
   UNIQUE(submission_id, constraint_id)
+);
+
+CREATE TABLE IF NOT EXISTS submission_test_verdicts (
+  id INTEGER PRIMARY KEY,
+  submission_id INTEGER NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
+  ordinal INTEGER NOT NULL CHECK (ordinal >= 1),
+  verdict TEXT NOT NULL CHECK (verdict IN ('Accepted','WA','TLE','MLE','CE','RE','OLE','SystemError','SKIPPED')),
+  UNIQUE(submission_id, ordinal)
+);
+
+CREATE TABLE IF NOT EXISTS appeals (
+  id INTEGER PRIMARY KEY,
+  submission_id INTEGER NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
+  deduction_id INTEGER NOT NULL REFERENCES constraint_verdicts(id) ON DELETE CASCADE,
+  student_id INTEGER NOT NULL REFERENCES users(id),
+  reason TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('pending','accepted','rejected')) DEFAULT 'pending',
+  decision_reason TEXT,
+  decided_by INTEGER REFERENCES users(id),
+  decided_at TEXT,
+  old_score NUMERIC,
+  new_score NUMERIC,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(deduction_id)
 );
 
 CREATE TABLE IF NOT EXISTS llm_call_logs (
@@ -283,6 +308,14 @@ export function initDatabase(
   try {
     db.exec('ALTER TABLE users ADD COLUMN phone TEXT;');
   } catch {}
+  if (
+    !db
+      .prepare('PRAGMA table_info(labs)')
+      .all()
+      .some(({ name }) => name === 'deadline_at')
+  ) {
+    db.exec('ALTER TABLE labs ADD COLUMN deadline_at TEXT');
+  }
 
   if (seed) {
     const insertClass = db.prepare('INSERT OR IGNORE INTO classes (id, name) VALUES (?, ?)');

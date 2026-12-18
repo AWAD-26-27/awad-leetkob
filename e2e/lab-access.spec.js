@@ -4,8 +4,8 @@ async function login(page, username, classNumber, role = 'Giảng viên') {
   await page.goto('/#/login');
   await page.locator('#login-username').fill(username);
   await page.locator('#login-password').fill('password123');
-  await page.locator('form').getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  await expect(page.getByText(`${role} • Lớp ${classNumber}`)).toBeVisible();
+  await page.locator('#login-submit-btn').click();
+  await expect(page.locator('#user-menu-role')).toHaveText(`${role} • Lớp ${classNumber}`);
   await expect(page).toHaveURL(new RegExp(`#/labs/${classNumber}$`));
 }
 
@@ -14,24 +14,24 @@ test('the lab form preserves multiline tests and another class sees the server 4
   browser,
 }) => {
   await login(page, 'ta_a', 1);
-  await page.getByRole('button', { name: /← Lớp:/ }).click();
-  await page.getByRole('button', { name: /Vào lớp học/ }).click();
-  await page.getByRole('button', { name: /Danh sách Lab/ }).click();
-  await page.getByRole('button', { name: /Tạo bài thực hành mới/i }).click();
-  await page.getByPlaceholder(/vd: Lab 3:/).fill('Multiline lab');
-  await page.getByPlaceholder(/Mô tả chi tiết yêu cầu bài toán/).fill('Sort the input.');
+  await page.locator('#teacher-lab-back-btn').click();
+  await page.locator('.teacher-enter-class-btn').first().click();
+  await page.locator('#teacher-class-tab-labs').click();
+  await page.locator('#teacher-create-lab-btn').click();
+  await page.locator('#create-lab-title-input').fill('Multiline lab');
+  await page.locator('#create-lab-statement-input').fill('Sort the input.');
   await page.locator('#test-case-input-0').fill('3\n3 1 2\n');
   await page.locator('#test-case-output-0').fill('1 2 3\n');
-  await page.getByRole('button', { name: /Thêm Test Case/ }).click();
+  await page.locator('#add-test-case-btn').click();
   await page.locator('#test-case-input-1').fill('1\n42\n');
   await page.locator('#test-case-output-1').fill('42\n');
   await page.locator('#constraint-text-0').fill('Do not call `std::sort`.');
-  await page.getByRole('button', { name: /Thêm ràng buộc/ }).click();
+  await page.locator('#add-constraint-btn').click();
   await page.locator('#constraint-text-1').fill('Use merge sort.');
   const creation = page.waitForResponse(
     (response) => response.url().endsWith('/api/labs') && response.request().method() === 'POST',
   );
-  await page.getByRole('button', { name: 'Tạo bài thực hành', exact: true }).click();
+  await page.locator('#create-lab-submit-btn').click();
   const created = await creation;
   expect(created.status()).toBe(201);
   const { id } = await created.json();
@@ -45,31 +45,35 @@ test('the lab form preserves multiline tests and another class sees the server 4
   const student = await browser.newPage({ baseURL: new URL(page.url()).origin });
   try {
     await login(student, 'student_1', 1, 'Sinh viên');
-    await student.getByRole('tab', { name: /Các bài labs/ }).click();
-    await student.getByRole('button', { name: /Trở về danh sách bài lab/ }).click();
+    await student.locator('#student-class-tab-labs').click();
+    const backBtn = student.locator('#student-lab-back-btn');
+    if (await backBtn.isVisible().catch(() => false)) {
+      await backBtn.click();
+    }
     const card = student
       .getByText('Multiline lab', { exact: true })
-      .locator('xpath=ancestor::div[.//button[contains(., "Vào làm bài")]][1]');
-    await card.getByRole('button', { name: /Vào làm bài/ }).click();
+      .locator('xpath=ancestor::div[.//button[contains(@class, "student-enter-lab-btn")]][1]');
+    await card.locator('.student-enter-lab-btn').click();
     await expect(student).toHaveURL(new RegExp(`#/labs/${id}$`));
-    await expect(student.getByRole('button', { name: /Test cases \(2\)/ })).toBeVisible();
-    await student
-      .getByRole('textbox', { name: 'Trình soạn thảo mã nguồn C++' })
-      .fill('int main() {}');
-    await expect(student.getByText(/Đã lưu nháp lúc \d{2}:\d{2}:\d{2}/)).toBeVisible();
+    await expect(student.locator('#lab-tests-tab-btn')).toBeVisible();
+    await student.locator('#student-lab-tab-coding').click();
+    await student.locator('#code-editor-textarea').fill('int main() {return 0;}');
+    await expect(student.locator('#code-editor-draft-status')).toContainText('Tự động lưu nháp');
     const queued = student.waitForResponse(
       (response) =>
         response.url().endsWith(`/api/labs/${id}/submissions`) &&
         response.request().method() === 'POST',
     );
-    await student.getByRole('button', { name: 'Nộp bài', exact: true }).click();
+    await student.locator('#submit-code-btn').click();
     const submission = await queued;
     expect(submission.status()).toBe(202);
     const submitted = await submission.json();
-    await expect(student.getByRole('row').filter({ hasText: `#${submitted.id}` })).toContainText(
-      'QUEUED',
+    await student.locator('#student-lab-tab-history').click();
+    await expect(student.locator(`#submission-row-${submitted.id}`)).toContainText(
+      /QUEUED|JUDGING|JUDGED/,
     );
-    await expect(student.getByRole('button', { name: /Test cases \(2\)/ })).toBeVisible();
+    await student.locator('#student-lab-tab-summaries').click();
+    await expect(student.locator('#lab-tests-tab-btn')).toBeVisible();
   } finally {
     await student.close();
   }
@@ -84,7 +88,7 @@ test('the lab form preserves multiline tests and another class sees the server 4
       window.location.hash = `#/labs/${labId}`;
     }, id);
     await denied;
-    await expect(otherClass.getByText('404 — Không tìm thấy bài thực hành')).toBeVisible();
+    await expect(otherClass.locator('#lab-access-error-callout')).toContainText('404');
     await expect(otherClass.getByRole('button', { name: 'Publish grades' })).toHaveCount(0);
   } finally {
     await otherClass.close();

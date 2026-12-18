@@ -190,12 +190,13 @@ test('Student submits solution, receives 202 Queued, creating submission and job
   // 4. Student queries submission status
   const rStatus = await app.as('student_1').get(`/api/submissions/${subId}`);
   assert.equal(rStatus.status, 200);
-  assert.deepEqual(rStatus.body, {
-    id: subId,
-    labId,
-    status: 'queued',
-    judgeVerdict: null,
-  });
+  assert.equal(rStatus.body.id, subId);
+  assert.equal(rStatus.body.labId, labId);
+  assert.equal(rStatus.body.status, 'queued');
+  assert.equal(rStatus.body.judgeVerdict, null);
+  assert.ok(rStatus.body.createdAt);
+  assert.equal(rStatus.body.judgedAt, null);
+  assert.deepEqual(rStatus.body.testVerdicts, []);
 
   // Student 2 (same class) trying to read Student 1 submission gets 404
   const rOtherStudent = await app.as('student_2').get(`/api/submissions/${subId}`);
@@ -261,12 +262,13 @@ test('Full workflow: Worker stores judge verdict and constraint results -> TA re
   // 4. Student sees judged Accepted result, but NO constraint verdicts or evidence lines
   const rStudentView = await app.as('student_1').get(`/api/submissions/${subId}`);
   assert.equal(rStudentView.status, 200);
-  assert.deepEqual(rStudentView.body, {
-    id: subId,
-    labId,
-    status: 'judged',
-    judgeVerdict: 'Accepted',
-  });
+  assert.equal(rStudentView.body.id, subId);
+  assert.equal(rStudentView.body.labId, labId);
+  assert.equal(rStudentView.body.status, 'judged');
+  assert.equal(rStudentView.body.judgeVerdict, 'Accepted');
+  assert.ok(rStudentView.body.createdAt);
+  assert.ok(rStudentView.body.judgedAt);
+  assert.deepEqual(rStudentView.body.testVerdicts, []);
   assert.equal(rStudentView.body.verdicts, undefined);
   assert.equal(rStudentView.body.evidence, undefined);
 

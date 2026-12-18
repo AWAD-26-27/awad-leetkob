@@ -27,17 +27,12 @@ export function useCodeDraft(labId = 'default', initialCode = '') {
   const timerRef = useRef(null);
 
   const saveCode = (newCode) => {
-    setDraft(newCode);
-
     if (timerRef.current) clearTimeout(timerRef.current);
 
     timerRef.current = setTimeout(() => {
       try {
         if (typeof window !== 'undefined' && window.localStorage) {
           window.localStorage.setItem(storageKey, newCode);
-          const now = new Date();
-          const timeStr = now.toTimeString().split(' ')[0];
-          setLastSaved(timeStr);
         }
       } catch {
         // Fall through
