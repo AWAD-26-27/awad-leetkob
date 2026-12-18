@@ -32,7 +32,7 @@ jobs:
       - run: npm ci
       - run: node scripts/pa4-eval.mjs --live pa4-eval-output
         env:
-          API_KEY: ${{ secrets.PA4_EVAL_API_KEY }}
+          API_KEY: ${{ secrets.API_KEY }}
           API_MODEL: gemini-3.5-flash-lite
           GEMINI_BILLING_TIER: free
           MAX_MODEL_CALLS_PER_LAB: '16'
