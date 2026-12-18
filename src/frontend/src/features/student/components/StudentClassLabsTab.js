@@ -7,7 +7,6 @@ import { StudentLabWorkspace } from './StudentLabWorkspace.js';
 
 export function StudentClassLabsTab({
   classId,
-  activeLabId,
   setActiveLabId,
   labDetails,
   activeSub,

@@ -751,3 +751,14 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Added the CI view filtered to pushes of `pa4` and recorded the run URL supplied by the team in `PA4.md`.
 - Rejected: Kept the supplied run as a reference because its event metadata could not be read. The tag link identifies the marking run after the tag is pushed.
 - Validation: Git refs confirmed `main` at the merge of PR #32 and showed no remote `pa4` tag at this point. GitHub CLI authentication and repository lookup worked. The Actions run metadata request failed to connect.
+
+
+## PA#5 — Final Build, Running and Observed
+- **Deployment & `SETUP.md`:** Updated `SETUP.md` with SQLite WAL setup, local run/test commands, and PA#5 production deployment & rollback steps.
+- **Criterion 3 (Observability):** Added `src/observability/logger.js` (JSON logs with `API_KEY`/PII redaction), `tracer.js`, `metrics.js`, and `GET /api/metrics` + `version` on `/api/health`.
+- **Criterion 4 (Load Test):** Created `load/Dockerfile` and `load/load-test.mjs` for 80 concurrent student submissions within 10s.
+- **Changed / Rejected:**
+  - *Issue:* `submission-controller.js` included `sourceCode` in the student `GET /api/submissions/:id` projection.
+  - *Caught by:* `npm test` (`test/unit/permissions-and-isolation.test.js:113`) and `npm run contract` (`test/contract/extended-business-workflows.test.js:287`).
+  - *Fix:* Removed `sourceCode` from the student projection; all 86 unit tests and 64 contract tests now pass.
+- **Production Model & Cost:** `<model-name>` — `<actual measured cost of one lab from /api/metrics>`

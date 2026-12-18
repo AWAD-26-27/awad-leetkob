@@ -46,3 +46,16 @@ OpenAI Codex hỗ trợ đọc rubric, rà soát mã và bằng chứng, đối 
 ## Trạng thái nộp
 
 Khi chốt commit nộp, kiểm tra tag `pa4` và link CI của tag trong `PA4.md`. ZIP chứa lịch sử `.git` và báo cáo này. File `marking.env` dành cho held-out được đính kèm riêng trên Classroom.
+
+
+## PA#5 Self-Assessment
+
+| Criterion | Max | Claimed | Evidence | Notes / Not Managed |
+| :--- | :---: | :---: | :--- | :--- |
+| 1. Public Deployment of `pa5` | 10 | `<pts>` | `PA5.md`, `/api/health`, `ACCESS.md` | `<notes>` |
+| 2. Publishing, Appeals & Real-Time Results | 20 | `<pts>` | `test/contract/pa5-lifecycle.contract.test.js`, walkthrough video | `<notes>` |
+| 3. Logs, Metrics, and Traces | 20 | `<pts>` | `src/observability/`, `/api/metrics`, dashboard & alert | `<notes>` |
+| 4. Load Test: 80 Submissions at Once | 20 | `<pts>` | `load/Dockerfile`, `load/load-test.mjs`, `load/RESULT.md` | `<notes>` |
+| 5. One Incident Post-Mortem | 20 | `<pts>` | `docs/postmortem/2026-12-18-incident-template.md` | `<notes>` |
+| 6. `AI-LOG.md` | 10 | `<pts>` | `AI-LOG.md` | `<notes>` |
+| **Total** | **100** | **`<total>`** | | |
