@@ -65,6 +65,7 @@ export function TeacherLabDetailHeader({
           h(
             Button,
             {
+              id: 'teacher-lab-back-btn',
               variant: 'outline',
               onClick: onBack,
               style: { padding: '6px 12px', fontSize: '13px' },
@@ -149,11 +150,18 @@ export function TeacherLabDetailHeader({
           count: queueCount,
           icon: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35',
         },
+        {
+          key: 'appeals',
+          id: 'lab-appeals-tab-btn',
+          label: 'Phúc khảo (Appeals)',
+          icon: 'M12 3v18M3 12h18',
+        },
       ].map((tab) =>
         h(
           'button',
           {
             key: tab.key,
+            id: tab.id || `teacher-lab-tab-${tab.key}`,
             type: 'button',
             onClick: () => setActiveTab(tab.key),
             style: {

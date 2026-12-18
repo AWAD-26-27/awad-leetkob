@@ -238,6 +238,7 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
           style: { display: 'flex', flexDirection: 'column', gap: '16px' },
         },
         h(Input, {
+          id: 'create-lab-title-input',
           label: 'Tiêu đề bài thực hành',
           placeholder: 'vd: Lab 3: Sắp xếp mảng và tìm phần tử',
           value: title,
@@ -245,6 +246,7 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
           required: true,
         }),
         h(Textarea, {
+          id: 'create-lab-statement-input',
           label: 'Đề bài & Yêu cầu (Markdown)',
           placeholder: 'Mô tả chi tiết yêu cầu bài toán, định dạng dữ liệu vào/ra...',
           rows: 5,
@@ -327,7 +329,7 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
           h(Button, { variant: 'outline', onClick: onBack }, '← Hủy, quay lại'),
           h(
             Button,
-            { variant: 'primary', type: 'submit', loading: submitting },
+            { id: 'create-lab-submit-btn', variant: 'primary', type: 'submit', loading: submitting },
             'Tạo bài thực hành',
           ),
         ),

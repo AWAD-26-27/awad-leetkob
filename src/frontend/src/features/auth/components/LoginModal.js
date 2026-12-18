@@ -178,6 +178,7 @@ export function LoginModal({ isOpen, onClose }) {
         h(
           Button,
           {
+            id: 'login-submit-btn',
             type: 'submit',
             variant: 'primary',
             loading,

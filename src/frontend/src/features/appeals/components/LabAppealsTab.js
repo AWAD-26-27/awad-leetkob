@@ -55,6 +55,7 @@ export function LabAppealsTab({ labId, onDecision }) {
 
   if (appeals.length === 0) {
     return h(EmptyState, {
+      id: 'lab-appeals-empty-state',
       title: 'Chưa có yêu cầu phúc khảo',
       description: 'Sinh viên có thể gửi phúc khảo trong vòng 7 ngày sau khi công bố điểm.',
     });
@@ -62,7 +63,7 @@ export function LabAppealsTab({ labId, onDecision }) {
 
   return h(
     'div',
-    { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
+    { id: 'lab-appeals-list', style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
     appeals.map((a) => {
       const isPending = a.status === 'pending';
       const statusVariant =

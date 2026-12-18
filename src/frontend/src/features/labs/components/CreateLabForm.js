@@ -82,6 +82,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
       h(
         Button,
         {
+          id: 'create-lab-toggle-btn',
           variant: 'primary',
           size: 'sm',
           onClick: () => setIsOpen(true),
@@ -101,6 +102,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
       'form',
       { onSubmit: handleSubmit, style: { display: 'flex', flexDirection: 'column', gap: '16px' } },
       h(Input, {
+        id: 'create-lab-title-input',
         label: 'Tiêu đề bài thực hành',
         placeholder: 'vd: Lab 3: Sắp xếp mảng và tìm phần tử',
         value: title,
@@ -108,6 +110,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
         required: true,
       }),
       h(Textarea, {
+        id: 'create-lab-statement-input',
         label: 'Đề bài & Yêu cầu (Markdown)',
         placeholder: 'Mô tả chi tiết yêu cầu bài toán, định dạng dữ liệu vào/ra...',
         rows: 4,
@@ -116,6 +119,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
         required: true,
       }),
       h(Input, {
+        id: 'create-lab-deadline-input',
         label: 'Hạn nộp bài (Deadline - tùy chọn)',
         type: 'datetime-local',
         value: deadlineAt,

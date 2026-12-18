@@ -269,6 +269,7 @@ export function LabDetailsCard({ lab, onPublished, onLabUpdated, setE2eStatusTex
         h(
           'button',
           {
+            id: 'lab-tests-tab-btn',
             type: 'button',
             onClick: () => setActiveTab('tests'),
             style: {
@@ -288,6 +289,7 @@ export function LabDetailsCard({ lab, onPublished, onLabUpdated, setE2eStatusTex
         h(
           'button',
           {
+            id: 'lab-appeals-tab-btn',
             type: 'button',
             onClick: () => setActiveTab('appeals'),
             style: {

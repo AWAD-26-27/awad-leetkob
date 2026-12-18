@@ -82,6 +82,7 @@ export function StudentLabWorkspace({
         h(
           Button,
           {
+            id: 'student-lab-back-btn',
             variant: 'outline',
             size: 'sm',
             onClick: onBackToList,
@@ -130,6 +131,7 @@ export function StudentLabWorkspace({
             'button',
             {
               key: tab.key,
+              id: `student-lab-tab-${tab.key}`,
               type: 'button',
               role: 'tab',
               'aria-selected': isActive,

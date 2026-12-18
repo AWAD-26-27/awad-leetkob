@@ -72,6 +72,7 @@ export function SubmissionRow({ sub, isSelected = false, onSelect, onAppealSubmi
       'tr',
       {
         key: sub.id,
+        id: `submission-row-${sub.id}`,
         onClick: onSelect,
         style: {
           borderBottom: isSelected ? 'none' : '1px solid #f1f5f9',

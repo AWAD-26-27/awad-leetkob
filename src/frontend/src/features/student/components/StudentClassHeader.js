@@ -158,6 +158,7 @@ function tabButton(key, label, activeTab, onSelect) {
   return h(
     'button',
     {
+      id: `student-class-tab-${key}`,
       type: 'button',
       role: 'tab',
       'aria-selected': isActive,

@@ -1,9 +1,10 @@
 import { h } from '../../lib/react.js';
 
-export function EmptyState({ icon = '📭', title = 'No records found', description = '', action }) {
+export function EmptyState({ id, icon = '📭', title = 'No records found', description = '', action }) {
   return h(
     'div',
     {
+      id,
       style: {
         display: 'flex',
         flexDirection: 'column',

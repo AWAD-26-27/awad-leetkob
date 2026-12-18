@@ -160,6 +160,7 @@ export function StudentLabCard({ lab, submissions = [], onSelectLab }) {
       h(
         Button,
         {
+          className: 'student-enter-lab-btn',
           variant: subCount > 0 ? 'outline' : 'primary',
           size: 'sm',
           onClick: () => onSelectLab(lab.id),
