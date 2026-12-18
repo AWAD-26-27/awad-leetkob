@@ -32,7 +32,7 @@ export function AppRoutes({
   setE2eStatusText,
   onOpenLogin,
   onQuickLogin,
-  navigateTo = () => { },
+  navigateTo = () => {},
 }) {
   const isGuest = !user || user.role === 'guest';
   const isAdmin = user && user.role === 'admin';

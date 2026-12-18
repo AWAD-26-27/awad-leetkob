@@ -20,7 +20,13 @@ export function recordJudgeDuration(ms) {
   if (state.judgeDurationsMs.length > 1000) state.judgeDurationsMs.shift();
 }
 
-export function recordModelCall({ latencyMs = 0, error = false, timeout = false, unsure = false, costUsd = 0 } = {}) {
+export function recordModelCall({
+  latencyMs = 0,
+  error = false,
+  timeout = false,
+  unsure = false,
+  costUsd = 0,
+} = {}) {
   state.modelCallsTotal += 1;
   if (error) state.modelErrorsTotal += 1;
   if (timeout) state.modelTimeoutsTotal += 1;
@@ -43,7 +49,10 @@ export function getMetricsSnapshot(db) {
         .get();
       queueDepth = row?.cnt ?? 0;
       if (row?.oldest) {
-        oldestJobAgeSec = Math.max(0, Math.floor((Date.now() - new Date(row.oldest).getTime()) / 1000));
+        oldestJobAgeSec = Math.max(
+          0,
+          Math.floor((Date.now() - new Date(row.oldest).getTime()) / 1000),
+        );
       }
     } catch {
       // ignore if table not ready
@@ -51,7 +60,9 @@ export function getMetricsSnapshot(db) {
   }
 
   const avg = (arr) => (arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0);
-  const unsureShare = state.modelCallsTotal ? Number((state.modelUnsureTotal / state.modelCallsTotal).toFixed(4)) : 0;
+  const unsureShare = state.modelCallsTotal
+    ? Number((state.modelUnsureTotal / state.modelCallsTotal).toFixed(4))
+    : 0;
 
   return {
     httpRequestsTotal: state.httpRequestsTotal,

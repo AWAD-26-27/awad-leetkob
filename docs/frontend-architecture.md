@@ -3,8 +3,8 @@
 This document defines the mandatory frontend architecture for LeeTKOB, modeled after [Shpendrr/react-app-structure](https://github.com/Shpendrr/react-app-structure) (Bulletproof React).
 
 > **Nguyên tắc thiết kế:**  
-> Dự án áp dụng mô hình Feature-Driven Modularity. Mã nguồn được tổ chức theo module chức năng độc lập, phân tách rõ ràng trách nhiệm giữa UI, Hook và API, đảm bảo khả năng mở rộng và bảo trì lâu dài.  
-> 
+> Dự án áp dụng mô hình Feature-Driven Modularity. Mã nguồn được tổ chức theo module chức năng độc lập, phân tách rõ ràng trách nhiệm giữa UI, Hook và API, đảm bảo khả năng mở rộng và bảo trì lâu dài.
+>
 > **Mẫu chuẩn tham chiếu:** `src/frontend/src/features/auth/` là cấu trúc tham chiếu chuẩn cho tất cả các feature khác trong hệ thống.
 
 ---
@@ -79,7 +79,9 @@ features/<feature-name>/
 ### Detailed Breakdown of Each Layer:
 
 ### 1. `types/index.js`
+
 All domain contracts must be typed using JSDoc:
+
 ```javascript
 /**
  * @typedef {Object} Lab
@@ -91,7 +93,9 @@ export const LAB_STATUS = { DRAFT: 'draft', PUBLISHED: 'published' };
 ```
 
 ### 2. `api/<feature>Api.js` & `api/index.js`
+
 Contains pure API request functions calling `apiClient`. Never call `fetch()` directly in components.
+
 ```javascript
 import { apiClient } from '../../../lib/apiClient.js';
 
@@ -101,7 +105,9 @@ export async function fetchLabs() {
 ```
 
 ### 3. `hooks/use<Feature>.js` & `hooks/index.js`
+
 Encapsulates all asynchronous state, polling, filtering, and mutations:
+
 ```javascript
 import { useState, useEffect } from '../../../lib/react.js';
 import { fetchLabs } from '../api/index.js';
@@ -115,12 +121,15 @@ export function useLabs() {
 ```
 
 ### 4. `components/` & `components/index.js`
+
 - **Subcomponent Deconstruction:** Break complex views into small, focused subcomponents.
 - **Line Limit:** No single component file may exceed **200 lines of code**.
 - **Internal Barrel:** `components/index.js` re-exports all components belonging to this feature.
 
 ### 5. `index.js` (Feature Root)
+
 The public interface of the feature. External code (such as `routes/` or `App.js`) may **only** import from `features/<feature-name>`:
+
 ```javascript
 // features/auth/index.js
 export * from './components/index.js';

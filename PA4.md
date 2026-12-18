@@ -4,13 +4,13 @@
 
 Mở trang đăng nhập trên Azure Korea và dùng một trong năm tài khoản demo dưới đây. Bảng trong `PA3.md` có mật khẩu demo tương ứng. [Đăng nhập LeeTKOB](https://leetkob-awad-26-kr.koreacentral.cloudapp.azure.com/#/login) · [Thông tin đăng nhập demo](PA3.md#2-5-tài-khoản-demo-hệ-thống-credentials)
 
-| Tài khoản | Vai trò | Lớp |
-| --- | --- | --- |
-| `admin` | Quản trị viên | Quản lý tài khoản và lớp |
-| `ta_a` | TA | Class A |
-| `ta_b` | TA | Class B |
-| `student_1` | Sinh viên | Class A |
-| `student_2` | Sinh viên | Class A |
+| Tài khoản   | Vai trò       | Lớp                      |
+| ----------- | ------------- | ------------------------ |
+| `admin`     | Quản trị viên | Quản lý tài khoản và lớp |
+| `ta_a`      | TA            | Class A                  |
+| `ta_b`      | TA            | Class B                  |
+| `student_1` | Sinh viên     | Class A                  |
+| `student_2` | Sinh viên     | Class A                  |
 
 ### Tạo tài khoản và vào lớp
 
@@ -49,11 +49,11 @@ Dùng key riêng của project CI Free tier chưa liên kết Cloud Billing. Lư
 
 Workflow chạy một job live tại một thời điểm, giới hạn 60 request tổng và 16 request mỗi bài. Hai bộ chạy tuần tự ở nhịp tối thiểu 6 giây giữa các request, khoảng 10 RPM. Bảng quota đã cung cấp cho Flash-Lite có 15 RPM, 250.000 input TPM và 500 RPD. Kiểm tra lại quota của chính project CI trước khi chạy và chừa ít nhất 60 request cho lượt thử. [Quota AI Studio](https://aistudio.google.com/rate-limit) · [Workflow](.github/workflows/pa4-live-eval.yml)
 
-| Kịch bản | Request dự kiến | Trần |
-| --- | ---: | ---: |
-| Lượt thử đủ dev và custom | 57 (47 dev + 10 custom) | 60 |
-| Ba lượt đủ dev và custom trên cùng commit | 171 | 180 |
-| Lượt thử ở commit khác cộng ba lượt đo | 228 | 240 |
+| Kịch bản                                  |         Request dự kiến | Trần |
+| ----------------------------------------- | ----------------------: | ---: |
+| Lượt thử đủ dev và custom                 | 57 (47 dev + 10 custom) |   60 |
+| Ba lượt đủ dev và custom trên cùng commit |                     171 |  180 |
+| Lượt thử ở commit khác cộng ba lượt đo    |                     228 |  240 |
 
 ### Kết quả pilot
 
@@ -63,11 +63,11 @@ Pilot trên `c453d23` sinh đủ 102 dự đoán dev và 20 dự đoán custom. 
 
 Chấm lại ba artifact `pa4-eval-output` bằng scorer gốc. Cả ba lấy checker từ `e7e87b631b38bef333cf5e8c466c192cbfa0e5a1`, dùng Gemini 3.5 Flash-Lite Free tier, giới hạn 60 request/lượt và 16 request mỗi bài, cách nhau tối thiểu 6 giây. Mỗi lượt có đủ 102 dự đoán dev và 20 custom, 57 request HTTP 200, 0 timeout và chi phí Gemini ghi nhận **USD 0**.
 
-| Lượt (30/11/2026, UTC) | Recall dev | Recall custom | Khấu trừ sai (dev / custom) | Unsure (dev / custom) |
-| --- | ---: | ---: | ---: | ---: |
-| 1 · 07:04:50 | 97,3% (36/37) | 100% (5/5) | 0 / 0 | 0% / 0% |
-| 2 · 07:31:43 | 97,3% (36/37) | 100% (5/5) | 0 / 0 | 0% / 0% |
-| 3 · 07:38:23 | 100% (37/37) | 100% (5/5) | 0 / 0 | 0% / 0% |
+| Lượt (30/11/2026, UTC) |    Recall dev | Recall custom | Khấu trừ sai (dev / custom) | Unsure (dev / custom) |
+| ---------------------- | ------------: | ------------: | --------------------------: | --------------------: |
+| 1 · 07:04:50           | 97,3% (36/37) |    100% (5/5) |                       0 / 0 |               0% / 0% |
+| 2 · 07:31:43           | 97,3% (36/37) |    100% (5/5) |                       0 / 0 |               0% / 0% |
+| 3 · 07:38:23           |  100% (37/37) |    100% (5/5) |                       0 / 0 |               0% / 0% |
 
 Recall dev dao động **97,3–100%**, unsure **0–0%**. So verdict giữa lượt 1–2, 1–3 và 2–3 có lần lượt **1, 0, 1** cặp thay đổi. Chỉ `sort-merge/s08` C2 đổi verdict trong ba lượt. Lượt 1 vẫn gắn `violation` cho `sort-merge/s06` C2, nhưng dòng evidence nằm ngoài nhãn nên scorer không tính là bắt đúng. Không cặp custom nào đổi verdict.
 

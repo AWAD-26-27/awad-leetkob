@@ -3,6 +3,7 @@
 This folder contains the frontend application organized following a modular, feature-based architecture (Bulletproof React pattern).
 
 For detailed architecture specifications and team coding guidelines, see:
+
 - **[Frontend Architecture Specification](../../docs/frontend-architecture.md)**
 - **[Coding Guidelines & Standards](../../docs/agent-coding-guidelines.md)**
 

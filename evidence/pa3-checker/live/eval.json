@@ -14,9 +14,7 @@
     "maxUnsure": 0.2
   },
   "pass": false,
-  "wrongfulPairs": [
-    "dynamic-array/s04 C3"
-  ],
+  "wrongfulPairs": ["dynamic-array/s04 C3"],
   "missedPairs": [
     "dynamic-array/s04 C2",
     "dynamic-array/s05 C2",

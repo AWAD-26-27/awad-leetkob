@@ -4,15 +4,15 @@ Báo cáo bổ sung dựa trên các lệnh thực sự chạy trong lượt xá
 
 ## 1. Phiên bản chính xác được kiểm tra
 
-| Mục | Giá trị |
-| --- | --- |
-| Repository | https://github.com/AWAD-26-27/awad-leetkob |
-| Branch nguồn | `main` |
-| SHA được clone và kiểm tra | **`5070b6c963ee953481545a14c0cce2f77abdff8c`** |
-| Nội dung tích hợp | Merge PR #7, gồm contract mở rộng và 12 contract tests |
-| Đối chiếu remote | GitHub REST API `/repos/AWAD-26-27/awad-leetkob/branches/main` trả cùng SHA khi bắt đầu xác minh |
-| Branch chứa báo cáo mới | `docs/pa2-verification-evidence` |
-| Tag nộp bài | Chưa tạo hoặc kiểm tra `pa2` trong lượt này |
+| Mục                        | Giá trị                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| Repository                 | https://github.com/AWAD-26-27/awad-leetkob                                                       |
+| Branch nguồn               | `main`                                                                                           |
+| SHA được clone và kiểm tra | **`5070b6c963ee953481545a14c0cce2f77abdff8c`**                                                   |
+| Nội dung tích hợp          | Merge PR #7, gồm contract mở rộng và 12 contract tests                                           |
+| Đối chiếu remote           | GitHub REST API `/repos/AWAD-26-27/awad-leetkob/branches/main` trả cùng SHA khi bắt đầu xác minh |
+| Branch chứa báo cáo mới    | `docs/pa2-verification-evidence`                                                                 |
+| Tag nộp bài                | Chưa tạo hoặc kiểm tra `pa2` trong lượt này                                                      |
 
 Đây là xác minh application đã tích hợp tới PR #7. Commit hồ sơ `f7c92d0` trên `docs/pa2-final-sync` chưa nằm trong main ở SHA này. Sau khi merge các PR hồ sơ cuối, Tú vẫn cần xác nhận CI trên commit/tag nộp thực tế; báo cáo này không tuyên bố đã kiểm tra một SHA chưa tồn tại.
 
@@ -45,21 +45,21 @@ docker run --rm --user 1000:1000 \
   --entrypoint npm node:22-bookworm-slim ci
 ```
 
-| Lệnh | Exit code | Kết quả |
-| --- | --- | --- |
-| `npm ci` | **0** | Cài 90 packages, audit 91 packages, 0 vulnerabilities theo output lần chạy |
+| Lệnh     | Exit code | Kết quả                                                                    |
+| -------- | --------- | -------------------------------------------------------------------------- |
+| `npm ci` | **0**     | Cài 90 packages, audit 91 packages, 0 vulnerabilities theo output lần chạy |
 
 Bằng chứng: [npm-ci.log](verification-2026-11-11/npm-ci.log), [kết quả có cấu trúc](verification-2026-11-11/results.json). Sau toàn bộ checks/E2E, `git status --porcelain=v1` của clone vẫn không có output; không sửa source/tests để chạy qua.
 
 ## 3. Môi trường và kết quả npm run check đầy đủ
 
-| Thành phần | Giá trị thực tế |
-| --- | --- |
-| Node.js / npm | **22.23.4 / 10.9.9** |
-| Hệ điều hành container | Debian bookworm, Linux x86_64 |
-| Image chạy install/check | `node:22-bookworm-slim` |
-| Image ID | `sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da` |
-| Network khi chạy tests | `none`; loopback nội bộ container vẫn hoạt động |
+| Thành phần               | Giá trị thực tế                                                           |
+| ------------------------ | ------------------------------------------------------------------------- |
+| Node.js / npm            | **22.23.4 / 10.9.9**                                                      |
+| Hệ điều hành container   | Debian bookworm, Linux x86_64                                             |
+| Image chạy install/check | `node:22-bookworm-slim`                                                   |
+| Image ID                 | `sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da` |
+| Network khi chạy tests   | `none`; loopback nội bộ container vẫn hoạt động                           |
 
 Lệnh đã chạy:
 
@@ -72,12 +72,12 @@ docker run --rm --network none --user 1000:1000 \
 
 **Exit code của toàn bộ `npm run check`: 0.** Không chỉ chạy riêng unit/contract bằng một lệnh khác với gate.
 
-| Bước của check | Kết quả |
-| --- | --- |
-| `npm run lint` | Đạt |
-| `npm run format:check` | Đạt |
-| `npm test` | **5/5 pass**, 0 fail, 0 skipped, 0 cancelled |
-| `npm run contract` | **12/12 pass**, 0 fail, 0 skipped, 0 cancelled |
+| Bước của check         | Kết quả                                        |
+| ---------------------- | ---------------------------------------------- |
+| `npm run lint`         | Đạt                                            |
+| `npm run format:check` | Đạt                                            |
+| `npm test`             | **5/5 pass**, 0 fail, 0 skipped, 0 cancelled   |
+| `npm run contract`     | **12/12 pass**, 0 fail, 0 skipped, 0 cancelled |
 
 Bằng chứng: [npm-run-check.log](verification-2026-11-11/npm-run-check.log).
 
@@ -85,15 +85,15 @@ Log có `ExperimentalWarning` của SQLite và `Error: Simulated database failur
 
 ## 4. E2E trên cùng clone/SHA
 
-| Thành phần | Giá trị thực tế |
-| --- | --- |
-| Node.js / npm | **22.23.4 / 10.9.9** |
-| Playwright theo lockfile | **1.64.1** |
-| Browser | Chromium **155.0.8059.79**, `/usr/bin/chromium` |
-| Image có sẵn browser và dependencies | `scripthammer-scripthammer:latest` |
-| Image ID | `sha256:e43ef8d7ff5306e0a9566e9f5295d96758b2a434596741e4c013ff1fa644b57d` |
-| Cấu hình | `CI=true`, `CHROME_PATH=/usr/bin/chromium`, shared memory 256 MiB |
-| Network | `none`; frontend/API/browser dùng loopback trong container |
+| Thành phần                           | Giá trị thực tế                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| Node.js / npm                        | **22.23.4 / 10.9.9**                                                      |
+| Playwright theo lockfile             | **1.64.1**                                                                |
+| Browser                              | Chromium **155.0.8059.79**, `/usr/bin/chromium`                           |
+| Image có sẵn browser và dependencies | `scripthammer-scripthammer:latest`                                        |
+| Image ID                             | `sha256:e43ef8d7ff5306e0a9566e9f5295d96758b2a434596741e4c013ff1fa644b57d` |
+| Cấu hình                             | `CI=true`, `CHROME_PATH=/usr/bin/chromium`, shared memory 256 MiB         |
+| Network                              | `none`; frontend/API/browser dùng loopback trong container                |
 
 Lệnh tương đương đã chạy; lượt thực thi có thêm mount/log redirection để giữ transcript và trả nguyên exit code của npm:
 

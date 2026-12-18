@@ -145,15 +145,7 @@ export function createAppealModel(db) {
         }
         const newScore = computeScore(appeal.submissionId, appeal.judgeVerdict);
 
-        qUpdateAppealDecision.run(
-          outcome,
-          reason,
-          decidedBy,
-          nowIso,
-          oldScore,
-          newScore,
-          appealId,
-        );
+        qUpdateAppealDecision.run(outcome, reason, decidedBy, nowIso, oldScore, newScore, appealId);
         db.exec('COMMIT');
         return { appeal: qAppealById.get(appealId) };
       } catch (err) {

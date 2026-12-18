@@ -7,7 +7,10 @@ export function newId(bytes = 8) {
   return crypto.randomBytes(bytes).toString('hex');
 }
 
-export function startSpan(name, { traceId, parentSpanId = null, submissionId = null, attributes = {} } = {}) {
+export function startSpan(
+  name,
+  { traceId, parentSpanId = null, submissionId = null, attributes = {} } = {},
+) {
   const tid = traceId || newId(16);
   const spanId = newId(8);
   const startMs = Date.now();

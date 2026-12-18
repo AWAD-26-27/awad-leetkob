@@ -27,11 +27,7 @@ export function AppFooter() {
     h(
       'div',
       { style: { display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' } },
-      h(
-        'div',
-        { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-
-      ),
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }),
       h('span', { style: { fontSize: '12.5px', color: '#94a3b8' } }, 'About me'),
     ),
   );

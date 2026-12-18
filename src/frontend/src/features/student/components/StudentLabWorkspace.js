@@ -246,7 +246,9 @@ export function StudentLabWorkspace({
         comments.length === 0
           ? h(
               'div',
-              { style: { fontSize: '13px', color: '#64748b', textAlign: 'center', padding: '16px' } },
+              {
+                style: { fontSize: '13px', color: '#64748b', textAlign: 'center', padding: '16px' },
+              },
               'Chưa có câu hỏi nào. Hãy đặt câu hỏi đầu tiên cho giảng viên.',
             )
           : h(

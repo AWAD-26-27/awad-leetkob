@@ -120,7 +120,12 @@ export function createWorker({
 
   function failPermanently(job, timestamp, errorMessage = 'judging-failed') {
     query.fail.run(timestamp, errorMessage, job.jobId);
-    query.judged.run('SystemError', JSON.stringify({ error: errorMessage }), timestamp, job.submissionId);
+    query.judged.run(
+      'SystemError',
+      JSON.stringify({ error: errorMessage }),
+      timestamp,
+      job.submissionId,
+    );
   }
 
   function claim() {

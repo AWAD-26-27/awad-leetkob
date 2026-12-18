@@ -94,11 +94,9 @@ test('PA5: counted submission is latest (Accepted then WA), testVerdicts & appea
       `UPDATE submissions SET status = 'judged', judge_verdict = 'Accepted', judged_at = datetime('now') WHERE id = ?`,
     )
     .run(s2.body.id);
-  app.db.prepare(`UPDATE jobs SET status = 'done' WHERE submission_id IN (?, ?, ?)`).run(
-    s1a.body.id,
-    s1b.body.id,
-    s2.body.id,
-  );
+  app.db
+    .prepare(`UPDATE jobs SET status = 'done' WHERE submission_id IN (?, ?, ?)`)
+    .run(s1a.body.id, s1b.body.id, s2.body.id);
 
   // Record testVerdicts for s2
   const insertTv = app.db.prepare(

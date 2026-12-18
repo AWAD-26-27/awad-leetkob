@@ -5,6 +5,7 @@
 - **Commit:** `<pa5-commit-hash>`
 
 ## Script Output
+
 ```json
 {
   "acceptedCount": 80,
@@ -18,8 +19,10 @@
 ```
 
 ## Dashboard Screenshot
-*(Attach screenshot taken during the run)*
+
+_(Attach screenshot taken during the run)_
 
 ## Bottleneck Analysis
+
 - **What saturated first:** `<e.g., judge workers / CPU / memory / model rate limit>`
 - **What changed because of it:** `<link to commit>`

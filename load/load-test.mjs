@@ -103,9 +103,14 @@ async function main() {
   const uniqueIds = new Set(accepted.map((r) => r.body.id));
   const duplicateCount = accepted.length - uniqueIds.size;
 
-  console.log(`Burst finished in ${burstDurationMs}ms: accepted=${accepted.length}, failed=${failed.length}, duplicates=${duplicateCount}`);
+  console.log(
+    `Burst finished in ${burstDurationMs}ms: accepted=${accepted.length}, failed=${failed.length}, duplicates=${duplicateCount}`,
+  );
   if (failed.length > 0) {
-    console.log('Failed submissions:', failed.map((f) => ({ idx: f.idx, status: f.status })));
+    console.log(
+      'Failed submissions:',
+      failed.map((f) => ({ idx: f.idx, status: f.status })),
+    );
   }
 
   // Poll until all accepted submissions reach a final state or timeout

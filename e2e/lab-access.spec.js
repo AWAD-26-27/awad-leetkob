@@ -46,7 +46,10 @@ test('the lab form preserves multiline tests and another class sees the server 4
   try {
     await login(student, 'student_1', 1, 'Sinh viên');
     await student.getByRole('tab', { name: /Các bài labs/ }).click();
-    await student.getByRole('button', { name: /Trở về danh sách bài lab/ }).click();
+    const backBtn = student.getByRole('button', { name: /Trở về danh sách bài lab/ });
+    if (await backBtn.isVisible().catch(() => false)) {
+      await backBtn.click();
+    }
     const card = student
       .getByText('Multiline lab', { exact: true })
       .locator('xpath=ancestor::div[.//button[contains(., "Vào làm bài")]][1]');

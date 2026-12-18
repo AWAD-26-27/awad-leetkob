@@ -20,6 +20,7 @@ This document outlines the mandatory operating instructions and quality checklis
 When modifying or adding code in `src/frontend/`:
 
 ### A. Location & Folder Rules
+
 - **Shared UI Primitives:** Place only generic, stateless UI elements in `src/components/ui/` (e.g. `Button.js`, `Input.js`, `Modal.js`) or `src/components/feedback/` (e.g. `Spinner.js`, `EmptyState.js`).
 - **Feature Code:** Place all business-specific UI, data logic, and hooks inside `src/features/<feature-name>/`.
   - Every feature must have:
@@ -30,12 +31,14 @@ When modifying or adding code in `src/frontend/`:
 - **Top-Level Orchestration:** Top-level page views belong in `src/routes/` or feature route files, orchestrated through `App.js`. Do not write hundreds of lines of inline views inside `App.js`.
 
 ### B. Module Boundary & Import Rules
+
 - **Cross-Feature Imports:** Feature A must **never** import from Feature B's internal files.
   - ❌ `import { X } from '../classes/components/X.js'`
   - ✅ `import { X } from '../classes'` (exported by `classes/index.js`)
 - **API Call Isolation:** Never call `fetch()` or `apiClient` directly inside a component's render body or event handlers without going through an API module or custom hook.
 
 ### C. Design & Styling Rules
+
 - **Design Tokens:** Always use CSS variables from `src/config/theme.css`. Never use inline arbitrary color hex codes or magic dimension numbers.
 - **Accessibility:** All form inputs must have associated labels or `aria-label`. Interactive elements must have focus states and keyboard navigation support.
 

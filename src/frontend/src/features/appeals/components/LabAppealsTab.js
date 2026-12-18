@@ -84,7 +84,15 @@ export function LabAppealsTab({ labId, onDecision }) {
         },
         h(
           'div',
-          { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+          {
+            style: {
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '8px',
+              flexWrap: 'wrap',
+            },
+          },
           h(
             'div',
             { style: { fontWeight: '600', fontSize: '13.5px', color: '#0f172a' } },
@@ -101,19 +109,39 @@ export function LabAppealsTab({ labId, onDecision }) {
         a.decisionReason &&
           h(
             'div',
-            { style: { fontSize: '12.5px', color: '#475569', backgroundColor: '#f8fafc', padding: '8px 10px', borderRadius: '6px' } },
+            {
+              style: {
+                fontSize: '12.5px',
+                color: '#475569',
+                backgroundColor: '#f8fafc',
+                padding: '8px 10px',
+                borderRadius: '6px',
+              },
+            },
             h('strong', null, 'Quyết định: '),
             a.decisionReason,
             a.decidedBy && ` (bởi ${a.decidedBy}`,
             a.decidedAt && ` lúc ${formatTime(a.decidedAt)}`,
             a.decidedBy && ')',
-            a.oldScore !== undefined && a.newScore !== undefined && ` · Điểm: ${a.oldScore} → ${a.newScore}`,
+            a.oldScore !== undefined &&
+              a.newScore !== undefined &&
+              ` · Điểm: ${a.oldScore} → ${a.newScore}`,
           ),
         isPending &&
           h(
             'div',
-            { style: { display: 'flex', gap: '8px', alignItems: 'flex-end', flexWrap: 'wrap', marginTop: '4px' } },
-            h('div', { style: { flex: '1 1 240px' } },
+            {
+              style: {
+                display: 'flex',
+                gap: '8px',
+                alignItems: 'flex-end',
+                flexWrap: 'wrap',
+                marginTop: '4px',
+              },
+            },
+            h(
+              'div',
+              { style: { flex: '1 1 240px' } },
               h(Input, {
                 placeholder: 'Nhập lý do chấp nhận hoặc từ chối...',
                 value: reasons[a.id] || '',

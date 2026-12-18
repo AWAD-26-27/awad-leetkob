@@ -116,12 +116,7 @@ export function StudentClassHeader({
             flexWrap: 'wrap',
           },
         },
-        h(
-          'span',
-          null,
-          'Giảng viên: ',
-          h('strong', { style: { color: '#1e293b' } }, teacherText),
-        ),
+        h('span', null, 'Giảng viên: ', h('strong', { style: { color: '#1e293b' } }, teacherText)),
         h('span', { style: { color: '#cbd5e1' } }, '•'),
         h(
           'span',

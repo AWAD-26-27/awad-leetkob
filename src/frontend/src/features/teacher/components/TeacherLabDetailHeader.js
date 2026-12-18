@@ -132,9 +132,23 @@ export function TeacherLabDetailHeader({
         },
       },
       [
-        { key: 'grades', label: 'Bảng điểm lớp học', count: studentCount, icon: 'M3 3v18h18M18 17V9M13 17V5M8 17v-3' },
-        { key: 'statement', label: 'Đề bài & Ràng buộc', icon: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z' },
-        { key: 'queue', label: 'Hàng đợi xét duyệt', count: queueCount, icon: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35' },
+        {
+          key: 'grades',
+          label: 'Bảng điểm lớp học',
+          count: studentCount,
+          icon: 'M3 3v18h18M18 17V9M13 17V5M8 17v-3',
+        },
+        {
+          key: 'statement',
+          label: 'Đề bài & Ràng buộc',
+          icon: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+        },
+        {
+          key: 'queue',
+          label: 'Hàng đợi xét duyệt',
+          count: queueCount,
+          icon: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35',
+        },
       ].map((tab) =>
         h(
           'button',

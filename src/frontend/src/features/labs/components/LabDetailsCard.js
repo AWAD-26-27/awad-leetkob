@@ -307,7 +307,9 @@ export function LabDetailsCard({ lab, onPublished, onLabUpdated, setE2eStatusTex
     activeTab === 'statement' && h(LabStatementView, { lab }),
     activeTab === 'constraints' && h(LabConstraintsView, { constraints: lab.constraints }),
     activeTab === 'tests' && h(LabTestCasesView, { tests: lab.tests || lab.testCases }),
-    activeTab === 'appeals' && isStaff && h(LabAppealsTab, { labId: lab.id, onDecision: onLabUpdated }),
+    activeTab === 'appeals' &&
+      isStaff &&
+      h(LabAppealsTab, { labId: lab.id, onDecision: onLabUpdated }),
     isStaff &&
       h(
         'div',

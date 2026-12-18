@@ -45,9 +45,9 @@ Use `eval/custom` as the input to the same CLI and scorer for the separate custo
 The network-disabled Docker run produced [dev predictions](../evidence/pa3-checker/dev-offline.predictions.jsonl), [dev report](../evidence/pa3-checker/dev-offline.eval.json), and an [empty dev call log](../evidence/pa3-checker/dev-offline.calls.jsonl). The [custom predictions](../evidence/pa3-checker/custom-offline.predictions.jsonl), [custom report](../evidence/pa3-checker/custom-offline.eval.json), and [empty custom call log](../evidence/pa3-checker/custom-offline.calls.jsonl) came from the same image and settings.
 
 | Offline dataset | Predictions | Ban-list pairs correct | Wrongful deductions | Semantic unsure | Scorer exit |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Lecturer dev | 102/102 | 55/55 | 0 | 47 | 1 |
-| Custom | 10/10 | 5/5 | 0 | 5 | 1 |
+| --------------- | ----------: | ---------------------: | ------------------: | --------------: | ----------: |
+| Lecturer dev    |     102/102 |                  55/55 |                   0 |              47 |           1 |
+| Custom          |       10/10 |                    5/5 |                   0 |               5 |           1 |
 
 The scorer includes semantic constraints in its recall and unsure thresholds. Offline recall was 15/37 on the dev set and 2/3 on the custom set. Every caught violation cited a labelled line with the original text.
 
@@ -61,12 +61,12 @@ Set these in the worker's private environment. Keep `MODEL_OFF=1` until a smoke 
 
 A local worker smoke used real Docker judging and synthetic C++. With the test lab initialized to 79 reservations, the first submission received `Accepted`, a C1 hard-rule `violation`, and a C2 semantic `pass`. SQLite stored request `L4wFa6ilE-Xt2roPyaqNWQ` with model `gemini-3.5-flash-lite`, 184 prompt tokens, 88 completion tokens, 1,280 ms and USD 0. The second Accepted submission reached the cap and got C2 `unsure` with no further log entry. The counter stayed at 80.
 
-| Variable | Worker value |
-| --- | --- |
-| `API_MODEL` | `gemini-3.5-flash-lite` |
-| `GEMINI_BILLING_TIER` | `free` for the verified free-tier project |
-| `MAX_MODEL_CALLS_PER_LAB` | `80` |
-| `API_KEY` | Approved free-tier LeeTKOB project key in the private worker environment |
+| Variable                  | Worker value                                                             |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `API_MODEL`               | `gemini-3.5-flash-lite`                                                  |
+| `GEMINI_BILLING_TIER`     | `free` for the verified free-tier project                                |
+| `MAX_MODEL_CALLS_PER_LAB` | `80`                                                                     |
+| `API_KEY`                 | Approved free-tier LeeTKOB project key in the private worker environment |
 
 `GEMINI_BILLING_TIER=free` records `costUsd: 0` for each attempt. The number comes from the free-tier rates. The flag declares the project's billing tier for the log. The provider's billing settings control paid usage. Leave the flag unset when the tier is unknown and the checker records `costUsd: null`. Provider-supplied request IDs and token counts are recorded when present. Deployment logs retain metadata, and the public dev-set CLI can also record sanitized prompts for the rubric.
 

@@ -30,7 +30,12 @@ export function createAppealController(appealModel, labModel) {
       }
 
       if (!appealModel.isCountedSubmission(sub.labId, req.user.id, sub.id)) {
-        return problem(res, 409, 'not-counted-submission', 'Only the counted submission may be appealed');
+        return problem(
+          res,
+          409,
+          'not-counted-submission',
+          'Only the counted submission may be appealed',
+        );
       }
 
       const { deductionId, reason } = req.body || {};

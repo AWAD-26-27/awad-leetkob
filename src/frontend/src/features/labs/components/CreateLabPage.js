@@ -254,8 +254,19 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
         }),
         h(
           'div',
-          { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' } },
-          h('span', { style: { fontSize: '13px', fontWeight: '600', color: '#475569' } }, 'Chế độ nhập Test Cases:'),
+          {
+            style: {
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '8px',
+            },
+          },
+          h(
+            'span',
+            { style: { fontSize: '13px', fontWeight: '600', color: '#475569' } },
+            'Chế độ nhập Test Cases:',
+          ),
           h(
             'div',
             { style: { display: 'flex', gap: '6px' } },

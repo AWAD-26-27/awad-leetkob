@@ -22,18 +22,18 @@ Validation: Theo log local Tú cung cấp: lint lỗi `legacyLimit`, unit tests 
 
 Evidence:
 
-| Bằng chứng | Link/đường dẫn |
-| --- | --- |
-| Workflow | `.github/workflows/ci.yml` |
-| PR đỏ rồi được sửa xanh | [PR #1](https://github.com/AWAD-26-27/awad-leetkob/pull/1) |
-| Commit triển khai workflow | [eba0b2a](https://github.com/AWAD-26-27/awad-leetkob/commit/eba0b2a3578e5e47e8e0fa78c909a7a922970143) |
-| Commit sửa lint trong PR #1 | [09d9539](https://github.com/AWAD-26-27/awad-leetkob/commit/09d95396a1a61505030661d2088c9d59181747cd) |
-| CI đỏ của PR #1 — event pull_request, commit eba0b2a | [Run 42751983807](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/42751983807) |
-| CI xanh của PR #1 — event pull_request, commit 09d9539 | [Run 42755020550](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/42755020550) |
-| PR #1 đỏ, check Required và merge bị chặn | [Ảnh PR đỏ](evidence/ci-workflow-gate-failed.png) |
-| PR #1 xanh sau commit sửa lint | [Ảnh PR xanh](evidence/ci-workflow-gate-succeed.png) |
-| Ruleset Active, target main, bypass list trống | [Ảnh ruleset](evidence/main-ruleset.png) |
-| Bắt buộc PR, required checks gates/e2e và chặn force push | [Ảnh required checks](evidence/ci-gate-e2e-main-ruleset.png) |
+| Bằng chứng                                                | Link/đường dẫn                                                                                        |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Workflow                                                  | `.github/workflows/ci.yml`                                                                            |
+| PR đỏ rồi được sửa xanh                                   | [PR #1](https://github.com/AWAD-26-27/awad-leetkob/pull/1)                                            |
+| Commit triển khai workflow                                | [eba0b2a](https://github.com/AWAD-26-27/awad-leetkob/commit/eba0b2a3578e5e47e8e0fa78c909a7a922970143) |
+| Commit sửa lint trong PR #1                               | [09d9539](https://github.com/AWAD-26-27/awad-leetkob/commit/09d95396a1a61505030661d2088c9d59181747cd) |
+| CI đỏ của PR #1 — event pull_request, commit eba0b2a      | [Run 42751983807](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/42751983807)                |
+| CI xanh của PR #1 — event pull_request, commit 09d9539    | [Run 42755020550](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/42755020550)                |
+| PR #1 đỏ, check Required và merge bị chặn                 | [Ảnh PR đỏ](evidence/ci-workflow-gate-failed.png)                                                     |
+| PR #1 xanh sau commit sửa lint                            | [Ảnh PR xanh](evidence/ci-workflow-gate-succeed.png)                                                  |
+| Ruleset Active, target main, bypass list trống            | [Ảnh ruleset](evidence/main-ruleset.png)                                                              |
+| Bắt buộc PR, required checks gates/e2e và chặn force push | [Ảnh required checks](evidence/ci-gate-e2e-main-ruleset.png)                                          |
 
 Ghi chú kiểm chứng: Theo yêu cầu của Tú, Codex đã copy cả bốn ảnh từ thư mục evidence ngoài repo vào `evidence/` trong repo và cập nhật link tương đối. Đã xem ảnh PR đỏ/xanh và ảnh cấu hình ruleset: Active, target main, bypass list trống, bắt buộc PR, required checks gates/e2e và chặn force push. Ảnh phản ánh cấu hình tại thời điểm chụp, không phải đảm bảo mọi trạng thái tương lai. Ban đầu công cụ web chưa tải được các trang run; sau đó snapshot `evidence/github-state-2026-11-10.json` và mục incident bên dưới bổ sung metadata: cả hai run là event `pull_request` của PR #1, không phải push runs trên các branch evidence. Run đỏ tại `eba0b2a` thất bại, run xanh tại `09d9539` thành công; ảnh PR bổ sung bằng chứng required check chặn merge. Deliberate contract break của PR #5 được ghi riêng ở phần Tường; CI cho tag `pa2` chờ bước nộp cuối.
 
@@ -148,6 +148,7 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Secrets: Gitleaks 8.30.1 được kiểm tra checksum release; all-ref/full-history scan exit 0, 17 commits có diff, 0 findings; tracked snapshot đúng SHA gồm 38 files scan exit 0, 0 findings. Đối chiếu 8 remote branch tips từ GitHub API đều reachable trong refs đã scan. Snapshot bổ sung 48 files gồm các tài liệu/logs mới chưa commit cũng scan exit 0, 0 findings. Xem báo cáo để biết lệnh, checksum, phạm vi và logs redacted.
 - Rejected: Không thay lệnh gate bằng test rời hoặc ghi pass từ log baseline; không sửa tests/backend để vượt giới hạn HTTP listen của host. Chuyển lượt chạy HTTP/browser sang container và ghi rõ môi trường thực tế. Chưa có đề xuất nào được người dùng bác bỏ trong lượt này.
 - Limits: Chưa merge `docs/pa2-final-sync` vào main, chưa tạo tag pa2, chưa xác minh tag run hoặc đóng ZIP. Đây là kiểm chứng SHA đã ghi, không phải tuyên bố mọi commit tương lai đều đạt. Lượt E2E dùng browser có sẵn trong container, khác cách GitHub job cài browser.
+
 ## 2026-11-10 — Tú — Lập checklist bổ sung cho Tường và Nam Anh
 
 - Tool: Codex.
@@ -347,9 +348,6 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
     - Form đăng nhập ban đầu hoàn toàn sạch credentials: `quick_login_empty.png`.
     - Sau khi đăng nhập bằng mật khẩu và đăng xuất, tài khoản Admin xuất hiện trong danh sách "Tài khoản đã đăng nhập trên thiết bị này": `quick_login_saved.png`.
     - Nhấn "Đăng nhập →" giúp đăng nhập thẳng vào hệ thống tức thì: Video ghi hình kiểm chứng tại `quick_login_verification.mp4`.
-
-
-
 
 ## 2026-11-24 — Full-Stack Engineer — Tái thiết kế Cổng Giảng Viên: Quản lý Đa Lớp, Không Gian Lớp Học 4 Thẻ & Trang Chi Tiết Bảng Điểm Từng Bài Lab
 
@@ -752,13 +750,13 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Rejected: Kept the supplied run as a reference because its event metadata could not be read. The tag link identifies the marking run after the tag is pushed.
 - Validation: Git refs confirmed `main` at the merge of PR #32 and showed no remote `pa4` tag at this point. GitHub CLI authentication and repository lookup worked. The Actions run metadata request failed to connect.
 
-
 ## PA#5 — Final Build, Running and Observed
+
 - **Deployment & `SETUP.md`:** Updated `SETUP.md` with SQLite WAL setup, local run/test commands, and PA#5 production deployment & rollback steps.
 - **Criterion 3 (Observability):** Added `src/observability/logger.js` (JSON logs with `API_KEY`/PII redaction), `tracer.js`, `metrics.js`, and `GET /api/metrics` + `version` on `/api/health`.
 - **Criterion 4 (Load Test):** Created `load/Dockerfile` and `load/load-test.mjs` for 80 concurrent student submissions within 10s.
 - **Changed / Rejected:**
-  - *Issue:* `submission-controller.js` included `sourceCode` in the student `GET /api/submissions/:id` projection.
-  - *Caught by:* `npm test` (`test/unit/permissions-and-isolation.test.js:113`) and `npm run contract` (`test/contract/extended-business-workflows.test.js:287`).
-  - *Fix:* Removed `sourceCode` from the student projection; all 86 unit tests and 64 contract tests now pass.
+  - _Issue:_ `submission-controller.js` included `sourceCode` in the student `GET /api/submissions/:id` projection.
+  - _Caught by:_ `npm test` (`test/unit/permissions-and-isolation.test.js:113`) and `npm run contract` (`test/contract/extended-business-workflows.test.js:287`).
+  - _Fix:_ Removed `sourceCode` from the student projection; all 86 unit tests and 64 contract tests now pass.
 - **Production Model & Cost:** `<model-name>` — `<actual measured cost of one lab from /api/metrics>`
