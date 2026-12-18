@@ -3,6 +3,8 @@ import { EditorHeader } from './EditorHeader.js';
 import { EditorLineGutter } from './EditorLineGutter.js';
 import { useCodeDraft } from '../hooks/useCodeDraft.js';
 
+const MIN_LINES = 14;
+
 const DEFAULT_STARTER_CODE = `#include <iostream>
 
 int main() {
@@ -15,71 +17,110 @@ int main() {
 }
 `;
 
+const countLines = (text) => Math.max((text.match(/\n/g) || []).length + 1, MIN_LINES);
+
 export function CodeEditorWindow({ labId = '1', onSubmit, submitting = false }) {
   const textareaRef = useRef(null);
+  const copyTimerRef = useRef(null);
   const { draft, saveCode, lastSaved } = useCodeDraft(labId, DEFAULT_STARTER_CODE);
+  const initialDraftRef = useRef(draft);
+  const gutterRef = useRef(null);
   const codeRef = useRef(draft);
-  const [lineCount, setLineCount] = useState(() =>
-    Math.max((draft.match(/\n/g) || []).length + 1, 14),
-  );
+  const [lineCount, setLineCount] = useState(() => countLines(draft));
   const [copied, setCopied] = useState(false);
 
+  // Load the draft when switching labs and attach native keydown handler
   useEffect(() => {
-    if (textareaRef.current && textareaRef.current.value !== draft) {
-      textareaRef.current.value = draft;
-      codeRef.current = draft;
-      const lines = (draft.match(/\n/g) || []).length + 1;
-      setLineCount(Math.max(lines, 14));
-    }
-  }, [labId, draft]);
+    const ta = textareaRef.current;
+    if (!ta) return;
+    ta.value = draft;
+    codeRef.current = draft;
+    setLineCount(countLines(draft));
+
+    const onNativeKeyDown = (e) => {
+      e.stopPropagation();
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const val = ta.value;
+        ta.value = val.substring(0, start) + '    ' + val.substring(end);
+        ta.selectionStart = ta.selectionEnd = start + 4;
+        initialDraftRef.current = ta.value;
+        codeRef.current = ta.value;
+        saveCode(ta.value);
+        setLineCount(countLines(ta.value));
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        if (!submitting && onSubmit) onSubmit(ta.value);
+      }
+    };
+    ta.addEventListener('keydown', onNativeKeyDown);
+    return () => ta.removeEventListener('keydown', onNativeKeyDown);
+  }, [labId]);
+
+  // Clear the "copied" timer on unmount
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
+
+  const getCode = () => (textareaRef.current ? textareaRef.current.value : codeRef.current);
 
   const handleInput = (e) => {
     const val = e.target.value;
+    initialDraftRef.current = val;
     codeRef.current = val;
     saveCode(val);
-    const lines = (val.match(/\n/g) || []).length + 1;
-    if (lines !== lineCount) setLineCount(Math.max(lines, 14));
+    setLineCount(countLines(val));
+  };
+
+  const handleScroll = (e) => {
+    if (gutterRef.current) gutterRef.current.scrollTop = e.target.scrollTop;
+  };
+
+  const handleSubmit = (e) => {
+    if (e?.preventDefault) e.preventDefault();
+    if (submitting) return; // prevent double submit
+    if (onSubmit) onSubmit(getCode());
   };
 
   const handleKeyDown = (e) => {
+    e.stopPropagation();
     if (e.key === 'Tab') {
       e.preventDefault();
       const ta = textareaRef.current;
       if (!ta) return;
-      const start = ta.selectionStart;
-      const end = ta.selectionEnd;
-      const val = ta.value;
-      ta.value = val.substring(0, start) + '    ' + val.substring(end);
-      ta.selectionStart = ta.selectionEnd = start + 4;
-      codeRef.current = ta.value;
-      saveCode(ta.value);
+      // execCommand keeps the undo stack and fires an input event (-> handleInput saves)
+      const inserted = globalThis.document?.execCommand?.('insertText', false, '    ');
+      if (!inserted) {
+        const { selectionStart: start, selectionEnd: end, value: val } = ta;
+        ta.value = val.substring(0, start) + '    ' + val.substring(end);
+        ta.selectionStart = ta.selectionEnd = start + 4;
+        initialDraftRef.current = ta.value;
+        codeRef.current = ta.value;
+        saveCode(ta.value);
+      }
     } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       handleSubmit(e);
     }
   };
 
-  const handleSubmit = (e) => {
-    if (e?.preventDefault) e.preventDefault();
-    const sourceCode = textareaRef.current ? textareaRef.current.value : codeRef.current;
-    if (onSubmit) onSubmit(sourceCode);
-  };
-
-  const handleCopy = () => {
-    const text = textareaRef.current ? textareaRef.current.value : codeRef.current;
-    if (typeof globalThis !== 'undefined' && globalThis.navigator?.clipboard?.writeText) {
-      globalThis.navigator.clipboard.writeText(text);
+  const handleCopy = async () => {
+    try {
+      await globalThis.navigator.clipboard.writeText(getCode());
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false); // clipboard unavailable or permission denied
     }
   };
 
   const handleReset = () => {
+    if (!globalThis.confirm?.('Đặt lại về mã mẫu? Mã hiện tại sẽ bị xóa.')) return;
     if (textareaRef.current) {
       textareaRef.current.value = DEFAULT_STARTER_CODE;
       codeRef.current = DEFAULT_STARTER_CODE;
       saveCode(DEFAULT_STARTER_CODE);
-      const lines = (DEFAULT_STARTER_CODE.match(/\n/g) || []).length + 1;
-      setLineCount(Math.max(lines, 14));
+      setLineCount(countLines(DEFAULT_STARTER_CODE));
     }
   };
 
@@ -91,10 +132,9 @@ export function CodeEditorWindow({ labId = '1', onSubmit, submitting = false }) 
       className: 'code-editor-container',
       style: {
         backgroundColor: '#0f172a',
-        borderRadius: '8px',
+        borderRadius: '12px',
         border: '1px solid #334155',
         overflow: 'hidden',
-        marginBottom: '20px',
       },
     },
     h(EditorHeader, {
@@ -109,18 +149,26 @@ export function CodeEditorWindow({ labId = '1', onSubmit, submitting = false }) 
       {
         style: {
           display: 'flex',
-          minHeight: '280px',
+          height: '420px',
+          resize: 'vertical',
+          overflow: 'hidden',
           fontFamily: 'monospace',
           fontSize: '13.5px',
           lineHeight: '1.6',
           position: 'relative',
         },
       },
-      h(EditorLineGutter, { lineNumbers }),
+      h(
+        'div',
+        { ref: gutterRef, style: { overflow: 'hidden', flexShrink: 0 } },
+        h(EditorLineGutter, { lineNumbers }),
+        h('div', { style: { height: '24px' } }),
+      ),
       h('textarea', {
         ref: textareaRef,
-        defaultValue: draft,
+        defaultValue: initialDraftRef.current,
         onInput: handleInput,
+        onScroll: handleScroll,
         onKeyDown: handleKeyDown,
         spellCheck: 'false',
         'aria-label': 'Trình soạn thảo mã nguồn C++',
@@ -131,13 +179,13 @@ export function CodeEditorWindow({ labId = '1', onSubmit, submitting = false }) 
           color: '#f8fafc',
           border: 'none',
           outline: 'none',
-          resize: 'vertical',
+          resize: 'none',
+          overflow: 'auto',
           fontFamily: 'monospace',
           fontSize: '13.5px',
           lineHeight: '1.6',
           whiteSpace: 'pre',
           tabSize: 4,
-          minHeight: '280px',
           boxSizing: 'border-box',
         },
       }),

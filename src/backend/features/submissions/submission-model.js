@@ -52,6 +52,7 @@ export function createSubmissionModel(db) {
 
   const qListForStudent = db.prepare(`
     SELECT s.id, s.lab_id as labId, s.status, s.judge_verdict as judgeVerdict,
+           s.judge_detail as judgeDetail, s.source_code as sourceCode,
            s.created_at as createdAt, s.judged_at as judgedAt
     FROM submissions s
     WHERE s.lab_id = ? AND s.student_id = ?

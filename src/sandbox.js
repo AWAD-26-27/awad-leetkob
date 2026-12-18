@@ -170,12 +170,14 @@ function attach(name, payload, { wallTimeMs, maxOutputBytes }) {
   });
 }
 
-function verdictFor(state, compiled, stdout, expectedOutput) {
+function verdictFor(state, compiled, stdout, expectedOutput, stderrText = '') {
   if (state.OOMKilled) return 'MLE';
   if (state.ExitCode === 152 || state.ExitCode === 137) return 'TLE';
   if (!compiled) {
     if (state.ExitCode === COMPILE_FAILED) return 'CE';
-    throw new Error(`Sandbox image did not reach the execution phase (exit=${state.ExitCode})`);
+    throw new Error(
+      `Sandbox image did not reach the execution phase (exit=${state.ExitCode}): ${stderrText.trim().slice(0, 200)}`,
+    );
   }
   if (state.ExitCode !== 0) return 'RE';
   const normalize = (text) => text.replaceAll('\r\n', '\n').trimEnd();
@@ -203,7 +205,7 @@ async function runCase(source, { input, expectedOutput }, limits) {
     if (state.Status !== 'exited' || state.Error)
       throw new Error('Sandbox container failed to run');
     return {
-      verdict: verdictFor(state, compiled, stdout, expectedOutput),
+      verdict: verdictFor(state, compiled, stdout, expectedOutput, stderr.toString('utf8')),
       diagnostic: stderr.toString('utf8'),
     };
   } finally {

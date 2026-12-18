@@ -68,6 +68,7 @@ export function StudentSubmissionsTable({ submissions = [] }) {
             h('th', { style: { padding: '10px 12px' } }, 'Kết quả chấm'),
             h('th', { style: { padding: '10px 12px' } }, 'Thời gian nộp'),
             h('th', { style: { padding: '10px 12px' } }, 'Đánh giá & Điểm số'),
+            h('th', { style: { padding: '10px 12px' } }, 'Submit code'),
           ),
         ),
         h(

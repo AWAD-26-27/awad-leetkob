@@ -88,6 +88,7 @@ export function createSubmissionController(submissionModel, labModel) {
           status: sub.status,
           judgeVerdict: sub.status === 'judged' ? sub.judgeVerdict : null,
           judgeDetail: sub.status === 'judged' ? (sub.judgeDetail ?? null) : null,
+          sourceCode: sub.sourceCode ?? null,
           createdAt: sub.createdAt,
           judgedAt: sub.judgedAt ?? null,
           testVerdicts: sub.testVerdicts ?? [],

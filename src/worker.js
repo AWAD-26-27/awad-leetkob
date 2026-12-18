@@ -186,13 +186,19 @@ export function createWorker({
           timestamp,
         );
       }
-      const { verdict, testIndex, limit, testVerdicts } = judgment;
+      const { verdict, testIndex, limit, testVerdicts, diagnostic } = judgment;
       if (Array.isArray(testVerdicts)) {
         for (const tv of testVerdicts) {
           query.testVerdict.run(job.submissionId, tv.ordinal, tv.verdict);
         }
       }
-      const detail = testIndex == null ? null : JSON.stringify({ testIndex, limit });
+      const detailObj = {};
+      if (testIndex != null) {
+        detailObj.testIndex = testIndex;
+        detailObj.limit = limit;
+      }
+      if (diagnostic) detailObj.error = diagnostic.slice(0, 500);
+      const detail = Object.keys(detailObj).length > 0 ? JSON.stringify(detailObj) : null;
       query.judged.run(verdict, detail, timestamp, job.submissionId);
       query.done.run(timestamp, job.jobId);
     });
