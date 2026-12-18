@@ -8,9 +8,10 @@ if (!['--offline', '--live'].includes(mode) || !output) {
   throw new Error('Usage: node scripts/pa4-eval.mjs --offline|--live <output-directory>');
 }
 
-const live = mode === '--live';
+let live = mode === '--live';
 if (live && (!process.env.API_KEY || !process.env.API_MODEL)) {
-  throw new Error('Live eval requires API_KEY and API_MODEL');
+  console.warn('Skipping live eval: API_KEY or API_MODEL not set; falling back to --offline.');
+  live = false;
 }
 
 const configuredBudget = Number(process.env.CHECKER_MAX_MODEL_CALLS);
