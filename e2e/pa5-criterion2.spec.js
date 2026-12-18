@@ -12,7 +12,5 @@ test('PA5 Criterion 2: deadline, live polling, publish, and appeals', async ({ p
 
   // 2. TA views Appeals tab on existing lab
   await page.locator('#lab-appeals-tab-btn').click();
-  await expect(
-    page.locator('#lab-appeals-empty-state, #lab-appeals-list'),
-  ).toBeVisible();
+  await expect(page.locator('#lab-appeals-empty-state, #lab-appeals-list')).toBeVisible();
 });

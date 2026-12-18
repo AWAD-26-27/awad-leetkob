@@ -329,7 +329,12 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
           h(Button, { variant: 'outline', onClick: onBack }, '← Hủy, quay lại'),
           h(
             Button,
-            { id: 'create-lab-submit-btn', variant: 'primary', type: 'submit', loading: submitting },
+            {
+              id: 'create-lab-submit-btn',
+              variant: 'primary',
+              type: 'submit',
+              loading: submitting,
+            },
             'Tạo bài thực hành',
           ),
         ),

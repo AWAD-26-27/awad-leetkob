@@ -88,9 +88,7 @@ test('the lab form preserves multiline tests and another class sees the server 4
       window.location.hash = `#/labs/${labId}`;
     }, id);
     await denied;
-    await expect(otherClass.locator('#lab-access-error-callout')).toContainText(
-      '404',
-    );
+    await expect(otherClass.locator('#lab-access-error-callout')).toContainText('404');
     await expect(otherClass.getByRole('button', { name: 'Publish grades' })).toHaveCount(0);
   } finally {
     await otherClass.close();

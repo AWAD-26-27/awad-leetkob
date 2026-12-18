@@ -22,7 +22,11 @@ export function ConstraintInputs({ constraints, onAdd, onRemove, onUpdate }) {
         },
         'Quy tắc ràng buộc (Constraint Rules)',
       ),
-      h(Button, { id: 'add-constraint-btn', variant: 'ghost', size: 'sm', onClick: onAdd }, '+ Thêm ràng buộc'),
+      h(
+        Button,
+        { id: 'add-constraint-btn', variant: 'ghost', size: 'sm', onClick: onAdd },
+        '+ Thêm ràng buộc',
+      ),
     ),
     constraints.map((c, idx) =>
       h(
