@@ -27,17 +27,18 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: "22"
+          node-version: '22'
           cache: npm
       - run: npm ci
       - run: node scripts/pa4-eval.mjs --live pa4-eval-output
         env:
           API_KEY: ${{ secrets.API_KEY }}
           API_MODEL: ${{ secrets.API_MODEL }}
+          BASE_URL: ${{ secrets.BASE_URL }}
           GEMINI_BILLING_TIER: free
-          MAX_MODEL_CALLS_PER_LAB: "16"
-          CHECKER_MAX_MODEL_CALLS: "60"
-          CHECKER_MODEL_INTERVAL_MS: "6000"
+          MAX_MODEL_CALLS_PER_LAB: '16'
+          CHECKER_MAX_MODEL_CALLS: '60'
+          CHECKER_MODEL_INTERVAL_MS: '6000'
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
