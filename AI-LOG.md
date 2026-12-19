@@ -782,3 +782,16 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Two workers share a six-second dispatch interval through SQLite. The intake burst still sends all 80 student requests immediately. A copy of the PA4 Azure database migrated successfully with the verdict, appeal and pacing tables present and the original 299 job records intact.
 - Rejected: Increasing worker concurrency alone would increase Gemini request pressure. The Azure trace shows the global pacing path and provider statuses. The first private Docker build also failed under the unprivileged image user. Explicit readable file and directory modes fixed the build when the checkout had a private umask.
 - Measured staging: 80/80 `Accepted`, 80 model calls, USD 0, 79 model successes and one provider HTTP 503. No HTTP 429. Eight of 80 met the 60-second SLO, and its alert fired. [Evidence](load/RESULT.md#azure-staging--19-december-2026).
+
+## 2026-12-19 · Tú · PA5 feedback on the eval gate and sandbox
+
+- Tools: Codex, GitHub CLI, Docker, Node 22 and Playwright.
+- Changed: Removed the `PA4_EVAL_GATE_ENABLED` condition from the required job. Updated the sandbox suite to verify a rejected outbound route, observe the PID limit event with bounded concurrent tasks, and check synthetic Gemini and legacy credential variables. CI reports an error if Docker is unavailable.
+- Rejected: Using the repository variable as a rollout switch for a required job. GitHub accepts a job-level skip for required status checks. The existing same-repository access preflight runs before model access.
+- Verification: The live command failed before producing output when launched without the CI credential. Node 22 passed 88 unit and 68 contract tests. Three Playwright scenarios, nine Docker checks and one worker recovery test passed locally. [Follow-up evidence](docs/pa5-feedback-evidence.md)
+
+## 2026-12-20 · PA5 guardrail regression tests
+
+- Used Codex, Git, Node and GitHub CLI to add four fake-model tests, one per commit. They cover prose before JSON, an unknown verdict, evidence quoted from a stripped comment and exact evidence at the wrong line.
+- Rejected a checker change because all four cases already returned `unsure` with empty evidence. The first version of the wrong-line control used a local identifier that the sanitizer masks. Replaced it with a return statement so the control isolates the line number.
+- Each focused test passed on the existing checker. The local `npm run check` passed with 92 unit and 68 contract tests. The combined candidate uses the existing dev and custom datasets, scorer and Gemini Free tier CI budget. [PR checks](https://github.com/AWAD-26-27/awad-leetkob/pull/44/checks)

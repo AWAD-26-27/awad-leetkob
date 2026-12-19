@@ -15,6 +15,24 @@ const unsure = {
   source: 'guardrail_fallback',
 };
 
+function evaluateModelResponse(output, { code = input.code, capturePrompt = false } = {}) {
+  return evaluateSubmission({
+    ...input,
+    code,
+    options: {
+      capturePrompt,
+      modelClient: { generate: () => ({ output, providerRequestId: 'fixture-response' }) },
+    },
+  });
+}
+
+function assertGuardrailFallback({ verdicts, callLogs }) {
+  assert.deepEqual(verdicts, [unsure]);
+  assert.equal(callLogs.length, 1);
+  assert.equal(callLogs[0].status, 'error');
+  assert.equal(callLogs[0].providerRequestId, 'fixture-response');
+}
+
 test('hard rules run before model calls and capture only sanitized opt-in prompts', async () => {
   const code = [
     '// Student: Synthetic Person, 23120111',
@@ -97,6 +115,60 @@ test('bad JSON, schema or evidence returns unsure with one error log', async () 
     assert.equal(callLogs[0].providerRequestId, 'fake-id');
     assert.equal(callLogs[0].prompt, null);
   }
+});
+
+test('prose before otherwise valid model JSON returns unsure', async () => {
+  const json = JSON.stringify({ verdict: 'pass', evidence: [] });
+  const valid = await evaluateModelResponse(json);
+  assert.deepEqual(valid.verdicts, [{ ...unsure, verdict: 'pass', source: 'model' }]);
+
+  assertGuardrailFallback(await evaluateModelResponse(`Here is the verdict.\n${json}`));
+});
+
+test('an unknown verdict in otherwise valid model JSON returns unsure', async () => {
+  const evidence = [{ line: 1, text: input.code }];
+  const valid = await evaluateModelResponse(JSON.stringify({ verdict: 'violation', evidence }));
+  assert.deepEqual(valid.verdicts, [
+    { constraint: 'C1', verdict: 'violation', evidence, source: 'model' },
+  ]);
+
+  assertGuardrailFallback(
+    await evaluateModelResponse(JSON.stringify({ verdict: 'invalid', evidence })),
+  );
+});
+
+test('evidence that exists only in a stripped comment returns unsure', async () => {
+  const comment = '  // This sample uses a loop.';
+  const code = ['int main() {', comment, '  return 0;', '}'].join('\n');
+  const response = await evaluateModelResponse(
+    JSON.stringify({ verdict: 'violation', evidence: [{ line: 2, text: comment }] }),
+    { code, capturePrompt: true },
+  );
+
+  assertGuardrailFallback(response);
+  const promptCode = JSON.parse(response.callLogs[0].prompt.split('\n').at(-1)).code;
+  assert.equal(promptCode.length, 4);
+  assert.deepEqual(promptCode[1], { line: 2, text: ' '.repeat(comment.length) });
+  assert.deepEqual(promptCode[2], { line: 3, text: '  return 0;' });
+});
+
+test('exact text from a different existing line returns unsure', async () => {
+  const returnLine = '    return 1;';
+  const code = ['int main() {', '  if (true)', returnLine, '  return 0;', '}'].join('\n');
+  const evidence = [{ line: 3, text: returnLine }];
+  const valid = await evaluateModelResponse(JSON.stringify({ verdict: 'violation', evidence }), {
+    code,
+  });
+  assert.deepEqual(valid.verdicts, [
+    { constraint: 'C1', verdict: 'violation', evidence, source: 'model' },
+  ]);
+
+  const wrongLine = [{ line: 4, text: returnLine }];
+  assertGuardrailFallback(
+    await evaluateModelResponse(JSON.stringify({ verdict: 'violation', evidence: wrongLine }), {
+      code,
+    }),
+  );
 });
 
 test('a timeout aborts the request and an offline/denied request never reaches the client', async () => {

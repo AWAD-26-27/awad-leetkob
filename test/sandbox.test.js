@@ -13,6 +13,9 @@ try {
 } catch {
   dockerAvailable = false;
 }
+if (!dockerAvailable && process.env.CI === 'true') {
+  throw new Error('Docker must be available to verify the sandbox in CI');
+}
 
 const directory = mkdtempSync(join(tmpdir(), 'leetkob-sandbox-tests-'));
 const canary = join(directory, 'sandbox-canary.h');
@@ -22,7 +25,8 @@ writeFileSync(
   JSON.stringify({ proxies: { default: { httpProxy: 'http://synthetic@proxy.invalid:9000' } } }),
 );
 process.env.DOCKER_CONFIG = directory;
-process.env.API_KEY = 'synthetic-sandbox-canary';
+const credentialCanaries = ['GEMINI_API_KEY', 'API_KEY'];
+for (const name of credentialCanaries) process.env[name] = 'synthetic-sandbox-canary';
 after(() => {
   try {
     rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
@@ -57,8 +61,9 @@ async function observeSandbox(before) {
   throw new Error('The sandbox container did not appear');
 }
 
-dockerTest('01 no network namespace interfaces other than loopback', async () => {
-  assert.equal((await runFixture('01-no-network')).verdict, 'Accepted');
+dockerTest('01 the sandbox permits loopback and rejects an outbound route', async () => {
+  const result = await runFixture('01-no-network', { expectedOutput: 'loopback-only route' });
+  assert.equal(result.verdict, 'Accepted');
 });
 
 dockerTest('02 CPU time stops a finite CPU workload before the wall deadline', async () => {
@@ -88,8 +93,9 @@ dockerTest(
   },
 );
 
-dockerTest('05 the kernel limits the sandbox to 64 processes', async () => {
-  assert.equal((await runFixture('05-process-limit')).verdict, 'Accepted');
+dockerTest('05 the kernel refuses another task at the 64-task cgroup limit', async () => {
+  const result = await runFixture('05-process-limit', { expectedOutput: 'task limit enforced' });
+  assert.equal(result.verdict, 'Accepted');
 });
 
 dockerTest('06 stdout and stderr share the same byte limit', async () => {
@@ -125,7 +131,12 @@ dockerTest('09 the compiler and program cannot see host canaries', async () => {
   const checkConfig = async () => {
     const id = await observeSandbox(before);
     const env = JSON.parse(docker('inspect', '--format', '{{json .Config.Env}}', id));
-    assert.ok(!env.some((value) => value.startsWith('API_KEY=')));
+    for (const name of credentialCanaries) {
+      assert.ok(
+        !env.some((value) => value.startsWith(`${name}=`)),
+        `${name} canary must be absent`,
+      );
+    }
     assert.ok(env.includes('HTTP_PROXY='));
     assert.equal(docker('inspect', '--format', '{{.HostConfig.Privileged}}', id), 'false');
   };
