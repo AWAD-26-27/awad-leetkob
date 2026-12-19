@@ -43,7 +43,19 @@ export function createWorker({
   now = Date.now,
   modelOff = process.env.MODEL_OFF === '1',
   maxModelCalls = Number(process.env.MAX_MODEL_CALLS_PER_LAB),
+  modelIntervalMs = Number(process.env.GEMINI_MIN_INTERVAL_MS ?? 0),
 }) {
+  if (!Number.isSafeInteger(modelIntervalMs) || modelIntervalMs < 0 || modelIntervalMs > 60_000) {
+    throw new RangeError('GEMINI_MIN_INTERVAL_MS must be an integer from 0 to 60000');
+  }
+  const pacing = modelIntervalMs > 0 && {
+    labQuota: db.prepare('SELECT model_calls_reserved AS used FROM labs WHERE id = ?'),
+    next: db.prepare('SELECT next_call_at AS time FROM model_dispatch_gate WHERE id = 1'),
+    update: db.prepare(`
+      INSERT INTO model_dispatch_gate (id, next_call_at) VALUES (1, ?)
+      ON CONFLICT(id) DO UPDATE SET next_call_at = excluded.next_call_at
+    `),
+  };
   const query = {
     available: db.prepare(`
       SELECT j.id AS jobId, j.attempts, s.id AS submissionId, s.lab_id AS labId,
@@ -135,12 +147,33 @@ export function createWorker({
     });
   }
 
+  function tryModelSlot(job) {
+    return transaction(db, () => {
+      if (!owns(job)) return false;
+      const time = now();
+      if (pacing) {
+        if (pacing.labQuota.get(job.labId)?.used >= maxModelCalls) return false;
+        const delay = (pacing.next.get()?.time ?? 0) - time;
+        if (delay > 0) return delay;
+      }
+      const reserved = query.reserve.run(job.labId, maxModelCalls).changes === 1;
+      if (reserved && pacing) pacing.update.run(time + modelIntervalMs);
+      return reserved;
+    });
+  }
+
+  async function waitForModelSlot(job, result) {
+    while (typeof result === 'number') {
+      await wait(result);
+      result = tryModelSlot(job);
+    }
+    return result;
+  }
+
   function reserveModelCall(job) {
     if (!Number.isSafeInteger(maxModelCalls) || maxModelCalls <= 0) return false;
-    return transaction(
-      db,
-      () => owns(job) && query.reserve.run(job.labId, maxModelCalls).changes === 1,
-    );
+    const result = tryModelSlot(job);
+    return typeof result === 'number' ? waitForModelSlot(job, result) : result;
   }
 
   function finish(job, judgment, constraintIds, evaluation) {

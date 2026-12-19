@@ -226,6 +226,11 @@ CREATE TABLE IF NOT EXISTS llm_call_logs (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS model_dispatch_gate (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  next_call_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS review_sampling (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   seed TEXT NOT NULL

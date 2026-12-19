@@ -57,6 +57,9 @@ export function workerDatabase(t) {
       attempt INTEGER NOT NULL, provider_request_id TEXT, model TEXT, status TEXT NOT NULL,
       prompt_tokens INTEGER, completion_tokens INTEGER, latency_ms INTEGER, cost_usd REAL, created_at TEXT NOT NULL
     );
+    CREATE TABLE model_dispatch_gate (
+      id INTEGER PRIMARY KEY CHECK (id = 1), next_call_at INTEGER NOT NULL
+    );
   `);
   db.prepare('INSERT INTO labs (id, statement_md) VALUES (1, ?)').run(
     checkerFixture.input.statement,
