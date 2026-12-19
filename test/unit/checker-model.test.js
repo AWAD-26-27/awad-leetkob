@@ -137,6 +137,21 @@ test('an unknown verdict in otherwise valid model JSON returns unsure', async ()
   );
 });
 
+test('evidence that exists only in a stripped comment returns unsure', async () => {
+  const comment = '  // This sample uses a loop.';
+  const code = ['int main() {', comment, '  return 0;', '}'].join('\n');
+  const response = await evaluateModelResponse(
+    JSON.stringify({ verdict: 'violation', evidence: [{ line: 2, text: comment }] }),
+    { code, capturePrompt: true },
+  );
+
+  assertGuardrailFallback(response);
+  const promptCode = JSON.parse(response.callLogs[0].prompt.split('\n').at(-1)).code;
+  assert.equal(promptCode.length, 4);
+  assert.deepEqual(promptCode[1], { line: 2, text: ' '.repeat(comment.length) });
+  assert.deepEqual(promptCode[2], { line: 3, text: '  return 0;' });
+});
+
 test('a timeout aborts the request and an offline/denied request never reaches the client', async () => {
   let calls = 0;
   let aborted = false;
