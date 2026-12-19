@@ -15,6 +15,24 @@ const unsure = {
   source: 'guardrail_fallback',
 };
 
+function evaluateModelResponse(output, { code = input.code, capturePrompt = false } = {}) {
+  return evaluateSubmission({
+    ...input,
+    code,
+    options: {
+      capturePrompt,
+      modelClient: { generate: () => ({ output, providerRequestId: 'fixture-response' }) },
+    },
+  });
+}
+
+function assertGuardrailFallback({ verdicts, callLogs }) {
+  assert.deepEqual(verdicts, [unsure]);
+  assert.equal(callLogs.length, 1);
+  assert.equal(callLogs[0].status, 'error');
+  assert.equal(callLogs[0].providerRequestId, 'fixture-response');
+}
+
 test('hard rules run before model calls and capture only sanitized opt-in prompts', async () => {
   const code = [
     '// Student: Synthetic Person, 23120111',
@@ -97,6 +115,14 @@ test('bad JSON, schema or evidence returns unsure with one error log', async () 
     assert.equal(callLogs[0].providerRequestId, 'fake-id');
     assert.equal(callLogs[0].prompt, null);
   }
+});
+
+test('prose before otherwise valid model JSON returns unsure', async () => {
+  const json = JSON.stringify({ verdict: 'pass', evidence: [] });
+  const valid = await evaluateModelResponse(json);
+  assert.deepEqual(valid.verdicts, [{ ...unsure, verdict: 'pass', source: 'model' }]);
+
+  assertGuardrailFallback(await evaluateModelResponse(`Here is the verdict.\n${json}`));
 });
 
 test('a timeout aborts the request and an offline/denied request never reaches the client', async () => {
