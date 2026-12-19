@@ -789,3 +789,9 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Removed the `PA4_EVAL_GATE_ENABLED` condition from the required job. Updated the sandbox suite to verify a rejected outbound route, observe the PID limit event with bounded concurrent tasks, and check synthetic Gemini and legacy credential variables. CI reports an error if Docker is unavailable.
 - Rejected: Using the repository variable as a rollout switch for a required job. GitHub accepts a job-level skip for required status checks. The existing same-repository access preflight runs before model access.
 - Verification: The live command failed before producing output when launched without the CI credential. Node 22 passed 88 unit and 68 contract tests. Three Playwright scenarios, nine Docker checks and one worker recovery test passed locally. [Follow-up evidence](docs/pa5-feedback-evidence.md)
+
+## 2026-12-20 · PA5 guardrail regression tests
+
+- Used Codex, Git, Node and GitHub CLI to add four fake-model tests, one per commit. They cover prose before JSON, an unknown verdict, evidence quoted from a stripped comment and exact evidence at the wrong line.
+- Rejected a checker change because all four cases already returned `unsure` with empty evidence. The first version of the wrong-line control used a local identifier that the sanitizer masks. Replaced it with a return statement so the control isolates the line number.
+- Each focused test passed on the existing checker. The local `npm run check` passed with 92 unit and 68 contract tests. The combined candidate uses the existing dev and custom datasets, scorer and Gemini Free tier CI budget. [PR checks](https://github.com/AWAD-26-27/awad-leetkob/pull/44/checks)
