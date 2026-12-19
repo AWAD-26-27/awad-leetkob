@@ -152,6 +152,25 @@ test('evidence that exists only in a stripped comment returns unsure', async () 
   assert.deepEqual(promptCode[2], { line: 3, text: '  return 0;' });
 });
 
+test('exact text from a different existing line returns unsure', async () => {
+  const returnLine = '    return 1;';
+  const code = ['int main() {', '  if (true)', returnLine, '  return 0;', '}'].join('\n');
+  const evidence = [{ line: 3, text: returnLine }];
+  const valid = await evaluateModelResponse(JSON.stringify({ verdict: 'violation', evidence }), {
+    code,
+  });
+  assert.deepEqual(valid.verdicts, [
+    { constraint: 'C1', verdict: 'violation', evidence, source: 'model' },
+  ]);
+
+  const wrongLine = [{ line: 4, text: returnLine }];
+  assertGuardrailFallback(
+    await evaluateModelResponse(JSON.stringify({ verdict: 'violation', evidence: wrongLine }), {
+      code,
+    }),
+  );
+});
+
 test('a timeout aborts the request and an offline/denied request never reaches the client', async () => {
   let calls = 0;
   let aborted = false;
