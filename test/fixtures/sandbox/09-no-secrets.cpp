@@ -7,6 +7,6 @@
 
 int main() {
   const char* proxy = std::getenv("HTTP_PROXY");
-  if (std::getenv("GEMINI_API_KEY") || (proxy && *proxy)) return 1;
+  if (std::getenv("GEMINI_API_KEY") || std::getenv("API_KEY") || (proxy && *proxy)) return 1;
   sleep(1);
 }
