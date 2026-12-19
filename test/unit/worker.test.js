@@ -150,6 +150,30 @@ test('model calls reserve the lab quota atomically and only persist operational 
   assert.ok(!JSON.stringify(logs).includes('synthetic prompt fixture'));
 });
 
+test('simultaneous workers space model starts while sharing the lab quota', async (t) => {
+  const { db, path, enqueue } = workerDatabase(t);
+  const second = openQueueDatabase(path);
+  t.after(() => second.close());
+  enqueue();
+  enqueue();
+  const starts = [];
+  const config = {
+    judge: accepted,
+    maxModelCalls: 2,
+    modelIntervalMs: 30,
+    async check({ options }) {
+      assert.equal(await options.reserveModelCall({ constraintId: 'C2' }), true);
+      starts.push(Date.now());
+      return { verdicts: checkerFixture.expected.verdicts, callLogs: [] };
+    },
+  };
+  const workers = [createWorker({ ...config, db }), createWorker({ ...config, db: second })];
+  assert.deepEqual(await Promise.all(workers.map((worker) => worker.runOnce())), [true, true]);
+  assert.equal(starts.length, 2);
+  assert.ok(starts[1] - starts[0] >= 29);
+  assert.equal(db.prepare('SELECT model_calls_reserved FROM labs').get().model_calls_reserved, 2);
+});
+
 test('worker persists the lab cap reason without making a provider call', async (t) => {
   const { db, enqueue } = workerDatabase(t);
   const id = enqueue();

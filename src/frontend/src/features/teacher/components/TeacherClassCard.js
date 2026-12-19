@@ -130,6 +130,7 @@ export function TeacherClassCard({ cls, onSelectClass }) {
       h(
         Button,
         {
+          className: 'teacher-enter-class-btn',
           variant: 'primary',
           onClick: () => onSelectClass(cls.id),
           style: {

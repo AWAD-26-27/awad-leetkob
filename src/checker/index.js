@@ -6,6 +6,7 @@ export async function evaluateSubmission({ statement, constraints, code, options
   const normalized = originalLines.join('\n');
   const modelOff = options.modelOff || process.env.MODEL_OFF === '1';
   const callLogs = [];
+  const rulesDone = options.span?.('hard-rules');
   const tree = parseCpp(normalized);
   let verdicts;
   let privateNames;
@@ -35,6 +36,7 @@ export async function evaluateSubmission({ statement, constraints, code, options
     }
   } finally {
     tree.delete();
+    rulesDone?.();
   }
 
   if (modelOff || verdicts.every(({ source }) => source === 'hard_rule')) {
@@ -56,6 +58,7 @@ export async function evaluateSubmission({ statement, constraints, code, options
         continue;
       }
     }
+    const modelDone = options.span?.('model');
     const result = await judgeSemantic({
       statement,
       constraint,
@@ -64,6 +67,7 @@ export async function evaluateSubmission({ statement, constraints, code, options
       client,
       options,
     });
+    modelDone?.(result.log.status, result.log);
     callLogs.push(result.log);
     if (result.verdict) verdicts[index] = result.verdict;
   }

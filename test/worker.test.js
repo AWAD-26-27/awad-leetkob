@@ -30,8 +30,8 @@ function startWorker(path) {
     env: {
       ...process.env,
       DB_PATH: path,
-      GEMINI_API_KEY: '',
-      GEMINI_MODEL: '',
+      API_KEY: '',
+      API_MODEL: '',
       MODEL_OFF: '1',
     },
     stdio: ['ignore', 'pipe', 'pipe'],

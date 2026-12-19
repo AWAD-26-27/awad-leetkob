@@ -19,14 +19,14 @@ export function ReviewQueueItem({ item, processingId, onAction }) {
       key: `${item.id}-${item.constraintCode || item.verdict}`,
       className: 'animate-fade-in',
       style: {
-        padding: '16px 18px',
-        backgroundColor: 'var(--color-bg)',
-        border: '1px solid var(--color-border)',
-        borderRadius: 'var(--radius-md)',
+        padding: '16px 20px',
+        backgroundColor: '#ffffff',
+        border: '1px solid #e2e8f0',
+        borderRadius: '12px',
         display: 'flex',
         flexDirection: 'column',
         gap: '12px',
-        boxShadow: 'var(--shadow-sm)',
+        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
       },
     },
     h(
@@ -68,8 +68,8 @@ export function ReviewQueueItem({ item, processingId, onAction }) {
             )
           : h(
               Badge,
-              { variant: 'warning', style: { fontWeight: '700', padding: '5px 12px' } },
-              '⏳ Chờ xét duyệt',
+              { variant: 'warning', style: { fontWeight: '600', padding: '4px 10px' } },
+              'Chờ xét duyệt',
             ),
       ),
     ),
@@ -105,7 +105,7 @@ export function ReviewQueueItem({ item, processingId, onAction }) {
               justifyContent: 'space-between',
             },
           },
-          h('span', null, '📍 Bằng chứng vi phạm phát hiện:'),
+          h('span', null, 'Bằng chứng vi phạm phát hiện:'),
           h(
             'span',
             {
@@ -160,24 +160,24 @@ export function ReviewQueueItem({ item, processingId, onAction }) {
             onClick: () => onAction(item, 'confirm'),
             loading: isConfirming,
             style: {
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              fontWeight: '700',
-              padding: '6px 18px',
-              boxShadow: '0 2px 6px rgba(16, 185, 129, 0.3)',
+              fontWeight: '600',
+              padding: '6px 16px',
             },
           },
-          `✓ ${confirmBtnName}`,
+          confirmBtnName,
         ),
         h(
           Button,
           {
-            variant: 'danger',
+            variant: 'outline',
             size: 'sm',
             onClick: () => onAction(item, 'overturn'),
             loading: isOverturning,
             style: {
               fontWeight: '600',
               padding: '6px 16px',
+              color: '#dc2626',
+              borderColor: '#fecaca',
             },
           },
           'Bỏ qua vi phạm (Overturn)',

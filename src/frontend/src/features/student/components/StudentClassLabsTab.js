@@ -7,7 +7,6 @@ import { StudentLabWorkspace } from './StudentLabWorkspace.js';
 
 export function StudentClassLabsTab({
   classId,
-  activeLabId,
   setActiveLabId,
   labDetails,
   activeSub,
@@ -20,7 +19,7 @@ export function StudentClassLabsTab({
   const [labs, setLabs] = useState([]);
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedLabId, setSelectedLabId] = useState(activeLabId || null);
+  const [selectedLabId, setSelectedLabId] = useState(null);
 
   const loadData = async () => {
     setLoading(true);

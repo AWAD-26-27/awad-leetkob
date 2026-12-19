@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { evaluateSubmission } from './checker/index.js';
 import { assertCppParserReady } from './checker/cpp.js';
 import { runSandbox } from './sandbox.js';
+import { workerTrace } from './backend/features/ops/telemetry.js';
 
 const LEASE_MS = 60_000;
 const POLL_MS = 300;
@@ -43,7 +44,19 @@ export function createWorker({
   now = Date.now,
   modelOff = process.env.MODEL_OFF === '1',
   maxModelCalls = Number(process.env.MAX_MODEL_CALLS_PER_LAB),
+  modelIntervalMs = Number(process.env.GEMINI_MIN_INTERVAL_MS ?? 0),
 }) {
+  if (!Number.isSafeInteger(modelIntervalMs) || modelIntervalMs < 0 || modelIntervalMs > 60_000) {
+    throw new RangeError('GEMINI_MIN_INTERVAL_MS must be an integer from 0 to 60000');
+  }
+  const pacing = modelIntervalMs > 0 && {
+    labQuota: db.prepare('SELECT model_calls_reserved AS used FROM labs WHERE id = ?'),
+    next: db.prepare('SELECT next_call_at AS time FROM model_dispatch_gate WHERE id = 1'),
+    update: db.prepare(`
+      INSERT INTO model_dispatch_gate (id, next_call_at) VALUES (1, ?)
+      ON CONFLICT(id) DO UPDATE SET next_call_at = excluded.next_call_at
+    `),
+  };
   const query = {
     available: db.prepare(`
       SELECT j.id AS jobId, j.attempts, s.id AS submissionId, s.lab_id AS labId,
@@ -73,8 +86,13 @@ export function createWorker({
       AND julianday(locked_at) > julianday(?)
     `),
     tests: db.prepare(`
-      SELECT input_text AS input, expected_output AS expectedOutput
+      SELECT ordinal, input_text AS input, expected_output AS expectedOutput
       FROM test_cases WHERE lab_id = ? ORDER BY ordinal
+    `),
+    testVerdict: db.prepare(`
+      INSERT INTO submission_test_verdicts (submission_id, ordinal, verdict)
+      VALUES (?, ?, ?)
+      ON CONFLICT(submission_id, ordinal) DO UPDATE SET verdict = excluded.verdict
     `),
     constraints: db.prepare(`
       SELECT id, code, text FROM constraints WHERE lab_id = ? ORDER BY id
@@ -135,17 +153,38 @@ export function createWorker({
     });
   }
 
+  function tryModelSlot(job) {
+    return transaction(db, () => {
+      if (!owns(job)) return false;
+      const time = now();
+      if (pacing) {
+        if (pacing.labQuota.get(job.labId)?.used >= maxModelCalls) return false;
+        const delay = (pacing.next.get()?.time ?? 0) - time;
+        if (delay > 0) return delay;
+      }
+      const reserved = query.reserve.run(job.labId, maxModelCalls).changes === 1;
+      if (reserved && pacing) pacing.update.run(time + modelIntervalMs);
+      return reserved;
+    });
+  }
+
+  async function waitForModelSlot(job, result) {
+    while (typeof result === 'number') {
+      await wait(result);
+      result = tryModelSlot(job);
+    }
+    return result;
+  }
+
   function reserveModelCall(job) {
     if (!Number.isSafeInteger(maxModelCalls) || maxModelCalls <= 0) return false;
-    return transaction(
-      db,
-      () => owns(job) && query.reserve.run(job.labId, maxModelCalls).changes === 1,
-    );
+    const result = tryModelSlot(job);
+    return typeof result === 'number' ? waitForModelSlot(job, result) : result;
   }
 
   function finish(job, judgment, constraintIds, evaluation) {
-    transaction(db, () => {
-      if (!owns(job)) return;
+    return transaction(db, () => {
+      if (!owns(job)) return false;
       const timestamp = isoTime(now());
       const { verdicts, callLogs } = evaluation;
       const seen = new Set(verdicts.map(({ constraint }) => constraint));
@@ -181,10 +220,22 @@ export function createWorker({
           timestamp,
         );
       }
-      const { verdict, testIndex, limit } = judgment;
-      const detail = testIndex == null ? null : JSON.stringify({ testIndex, limit });
+      const { verdict, testIndex, limit, testVerdicts, diagnostic } = judgment;
+      if (Array.isArray(testVerdicts)) {
+        for (const tv of testVerdicts) {
+          query.testVerdict.run(job.submissionId, tv.ordinal, tv.verdict);
+        }
+      }
+      const detailObj = {};
+      if (testIndex != null) {
+        detailObj.testIndex = testIndex;
+        detailObj.limit = limit;
+      }
+      if (verdict === 'CE' && diagnostic) detailObj.error = diagnostic.slice(0, 500);
+      const detail = Object.keys(detailObj).length > 0 ? JSON.stringify(detailObj) : null;
       query.judged.run(verdict, detail, timestamp, job.submissionId);
       query.done.run(timestamp, job.jobId);
+      return true;
     });
   }
 
@@ -192,6 +243,10 @@ export function createWorker({
     const job = claim();
     if (!job) return false;
     if (job.expired) return true;
+
+    const trace = workerTrace(db, job);
+    let traceStatus = 'stale';
+    let endStage = trace?.span('sandbox');
 
     const heartbeat = setInterval(() => {
       const time = now();
@@ -203,6 +258,8 @@ export function createWorker({
     }, LEASE_MS / 4);
     try {
       const judgment = await judge({ code: job.code, testCases: query.tests.all(job.labId) });
+      endStage?.('ok');
+      endStage = undefined;
       if (!owns(job)) return true;
       const constraints = judgment.verdict === 'Accepted' ? query.constraints.all(job.labId) : [];
       const constraintIds = new Map(constraints.map(({ id, code }) => [code, id]));
@@ -212,11 +269,19 @@ export function createWorker({
               statement: job.statement,
               code: job.code,
               constraints: constraints.map(({ code, text }) => ({ id: code, text })),
-              options: { modelOff, reserveModelCall: () => reserveModelCall(job) },
+              options: {
+                modelOff,
+                reserveModelCall: () => reserveModelCall(job),
+                span: trace?.span,
+              },
             })
           : { verdicts: [], callLogs: [] };
-      finish(job, judgment, constraintIds, evaluation);
+      endStage = trace?.span('save-verdict');
+      traceStatus = finish(job, judgment, constraintIds, evaluation) ? 'ok' : 'stale';
+      endStage?.(traceStatus);
     } catch {
+      traceStatus = 'error';
+      endStage?.(traceStatus);
       transaction(db, () => {
         if (!owns(job)) return;
         if (job.attempts >= MAX_ATTEMPTS) {
@@ -228,6 +293,7 @@ export function createWorker({
       });
     } finally {
       clearInterval(heartbeat);
+      trace?.finish(traceStatus);
     }
     return true;
   }

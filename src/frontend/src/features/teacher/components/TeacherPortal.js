@@ -1,4 +1,4 @@
-import { h, useState, useEffect } from '../../../lib/react.js';
+import { h, useState } from '../../../lib/react.js';
 import { TeacherDashboard } from './TeacherDashboard.js';
 import { TeacherClassWorkspace } from './TeacherClassWorkspace.js';
 import { TeacherLabDetailPage } from './TeacherLabDetailPage.js';
@@ -14,25 +14,15 @@ export function TeacherPortal({
   setE2eStatusText,
 }) {
   const [selectedClassId, setSelectedClassId] = useState(null);
-  const [selectedLabId, setSelectedLabId] = useState(null);
-
-  // If activeLabId changes and matches a lab, or if initially navigating
-  useEffect(() => {
-    if (activeLabId && !selectedLabId) {
-      // If user had activeLabId selected
-      setSelectedLabId(activeLabId);
-    }
-  }, [activeLabId]);
 
   // When a lab is selected, render the Dedicated Lab Detail Page
-  if (selectedLabId) {
+  if (activeLabId) {
     return h(TeacherLabDetailPage, {
-      labId: selectedLabId,
+      labId: activeLabId,
       classroom: selectedClassId ? { id: selectedClassId, name: `Lớp #${selectedClassId}` } : null,
       labDetails,
       queue,
       onBack: () => {
-        setSelectedLabId(null);
         if (setActiveLabId) setActiveLabId(null);
       },
       onReview: handleReview,
@@ -50,7 +40,6 @@ export function TeacherPortal({
       classId: selectedClassId,
       onBack: () => setSelectedClassId(null),
       onSelectLab: (labId) => {
-        setSelectedLabId(labId);
         if (setActiveLabId) setActiveLabId(labId);
       },
     });

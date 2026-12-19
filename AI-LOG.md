@@ -751,3 +751,34 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Added the CI view filtered to pushes of `pa4` and recorded the run URL supplied by the team in `PA4.md`.
 - Rejected: Kept the supplied run as a reference because its event metadata could not be read. The tag link identifies the marking run after the tag is pushed.
 - Validation: Git refs confirmed `main` at the merge of PR #32 and showed no remote `pa4` tag at this point. GitHub CLI authentication and repository lookup worked. The Actions run metadata request failed to connect.
+
+## 2026-12-19 · Tú · PA5 Azure release and load rehearsal
+
+- Tools: Codex, SSH with host-key verification, GitHub CLI, Docker, Node SQLite and Playwright. The Azure inspection used read-only commands. Public and local health returned HTTP 200 on `8e84bd4`. Caddy, Docker, web and worker were active, SQLite `quick_check` was `ok`, and there were zero queued or processing jobs.
+- Changed: Added `/api/version` using the configured full SHA, enabled CI on pushes of `pa5`, and prepared deploy and rollback instructions. The login ceiling is 100 requests per minute with a separate limit of 10 failed logins. Load output verifies stored records and reads cost for the measured submission IDs through the lab's TA session.
+- Rejected: The preliminary load script on PR #42 submitted an addition solution. The `sort-merge` fixture and its seven tests require the matching checked-in solution. The harness reconciles ambiguous responses against stored records before reporting losses or duplicates.
+- Verification: Node 22 passed 83 unit and 66 contract tests. Both existing Playwright tests passed. The offline Docker rehearsal produced 80/80 `Accepted`, zero losses and duplicates, and client-observed p95 of 72.146 s. A Node 22 SQLite backup of the rehearsal database passed `integrity_check` with the same job counts. [Local rehearsal](load/RESULT.md)
+- Production model and lab cost for PA5 await the tagged Azure run. The rehearsal used `MODEL_OFF=1` and recorded zero model calls.
+## 2026-12-16 · Nam Anh · PA5 #38
+
+- Integration scope: The initial local run included app and worker wiring. Moved those calls into the isolated test fixture for handoff to Tú and Tường. The dashboard and worker spans require their production integration.
+
+- Tools: Codex, GitHub CLI, Node SQLite, Playwright. [Operations and evidence](docs/pa5-ops.md) · [Incident](docs/postmortem/2026-11-30-resource-lifetime.md).
+- Changed: Generated the trace on the web server and saved it with the job. The HTTP test supplied a private request ID and code comment and verified that neither reached the dashboard. A local three-minute drill fired after two bad samples and recovered at 19/20.
+- Rejected: Counting only completed jobs would hide a paused worker. The first alert sample included a job with no verdict. Rejected attributing PR #30 to a provider outage after checking both original artifacts. Both scorers flagged the same C3 pair with zero timeouts.
+- Measured historical lab: filtered [pilot dev.calls.jsonl](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46369349213) by `sort-merge/`. Nine successful Gemini 3.5 Flash-Lite Free calls, 8,858 input and 1,405 output tokens, USD 0 logged, cap 16. The [worker configuration and measured smoke](docs/checker.md) records 184 input and 88 output tokens, USD 0 and a stop at 80 reservations. PA5 production lab totals await the Azure run.
+- Validation: npm run check passed (85 unit, 62 contract), both Playwright tests passed, and Chromium exercised grader access and search at 390 and 1440 px. Synthetic judge and provider for the local trace.
+
+### Live evaluation retries
+
+- Codex and GitHub Actions artifacts: [attempt 2](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/49833023270/attempts/2) recorded 17 HTTP 503s and two timeouts across 57 calls.
+- Changed: Retry HTTP 503 after both datasets finish, up to twice per pair within the approved free-tier CI limits of 90 total and 28 per lab. The artifact retains all attempts.
+- Rejected: Dropping unavailable pairs would change the scoring denominator. Unlimited retries could exhaust the shared quota.
+- Validation: 87 unit and 62 contract tests passed. Simulated intermittent and complete outages retained all 122 predictions. The complete outage stopped at 90 calls and failed the gate.
+
+## 2026-12-19 · Tú · Azure staging with Gemini
+
+- Tools: SSH, Caddy, PM2, Node SQLite, Docker, Playwright, GitHub CLI and Codex. The live worker uses `gemini-3.5-flash-lite` on the configured Free tier with a lab budget of 80 model calls.
+- Changed: Two workers share a six-second dispatch interval through SQLite. The intake burst still sends all 80 student requests immediately. A copy of the PA4 Azure database migrated successfully with the verdict, appeal and pacing tables present and the original 299 job records intact.
+- Rejected: Increasing worker concurrency alone would increase Gemini request pressure. The Azure trace shows the global pacing path and provider statuses. The first private Docker build also failed under the unprivileged image user. Explicit readable file and directory modes fixed the build when the checkout had a private umask.
+- Measured staging: 80/80 `Accepted`, 80 model calls, USD 0, 79 model successes and one provider HTTP 503. No HTTP 429. Eight of 80 met the 60-second SLO, and its alert fired. [Evidence](load/RESULT.md#azure-staging--19-december-2026).

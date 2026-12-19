@@ -12,6 +12,8 @@ import { createSubmissionRouter } from './features/submissions/router.js';
 import { createReviewRouter } from './features/reviews/router.js';
 import { createReviewModel } from './features/reviews/review-model.js';
 import { createDocsRouter } from './features/docs/router.js';
+import { createOps } from './features/ops/router.js';
+import { createAppealRouter } from './features/appeals/router.js';
 
 const HTML_PATH = new URL('../../public/index.html', import.meta.url);
 const PAGE = existsSync(HTML_PATH)
@@ -48,7 +50,16 @@ export async function readJson(req, limit = 1024 * 1024) {
   }
 }
 
-export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
+export function createApp(
+  db,
+  {
+    reviewSeed,
+    sessionsOnly = false,
+    commit = process.env.APP_COMMIT_SHA,
+    opsPassword = process.env.OPS_PASSWORD,
+  } = {},
+) {
+  const releaseCommit = /^[0-9a-f]{40}$/.test(commit) ? commit : null;
   const sessions = sessionsOnly ? createSessions(db) : undefined;
   const authMiddleware = createAuthMiddleware(db, sessions);
   const authModule = createAuthRouter(db, authMiddleware, sessions);
@@ -63,6 +74,7 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
     authMiddleware,
   );
   const docsModule = createDocsRouter();
+  const appealModule = createAppealRouter(db, labModule.labModel, authMiddleware);
 
   // Combine all route descriptors from feature subsystems
   const allRoutes = [
@@ -72,17 +84,28 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
     ...subModule.router.routes,
     ...revModule.router.routes,
     ...docsModule.router.routes,
+    ...appealModule.router.routes,
   ];
 
   async function handle(req, res) {
+    req.receivedAt = Date.now();
     // 0. Apply security headers & Request-ID tracing
     applySecurityHeaders(req, res);
 
     const url = new URL(req.url, 'http://x');
     const pathname = url.pathname;
+    if (ops?.(req, res, url)) return;
 
     // Attach parsed query parameters
     req.query = Object.fromEntries(url.searchParams.entries());
+
+    if (pathname === '/api/version' && ['GET', 'HEAD'].includes(req.method)) {
+      res.writeHead(releaseCommit ? 200 : 503, {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      });
+      return res.end(req.method === 'HEAD' ? '' : JSON.stringify({ commit: releaseCommit }));
+    }
 
     // 0.1 Health check probe
     if (
@@ -201,6 +224,7 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
       rfc7807ErrorHandler(err, req, res);
     }),
   );
+  const ops = createOps(db, server, opsPassword);
 
   server.db = db;
   return server;

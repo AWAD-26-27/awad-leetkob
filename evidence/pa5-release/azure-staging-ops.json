@@ -1,0 +1,173 @@
+{
+  "alertSamples": [
+    {
+      "minute": 29961337,
+      "total": 0,
+      "good": 0,
+      "state": "no-data",
+      "firing": 0
+    },
+    {
+      "minute": 29961338,
+      "total": 80,
+      "good": 8,
+      "state": "pending",
+      "firing": 0
+    },
+    {
+      "minute": 29961339,
+      "total": 80,
+      "good": 8,
+      "state": "firing",
+      "firing": 1
+    },
+    {
+      "minute": 29961340,
+      "total": 80,
+      "good": 8,
+      "state": "firing",
+      "firing": 1
+    },
+    {
+      "minute": 29961341,
+      "total": 80,
+      "good": 8,
+      "state": "firing",
+      "firing": 1
+    },
+    {
+      "minute": 29961342,
+      "total": 80,
+      "good": 8,
+      "state": "firing",
+      "firing": 1
+    },
+    {
+      "minute": 29961343,
+      "total": 80,
+      "good": 8,
+      "state": "firing",
+      "firing": 1
+    },
+    {
+      "minute": 29961344,
+      "total": 80,
+      "good": 8,
+      "state": "firing",
+      "firing": 1
+    }
+  ],
+  "trace": [
+    {
+      "time": "2026-12-19T11:36:57.902Z",
+      "level": "info",
+      "name": "http",
+      "service": "web",
+      "traceId": "7a867926-e795-4a9e-a0ff-f5e2992773cf",
+      "spanId": "a0cea55a-7ee5-4c78-b7fa-aeb14c170ca2",
+      "parentSpanId": null,
+      "submissionId": 4,
+      "durationMs": 2,
+      "status": 202
+    },
+    {
+      "time": "2026-12-19T11:36:58.002Z",
+      "level": "info",
+      "service": "worker",
+      "traceId": "7a867926-e795-4a9e-a0ff-f5e2992773cf",
+      "submissionId": 4,
+      "attempt": 1,
+      "name": "queue",
+      "spanId": "ffd06969-250b-4f79-997f-1a165e0cd6e8",
+      "parentSpanId": "a0cea55a-7ee5-4c78-b7fa-aeb14c170ca2",
+      "durationMs": 99
+    },
+    {
+      "time": "2026-12-19T11:37:09.067Z",
+      "level": "info",
+      "service": "worker",
+      "traceId": "7a867926-e795-4a9e-a0ff-f5e2992773cf",
+      "submissionId": 4,
+      "attempt": 1,
+      "name": "sandbox",
+      "spanId": "248b4ae6-2dd6-44d2-b31b-4c9944b1203f",
+      "parentSpanId": "4f550835-e799-4a8b-a1a1-fd9efe13096d",
+      "durationMs": 11059,
+      "status": "ok"
+    },
+    {
+      "time": "2026-12-19T11:37:09.096Z",
+      "level": "info",
+      "service": "worker",
+      "traceId": "7a867926-e795-4a9e-a0ff-f5e2992773cf",
+      "submissionId": 4,
+      "attempt": 1,
+      "name": "hard-rules",
+      "spanId": "86615540-9a4f-4b27-b28e-94c42bf40687",
+      "parentSpanId": "4f550835-e799-4a8b-a1a1-fd9efe13096d",
+      "durationMs": 17,
+      "status": "ok"
+    },
+    {
+      "time": "2026-12-19T11:37:10.572Z",
+      "level": "info",
+      "service": "worker",
+      "traceId": "7a867926-e795-4a9e-a0ff-f5e2992773cf",
+      "submissionId": 4,
+      "attempt": 1,
+      "name": "model",
+      "spanId": "4e025a24-551d-4eda-b14b-e0429673dc70",
+      "parentSpanId": "4f550835-e799-4a8b-a1a1-fd9efe13096d",
+      "durationMs": 1455,
+      "status": "ok",
+      "model": "gemini-3.5-flash-lite",
+      "providerHttpStatus": 200,
+      "promptTokens": 1240,
+      "completionTokens": 241,
+      "costUsd": 0
+    },
+    {
+      "time": "2026-12-19T11:37:10.585Z",
+      "level": "info",
+      "service": "worker",
+      "traceId": "7a867926-e795-4a9e-a0ff-f5e2992773cf",
+      "submissionId": 4,
+      "attempt": 1,
+      "name": "save-verdict",
+      "spanId": "03bfcff6-74eb-4a46-8706-a164896e3c47",
+      "parentSpanId": "4f550835-e799-4a8b-a1a1-fd9efe13096d",
+      "durationMs": 7,
+      "status": "ok"
+    },
+    {
+      "time": "2026-12-19T11:37:10.592Z",
+      "level": "info",
+      "service": "worker",
+      "traceId": "7a867926-e795-4a9e-a0ff-f5e2992773cf",
+      "submissionId": 4,
+      "attempt": 1,
+      "name": "worker",
+      "spanId": "4f550835-e799-4a8b-a1a1-fd9efe13096d",
+      "parentSpanId": "ffd06969-250b-4f79-997f-1a165e0cd6e8",
+      "durationMs": 12591,
+      "status": "ok"
+    }
+  ],
+  "jobRecords": [
+    {
+      "status": "done",
+      "total": 80,
+      "maxAttempts": 1
+    }
+  ],
+  "semantic": [
+    {
+      "verdict": "pass",
+      "total": 79
+    },
+    {
+      "verdict": "unsure",
+      "total": 1
+    }
+  ]
+}

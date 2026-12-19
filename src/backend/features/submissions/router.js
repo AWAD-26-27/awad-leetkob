@@ -2,6 +2,7 @@ import { createRouter } from '../../lib/router.js';
 import { createSubmissionModel } from './submission-model.js';
 import { createSubmissionController } from './submission-controller.js';
 import { createRateLimiter } from '../../middleware/rate-limiter.js';
+import { createLoadMetricsHandler } from './load-metrics.js';
 
 export function createSubmissionRouter(db, labModel, authMiddleware) {
   const router = createRouter();
@@ -15,6 +16,11 @@ export function createSubmissionRouter(db, labModel, authMiddleware) {
 
   router.post('/api/labs/:labId/submissions', authMiddleware, submitLimiter, controller.submit);
   router.get('/api/labs/:labId/submissions', authMiddleware, controller.list);
+  router.get(
+    '/api/labs/:labId/load-metrics',
+    authMiddleware,
+    createLoadMetricsHandler(db, labModel),
+  );
   router.get('/api/submissions/:submissionId', authMiddleware, controller.get);
 
   // Remapped aliases for flexible client routing

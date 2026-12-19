@@ -22,7 +22,11 @@ export function TestCaseInputs({ testCases, onAdd, onRemove, onUpdate }) {
         },
         'Bộ dữ liệu kiểm thử (Test Cases)',
       ),
-      h(Button, { variant: 'ghost', size: 'sm', onClick: onAdd }, '+ Thêm Test Case'),
+      h(
+        Button,
+        { id: 'add-test-case-btn', variant: 'ghost', size: 'sm', onClick: onAdd },
+        '+ Thêm Test Case',
+      ),
     ),
     testCases.map((tc, idx) =>
       h(

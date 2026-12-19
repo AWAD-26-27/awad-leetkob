@@ -84,6 +84,7 @@ export function EditorHeader({ onCopy, copied, onReset, onSubmit, submitting }) 
       h(
         Button,
         {
+          id: 'submit-code-btn',
           variant: 'primary',
           size: 'sm',
           onClick: onSubmit,

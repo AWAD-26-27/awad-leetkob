@@ -35,10 +35,13 @@ export function createLabController(db, labModel, reviewModel) {
         classId: lab.classId,
         title: lab.title,
         statement: lab.statement,
+        deadlineAt: lab.deadlineAt,
         publishedAt: lab.publishedAt,
         constraints: lab.constraints || [],
-        tests: lab.tests || [],
-        testCases: lab.testCases || [],
+        ...(isStaff(req.user, lab.classId) && {
+          tests: lab.tests || [],
+          testCases: lab.testCases || [],
+        }),
       });
     },
 
@@ -66,7 +69,15 @@ export function createLabController(db, labModel, reviewModel) {
       }
 
       const body = req.body || {};
-      const { title, statement, testCases, constraints } = body;
+      const { title, statement, testCases, constraints, deadlineAt } = body;
+
+      let normalizedDeadline = null;
+      if (deadlineAt !== undefined && deadlineAt !== null && deadlineAt !== '') {
+        if (typeof deadlineAt !== 'string' || Number.isNaN(Date.parse(deadlineAt))) {
+          return problem(res, 400, 'invalid-body', 'deadlineAt must be a valid RFC 3339 timestamp');
+        }
+        normalizedDeadline = new Date(deadlineAt).toISOString();
+      }
 
       if (!title || typeof title !== 'string' || !title.trim()) {
         return problem(res, 400, 'invalid-body', 'title is required and cannot be empty');
@@ -126,6 +137,7 @@ export function createLabController(db, labModel, reviewModel) {
           testCases,
           constraints,
           createdBy: req.user.id,
+          deadlineAt: normalizedDeadline,
         });
         return sendJson(res, 201, created);
       } catch (err) {
@@ -154,6 +166,12 @@ export function createLabController(db, labModel, reviewModel) {
 
       if (lab.publishedAt) {
         return sendJson(res, 200, { lab: lab.id, publishedAt: lab.publishedAt });
+      }
+
+      if (lab.deadlineAt && Date.now() < Date.parse(lab.deadlineAt)) {
+        return problem(res, 409, 'deadline-not-reached', 'Cannot publish before lab deadline', {
+          deadlineAt: lab.deadlineAt,
+        });
       }
 
       db.exec('BEGIN IMMEDIATE');

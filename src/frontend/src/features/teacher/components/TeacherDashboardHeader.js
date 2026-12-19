@@ -6,10 +6,11 @@ export function TeacherDashboardHeader({ classCount = 0, totalStudents = 0, tota
     Card,
     {
       style: {
-        padding: '24px',
+        padding: '20px 24px',
         border: '1px solid #e2e8f0',
         borderRadius: '12px',
-        background: 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)',
+        backgroundColor: '#ffffff',
+        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
       },
     },
     h(
@@ -28,12 +29,34 @@ export function TeacherDashboardHeader({ classCount = 0, totalStudents = 0, tota
         null,
         h(
           'div',
-          { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-          h('span', { style: { fontSize: '24px' } }, '👨‍🏫'),
+          { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
           h(
             'h2',
-            { style: { fontSize: '20px', fontWeight: '800', color: '#0f172a', margin: 0 } },
+            {
+              style: {
+                fontSize: '20px',
+                fontWeight: '700',
+                color: '#0f172a',
+                letterSpacing: '-0.02em',
+                margin: 0,
+              },
+            },
             'Lớp Học Phụ Trách',
+          ),
+          h(
+            'span',
+            {
+              style: {
+                fontSize: '11px',
+                fontWeight: '600',
+                padding: '2px 8px',
+                borderRadius: '9999px',
+                backgroundColor: '#f1f5f9',
+                color: '#475569',
+                border: '1px solid #e2e8f0',
+              },
+            },
+            'Teacher',
           ),
         ),
         h(
