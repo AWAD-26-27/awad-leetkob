@@ -9,6 +9,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
   const { toast } = useToast();
   const [title, setTitle] = useState('');
   const [statement, setStatement] = useState('');
+  const [deadlineAt, setDeadlineAt] = useState('');
   const [testCases, setTestCases] = useState([{ input: '', output: '' }]);
   const [constraints, setConstraints] = useState([{ code: 'C1', text: '', deduction: 2.0 }]);
   const [submitting, setSubmitting] = useState(false);
@@ -47,6 +48,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
         title,
         statement,
         statementMd: statement,
+        ...(deadlineAt ? { deadlineAt: new Date(deadlineAt).toISOString() } : {}),
         testCases: testCases.map((tc, idx) => ({
           ordinal: idx + 1,
           input: tc.input,
@@ -63,6 +65,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
       toast.success('Lab created successfully');
       setTitle('');
       setStatement('');
+      setDeadlineAt('');
       setIsOpen(false);
       if (onSuccess) onSuccess(res);
     } catch (err) {
@@ -79,6 +82,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
       h(
         Button,
         {
+          id: 'create-lab-toggle-btn',
           variant: 'primary',
           size: 'sm',
           onClick: () => setIsOpen(true),
@@ -98,6 +102,7 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
       'form',
       { onSubmit: handleSubmit, style: { display: 'flex', flexDirection: 'column', gap: '16px' } },
       h(Input, {
+        id: 'create-lab-title-input',
         label: 'Tiêu đề bài thực hành',
         placeholder: 'vd: Lab 3: Sắp xếp mảng và tìm phần tử',
         value: title,
@@ -105,12 +110,20 @@ export function CreateLabForm({ onSuccess, defaultClassId }) {
         required: true,
       }),
       h(Textarea, {
+        id: 'create-lab-statement-input',
         label: 'Đề bài & Yêu cầu (Markdown)',
         placeholder: 'Mô tả chi tiết yêu cầu bài toán, định dạng dữ liệu vào/ra...',
         rows: 4,
         value: statement,
         onChange: (e) => setStatement(e.target.value),
         required: true,
+      }),
+      h(Input, {
+        id: 'create-lab-deadline-input',
+        label: 'Hạn nộp bài (Deadline - tùy chọn)',
+        type: 'datetime-local',
+        value: deadlineAt,
+        onChange: (e) => setDeadlineAt(e.target.value),
       }),
       h(TestCaseInputs, {
         testCases,

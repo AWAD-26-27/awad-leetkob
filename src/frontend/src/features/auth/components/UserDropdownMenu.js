@@ -59,7 +59,7 @@ export function UserDropdownMenu({
           onOpenProfile?.('profile');
         },
         '👤',
-        'Hồ sơ cá nhân (Profile)',
+        'Profile',
       ),
       menuBtn(
         'user-dropdown-settings-btn',
@@ -69,7 +69,7 @@ export function UserDropdownMenu({
           onOpenProfile?.('settings');
         },
         '⚙️',
-        'Cài đặt tài khoản (Setting)',
+        'Setting',
       ),
       menuBtn(
         'user-dropdown-docs-btn',
@@ -79,7 +79,7 @@ export function UserDropdownMenu({
           window.open?.('/api/docs', '_blank');
         },
         '📖',
-        'Tài liệu API (Docs)',
+        'APIs Docs',
       ),
     ),
     // Divider
@@ -96,7 +96,7 @@ export function UserDropdownMenu({
           onLogout?.();
         },
         '🚪',
-        'Đăng xuất (Logout)',
+        'Logout',
       ),
     ),
   );

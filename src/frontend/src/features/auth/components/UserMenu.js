@@ -154,7 +154,10 @@ export function UserMenu({
         ),
         h(
           'span',
-          { style: { fontSize: '11px', color: '#64748b', fontWeight: '500' } },
+          {
+            id: 'user-menu-role',
+            style: { fontSize: '11px', color: '#64748b', fontWeight: '500' },
+          },
           roleLabel + (user?.classId ? ` • Lớp ${user.classId}` : ''),
         ),
       ),

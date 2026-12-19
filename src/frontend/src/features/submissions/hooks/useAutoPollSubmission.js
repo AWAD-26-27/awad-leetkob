@@ -27,10 +27,11 @@ export function useAutoPollSubmission(initialSubmissionId, onStatusChange) {
         const data = await getSubmissionStatus(submissionId);
         if (!active) return;
         setSubmission(data);
+        setPollError(null);
         if (onStatusChange) onStatusChange(data);
 
-        // If judged or error, terminate polling immediately
-        if (data.status === 'judged' || data.status === 'error') {
+        // If judged, terminate polling immediately
+        if (data.status === 'judged') {
           setIsPolling(false);
           return;
         }
@@ -41,7 +42,8 @@ export function useAutoPollSubmission(initialSubmissionId, onStatusChange) {
       } catch (err) {
         if (!active) return;
         setPollError(err.message || 'Polling error');
-        setIsPolling(false);
+        setIsPolling(true);
+        timerRef.current = setTimeout(poll, POLL_INTERVAL_MS);
       }
     }
 

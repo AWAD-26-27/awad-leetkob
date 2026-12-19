@@ -13,6 +13,7 @@ import { createReviewRouter } from './features/reviews/router.js';
 import { createReviewModel } from './features/reviews/review-model.js';
 import { createDocsRouter } from './features/docs/router.js';
 import { createOps } from './features/ops/router.js';
+import { createAppealRouter } from './features/appeals/router.js';
 
 const HTML_PATH = new URL('../../public/index.html', import.meta.url);
 const PAGE = existsSync(HTML_PATH)
@@ -73,6 +74,7 @@ export function createApp(
     authMiddleware,
   );
   const docsModule = createDocsRouter();
+  const appealModule = createAppealRouter(db, labModule.labModel, authMiddleware);
 
   // Combine all route descriptors from feature subsystems
   const allRoutes = [
@@ -82,9 +84,11 @@ export function createApp(
     ...subModule.router.routes,
     ...revModule.router.routes,
     ...docsModule.router.routes,
+    ...appealModule.router.routes,
   ];
 
   async function handle(req, res) {
+    req.receivedAt = Date.now();
     // 0. Apply security headers & Request-ID tracing
     applySecurityHeaders(req, res);
 

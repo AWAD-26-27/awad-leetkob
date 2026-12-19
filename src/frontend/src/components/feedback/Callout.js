@@ -1,7 +1,7 @@
 import { h } from '../../lib/react.js';
 import { cx } from '../../utils/classNames.js';
 
-export function Callout({ variant = 'info', title, children, className = '', style = {} }) {
+export function Callout({ id, variant = 'info', title, children, className = '', style = {} }) {
   const icon =
     variant === 'danger'
       ? '🚫'
@@ -14,6 +14,7 @@ export function Callout({ variant = 'info', title, children, className = '', sty
   return h(
     'div',
     {
+      id,
       className: cx('callout', `callout-${variant}`, className),
       style,
     },

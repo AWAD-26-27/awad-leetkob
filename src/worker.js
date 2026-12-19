@@ -86,8 +86,13 @@ export function createWorker({
       AND julianday(locked_at) > julianday(?)
     `),
     tests: db.prepare(`
-      SELECT input_text AS input, expected_output AS expectedOutput
+      SELECT ordinal, input_text AS input, expected_output AS expectedOutput
       FROM test_cases WHERE lab_id = ? ORDER BY ordinal
+    `),
+    testVerdict: db.prepare(`
+      INSERT INTO submission_test_verdicts (submission_id, ordinal, verdict)
+      VALUES (?, ?, ?)
+      ON CONFLICT(submission_id, ordinal) DO UPDATE SET verdict = excluded.verdict
     `),
     constraints: db.prepare(`
       SELECT id, code, text FROM constraints WHERE lab_id = ? ORDER BY id
@@ -215,8 +220,19 @@ export function createWorker({
           timestamp,
         );
       }
-      const { verdict, testIndex, limit } = judgment;
-      const detail = testIndex == null ? null : JSON.stringify({ testIndex, limit });
+      const { verdict, testIndex, limit, testVerdicts, diagnostic } = judgment;
+      if (Array.isArray(testVerdicts)) {
+        for (const tv of testVerdicts) {
+          query.testVerdict.run(job.submissionId, tv.ordinal, tv.verdict);
+        }
+      }
+      const detailObj = {};
+      if (testIndex != null) {
+        detailObj.testIndex = testIndex;
+        detailObj.limit = limit;
+      }
+      if (verdict === 'CE' && diagnostic) detailObj.error = diagnostic.slice(0, 500);
+      const detail = Object.keys(detailObj).length > 0 ? JSON.stringify(detailObj) : null;
       query.judged.run(verdict, detail, timestamp, job.submissionId);
       query.done.run(timestamp, job.jobId);
       return true;

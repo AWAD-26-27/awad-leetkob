@@ -60,6 +60,13 @@ export function workerDatabase(t) {
     CREATE TABLE model_dispatch_gate (
       id INTEGER PRIMARY KEY CHECK (id = 1), next_call_at INTEGER NOT NULL
     );
+    CREATE TABLE submission_test_verdicts (
+      id INTEGER PRIMARY KEY,
+      submission_id INTEGER NOT NULL REFERENCES submissions(id) ON DELETE CASCADE,
+      ordinal INTEGER NOT NULL CHECK (ordinal >= 1),
+      verdict TEXT NOT NULL CHECK (verdict IN ('Accepted','WA','TLE','MLE','CE','RE','OLE','SystemError','SKIPPED')),
+      UNIQUE(submission_id, ordinal)
+    );
   `);
   db.prepare('INSERT INTO labs (id, statement_md) VALUES (1, ?)').run(
     checkerFixture.input.statement,

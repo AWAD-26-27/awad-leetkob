@@ -22,6 +22,12 @@ export function createSubmissionController(submissionModel, labModel) {
         return problem(res, 404, 'not-found', 'No such lab');
       }
 
+      if (lab.deadlineAt && req.receivedAt >= Date.parse(lab.deadlineAt)) {
+        return problem(res, 409, 'deadline-passed', 'Lab deadline has passed', {
+          deadlineAt: lab.deadlineAt,
+        });
+      }
+
       const code = req.body?.code || req.body?.sourceCode;
       if (!code || typeof code !== 'string' || !code.trim()) {
         return problem(res, 400, 'invalid-body', 'code is required and cannot be empty');
@@ -31,6 +37,7 @@ export function createSubmissionController(submissionModel, labModel) {
         const submissionId = submissionModel.createQueuedSubmission({
           labId,
           studentId: req.user.id,
+          receivedAt: req.receivedAt,
           trace: req.trace,
           code,
         });
@@ -74,13 +81,22 @@ export function createSubmissionController(submissionModel, labModel) {
           return problem(res, 404, 'not-found', 'No such submission');
         }
 
-        // STRICT FAQ INVARIANT: student strictly sees only id, labId, status, and judgeVerdict
-        return sendJson(res, 200, {
+        // Student sees id, labId, status, judgeVerdict, timestamps, per-test verdicts (no I/O),
+        // and publishedGrade only after Publish for the counted submission.
+        const payload = {
           id: sub.id,
           labId: sub.labId,
           status: sub.status,
           judgeVerdict: sub.status === 'judged' ? sub.judgeVerdict : null,
-        });
+          judgeDetail: sub.status === 'judged' ? (sub.judgeDetail ?? null) : null,
+          createdAt: sub.createdAt,
+          judgedAt: sub.judgedAt ?? null,
+          testVerdicts: sub.testVerdicts ?? [],
+        };
+        if (sub.publishedGrade) {
+          payload.publishedGrade = sub.publishedGrade;
+        }
+        return sendJson(res, 200, payload);
       }
 
       // Staff of the class or admin gets full operational metadata
@@ -108,6 +124,7 @@ export function createSubmissionController(submissionModel, labModel) {
 
       const lab = labModel.getLab(labId);
       const isStudentAllowed =
+        lab &&
         req.user.role === 'student' &&
         (Number(req.user.classId) === Number(lab.classId) ||
           (submissionModel.isStudentEnrolled &&

@@ -1,15 +1,15 @@
 export function createLabModel(db) {
   const qListAll = db.prepare(
-    'SELECT id, class_id as classId, title, published_at as publishedAt FROM labs ORDER BY id',
+    'SELECT id, class_id as classId, title, deadline_at as deadlineAt, published_at as publishedAt FROM labs ORDER BY id',
   );
   const qListByClass = db.prepare(
-    'SELECT id, class_id as classId, title, published_at as publishedAt FROM labs WHERE class_id = ? ORDER BY id',
+    'SELECT id, class_id as classId, title, deadline_at as deadlineAt, published_at as publishedAt FROM labs WHERE class_id = ? ORDER BY id',
   );
   const qLabById = db.prepare(
-    'SELECT id, class_id as classId, title, statement_md as statement, published_at as publishedAt FROM labs WHERE id = ?',
+    'SELECT id, class_id as classId, title, statement_md as statement, deadline_at as deadlineAt, published_at as publishedAt FROM labs WHERE id = ?',
   );
   const qInsertLab = db.prepare(
-    'INSERT INTO labs (class_id, title, statement_md, created_by) VALUES (?, ?, ?, ?)',
+    'INSERT INTO labs (class_id, title, statement_md, created_by, deadline_at) VALUES (?, ?, ?, ?, ?)',
   );
   const qInsertTestCase = db.prepare(
     'INSERT INTO test_cases (lab_id, ordinal, input_text, expected_output) VALUES (?, ?, ?, ?)',
@@ -49,10 +49,10 @@ export function createLabModel(db) {
       };
     },
 
-    createLab({ classId, title, statement, testCases, constraints, createdBy }) {
+    createLab({ classId, title, statement, testCases, constraints, createdBy, deadlineAt = null }) {
       db.exec('BEGIN IMMEDIATE TRANSACTION;');
       try {
-        const res = qInsertLab.run(classId, title, statement, createdBy);
+        const res = qInsertLab.run(classId, title, statement, createdBy, deadlineAt);
         const labId = Number(res.lastInsertRowid);
 
         let ordinal = 1;
@@ -77,7 +77,7 @@ export function createLabModel(db) {
         }
 
         db.exec('COMMIT;');
-        return { id: labId, classId, title };
+        return { id: labId, classId, title, deadlineAt };
       } catch (err) {
         db.exec('ROLLBACK;');
         throw err;

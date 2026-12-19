@@ -7,6 +7,7 @@ import { useToast } from '../../../providers/ToastProvider.js';
 import { LabStatementView } from './LabStatementView.js';
 import { LabConstraintsView } from './LabConstraintsView.js';
 import { LabTestCasesView } from './LabTestCasesView.js';
+import { LabAppealsTab } from '../../appeals/index.js';
 
 export function LabDetailsCard({ lab, onPublished, onLabUpdated, setE2eStatusText }) {
   const { user } = useAuth();
@@ -124,6 +125,16 @@ export function LabDetailsCard({ lab, onPublished, onLabUpdated, setE2eStatusTex
               },
               '⏳ Đang chấm & Xét duyệt',
             ),
+        (lab.deadlineAt || lab.deadline_at) &&
+          h(
+            Badge,
+            {
+              variant:
+                new Date(lab.deadlineAt || lab.deadline_at) <= new Date() ? 'danger' : 'info',
+              style: { padding: '4px 10px', fontSize: '11.5px', fontWeight: '600' },
+            },
+            `⏰ Hạn nộp: ${new Date(lab.deadlineAt || lab.deadline_at).toLocaleString()}`,
+          ),
       ),
     },
     isEditing &&
@@ -258,6 +269,7 @@ export function LabDetailsCard({ lab, onPublished, onLabUpdated, setE2eStatusTex
         h(
           'button',
           {
+            id: 'lab-tests-tab-btn',
             type: 'button',
             onClick: () => setActiveTab('tests'),
             style: {
@@ -273,10 +285,33 @@ export function LabDetailsCard({ lab, onPublished, onLabUpdated, setE2eStatusTex
           },
           `🧪 Test cases (${(lab.tests || lab.testCases || []).length})`,
         ),
+      isStaff &&
+        h(
+          'button',
+          {
+            id: 'lab-appeals-tab-btn',
+            type: 'button',
+            onClick: () => setActiveTab('appeals'),
+            style: {
+              padding: '6px 14px',
+              borderRadius: '8px',
+              border: 'none',
+              fontSize: '13px',
+              fontWeight: activeTab === 'appeals' ? '700' : '500',
+              backgroundColor: activeTab === 'appeals' ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
+              color: activeTab === 'appeals' ? '#2563eb' : '#64748b',
+              cursor: 'pointer',
+            },
+          },
+          '⚖️ Phúc khảo (Appeals)',
+        ),
     ),
     activeTab === 'statement' && h(LabStatementView, { lab }),
     activeTab === 'constraints' && h(LabConstraintsView, { constraints: lab.constraints }),
     activeTab === 'tests' && h(LabTestCasesView, { tests: lab.tests || lab.testCases }),
+    activeTab === 'appeals' &&
+      isStaff &&
+      h(LabAppealsTab, { labId: lab.id, onDecision: onLabUpdated }),
     isStaff &&
       h(
         'div',
