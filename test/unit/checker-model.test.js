@@ -125,6 +125,18 @@ test('prose before otherwise valid model JSON returns unsure', async () => {
   assertGuardrailFallback(await evaluateModelResponse(`Here is the verdict.\n${json}`));
 });
 
+test('an unknown verdict in otherwise valid model JSON returns unsure', async () => {
+  const evidence = [{ line: 1, text: input.code }];
+  const valid = await evaluateModelResponse(JSON.stringify({ verdict: 'violation', evidence }));
+  assert.deepEqual(valid.verdicts, [
+    { constraint: 'C1', verdict: 'violation', evidence, source: 'model' },
+  ]);
+
+  assertGuardrailFallback(
+    await evaluateModelResponse(JSON.stringify({ verdict: 'invalid', evidence })),
+  );
+});
+
 test('a timeout aborts the request and an offline/denied request never reaches the client', async () => {
   let calls = 0;
   let aborted = false;
