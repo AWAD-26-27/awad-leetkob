@@ -10,7 +10,6 @@ permissions:
 
 jobs:
   eval-gate:
-    if: github.event_name == 'workflow_dispatch' || vars.PA4_EVAL_GATE_ENABLED == '1'
     concurrency:
       group: pa4-live-eval
       cancel-in-progress: false
