@@ -215,8 +215,14 @@ export function SubmissionRow({ sub, isSelected = false, onSelect, onAppealSubmi
                       `${d.constraintCode || d.constraint || 'Vi phạm'} (-${d.deduction}đ)`,
                     ),
                     d.reason && h('div', { style: { color: '#334155' } }, `Lý do: ${d.reason}`),
-                    d.evidence &&
-                      h('div', { style: { color: '#64748b' } }, `Bằng chứng: ${d.evidence}`),
+                    d.evidence?.length > 0 &&
+                      h(
+                        'ul',
+                        { 'aria-label': 'Bằng chứng', style: { color: '#64748b', margin: '0' } },
+                        d.evidence.map(({ line, text }, index) =>
+                          h('li', { key: `${line}:${index}` }, `Dòng ${line}: ${text}`),
+                        ),
+                      ),
                     d.appeal
                       ? h(
                           'div',

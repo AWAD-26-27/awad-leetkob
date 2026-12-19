@@ -2,6 +2,8 @@
 
 The VM runs `leetkob-web` and `leetkob-worker` under PM2. Caddy proxies public HTTPS to `127.0.0.1:3007`. Both services open `~/app/data/leetkob.db`. The worker reads its model and sandbox configuration from `~/app/.env` with permissions `600`. The web uses `AUTH_SESSIONS_ONLY=1` and gets `APP_COMMIT_SHA` at release time. Keep credentials and evidence files containing credentials outside `~/app/code`.
 
+PA5 uses `gemini-3.5-flash-lite` on the existing Free-tier project. Set `MAX_MODEL_CALLS_PER_LAB=80` and `GEMINI_MIN_INTERVAL_MS=6000` on both worker processes. The workers share one SQLite dispatch gate, so adding a worker does not double the model request rate. A six-second interval permits about ten starts per minute and reserves headroom against the previously observed 15 RPM allowance. Verify the project's live RPM, TPM and RPD in [Google AI Studio](https://aistudio.google.com/rate-limit) before changing the interval. The application accepts the student burst independently of model dispatch.
+
 ## Stage the release
 
 Push `pa5` only after the intended commit is integrated and accepted by the team. Verify the [tag CI run](https://github.com/AWAD-26-27/awad-leetkob/actions/workflows/ci.yml?query=branch%3Apa5+event%3Apush). SSH using `ssh -F ~/.ssh/config leetkob-kr` with the existing host key and private key. Compare the live SHA to the saved rollback revision before restarting anything.

@@ -18,6 +18,7 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
   const { toast } = useToast();
   const [title, setTitle] = useState('');
   const [statement, setStatement] = useState('');
+  const [deadlineAt, setDeadlineAt] = useState('');
   const [testCases, setTestCases] = useState([{ input: '', output: '' }]);
   const [testCaseMode, setTestCaseMode] = useState('form'); // 'form' | 'json'
   const [testCasesJson, setTestCasesJson] = useState(
@@ -123,6 +124,7 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
         title,
         statement,
         statementMd: statement,
+        ...(deadlineAt ? { deadlineAt: new Date(deadlineAt).toISOString() } : {}),
         testCases: resolvedTestCases.map((tc, idx) => ({
           ordinal: idx + 1,
           input: tc.input,
@@ -253,6 +255,13 @@ export function CreateLabPage({ classId, className, onBack, onSuccess }) {
           value: statement,
           onInput: (e) => setStatement(e.target.value),
           required: true,
+        }),
+        h(Input, {
+          id: 'create-lab-deadline-input',
+          label: 'Hạn nộp',
+          type: 'datetime-local',
+          value: deadlineAt,
+          onInput: (e) => setDeadlineAt(e.target.value),
         }),
         h(
           'div',

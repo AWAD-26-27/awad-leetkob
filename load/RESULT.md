@@ -1,6 +1,6 @@
 # PA5 load results
 
-The public run against a released `pa5` commit is pending. This file will carry the UTC run time, tagged SHA, public URL, harness output, a dashboard capture taken during the burst, the measured bottleneck and the evidence for the follow-up change.
+The [public `pa5` run](https://github.com/AWAD-26-27/awad-leetkob/releases/tag/pa5) publishes the measured JSON, dashboard capture, UTC time, SHA and bottleneck analysis as release assets. The client records both server receive-to-verdict and client-observed latency.
 
 ## Local rehearsal · 19 December 2026
 

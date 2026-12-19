@@ -4,7 +4,7 @@
 
 - [Azure Korea HTTPS](https://leetkob-awad-26-kr.koreacentral.cloudapp.azure.com/) · [Health](https://leetkob-awad-26-kr.koreacentral.cloudapp.azure.com/api/health) · [Version](https://leetkob-awad-26-kr.koreacentral.cloudapp.azure.com/api/version).
 - [Deploy, verify and roll back on Azure](docs/pa5-release.md).
-- Release SHA and walkthrough recording are pending. Record the walkthrough on the public deployment after pushing the tag `pa5`.
+- [Tagged commit](https://github.com/AWAD-26-27/awad-leetkob/tree/pa5) · [Tag CI](https://github.com/AWAD-26-27/awad-leetkob/actions/workflows/ci.yml?query=branch%3Apa5+event%3Apush) · [Walkthrough recorded on the public deployment after tagging](https://github.com/AWAD-26-27/awad-leetkob/releases/download/pa5/walkthrough.mp4).
 - The private `ACCESS.md` in the submission ZIP carries the marking accounts. Keep this file outside the deployed checkout.
 
 ## Product behavior
@@ -13,7 +13,7 @@ The walkthrough uses two students and two different deductions to exercise both 
 
 ## Observability
 
-The SLO is 95% of submissions receiving a judge result within 60 seconds. The dashboard, alert history, production cost and incident evidence will be linked here after the observability PR is integrated and checked on Azure.
+The SLO is 95% of submissions receiving a judge result within 60 seconds. The dashboard lists the last 15 one-minute samples and flags two populated windows in a row below 95%. The marking account can use [the read-only dashboard](https://leetkob-awad-26-kr.koreacentral.cloudapp.azure.com/ops) to look up a trace by submission ID. See the [alert calculation and examples](docs/pa5-ops.md#slo-and-staging-drill), [load results](load/RESULT.md) and [incident post-mortem](docs/postmortem/2026-11-30-resource-lifetime.md).
 
 ## Load test
 
