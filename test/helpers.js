@@ -7,6 +7,7 @@ export async function startApp(customDb, options = {}) {
   const server = createApp(db, {
     reviewSeed: options.reviewSeed,
     sessionsOnly: options.sessionsOnly,
+    commit: options.commit,
   }).listen(0);
   await new Promise((r) => server.once('listening', r));
   const base = `http://localhost:${server.address().port}`;

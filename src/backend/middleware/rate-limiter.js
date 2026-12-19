@@ -16,6 +16,7 @@ export function resetRateLimits() {
  * @param {number} options.windowMs Window duration in milliseconds (default 60,000 = 1 min)
  * @param {number} options.max Max requests allowed within window (default 10)
  * @param {Function} options.key Shared bucket selector for authenticated routes
+ * @param {number} options.recordStatus If set, count only responses with this status
  */
 export function createRateLimiter(options = {}) {
   const windowMs = options.windowMs ?? 60000;
@@ -29,7 +30,8 @@ export function createRateLimiter(options = {}) {
 
     const clientIp = req.socket?.remoteAddress || '127.0.0.1';
     const path = req.url ? req.url.split('?')[0] : '';
-    const key = options.key ? options.key(req) : `${clientIp}:${path}`;
+    const scope = options.key ? options.key(req) : `${clientIp}:${path}`;
+    const key = options.recordStatus ? `${scope}:status:${options.recordStatus}` : scope;
     const now = Date.now();
 
     const clientHistory = attempts.get(key) || [];
@@ -49,8 +51,14 @@ export function createRateLimiter(options = {}) {
       return false;
     }
 
-    recent.push(now);
     attempts.set(key, recent);
+    if (options.recordStatus) {
+      res.once('finish', () => {
+        if (res.statusCode === options.recordStatus) attempts.get(key)?.push(now);
+      });
+    } else {
+      recent.push(now);
+    }
 
     if (next) next();
     return true;

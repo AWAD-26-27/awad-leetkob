@@ -75,7 +75,7 @@ export function createAuthController(db, sessions) {
 
     login(req, res) {
       const { username, password } = req.body || {};
-      if (!username || !password) {
+      if (typeof username !== 'string' || !username || typeof password !== 'string' || !password) {
         return problem(res, 401, 'unauthenticated', 'Invalid username or password');
       }
 

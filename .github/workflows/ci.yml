@@ -5,7 +5,7 @@ on:
     branches: [main]
   push:
     branches: [main]
-    tags: [pa3, pa4]
+    tags: [pa3, pa4, pa5]
 
 permissions:
   contents: read

@@ -48,7 +48,11 @@ export async function readJson(req, limit = 1024 * 1024) {
   }
 }
 
-export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
+export function createApp(
+  db,
+  { reviewSeed, sessionsOnly = false, commit = process.env.APP_COMMIT_SHA } = {},
+) {
+  const releaseCommit = /^[0-9a-f]{40}$/.test(commit) ? commit : null;
   const sessions = sessionsOnly ? createSessions(db) : undefined;
   const authMiddleware = createAuthMiddleware(db, sessions);
   const authModule = createAuthRouter(db, authMiddleware, sessions);
@@ -83,6 +87,14 @@ export function createApp(db, { reviewSeed, sessionsOnly = false } = {}) {
 
     // Attach parsed query parameters
     req.query = Object.fromEntries(url.searchParams.entries());
+
+    if (pathname === '/api/version' && ['GET', 'HEAD'].includes(req.method)) {
+      res.writeHead(releaseCommit ? 200 : 503, {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      });
+      return res.end(req.method === 'HEAD' ? '' : JSON.stringify({ commit: releaseCommit }));
+    }
 
     // 0.1 Health check probe
     if (

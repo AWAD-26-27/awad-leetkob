@@ -751,3 +751,11 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Added the CI view filtered to pushes of `pa4` and recorded the run URL supplied by the team in `PA4.md`.
 - Rejected: Kept the supplied run as a reference because its event metadata could not be read. The tag link identifies the marking run after the tag is pushed.
 - Validation: Git refs confirmed `main` at the merge of PR #32 and showed no remote `pa4` tag at this point. GitHub CLI authentication and repository lookup worked. The Actions run metadata request failed to connect.
+
+## 2026-12-19 · Tú · PA5 Azure release and load rehearsal
+
+- Tools: Codex, SSH with host-key verification, GitHub CLI, Docker, Node SQLite and Playwright. The Azure inspection used read-only commands. Public and local health returned HTTP 200 on `8e84bd4`. Caddy, Docker, web and worker were active, SQLite `quick_check` was `ok`, and there were zero queued or processing jobs.
+- Changed: Added `/api/version` using the configured full SHA, enabled CI on pushes of `pa5`, and prepared deploy and rollback instructions. The login ceiling is 100 requests per minute with a separate limit of 10 failed logins. Load output verifies stored records and reads cost for the measured submission IDs through the lab's TA session.
+- Rejected: The preliminary load script on PR #42 submitted an addition solution. The `sort-merge` fixture and its seven tests require the matching checked-in solution. The harness reconciles ambiguous responses against stored records before reporting losses or duplicates.
+- Verification: Node 22 passed 83 unit and 66 contract tests. Both existing Playwright tests passed. The offline Docker rehearsal produced 80/80 `Accepted`, zero losses and duplicates, and client-observed p95 of 72.146 s. A Node 22 SQLite backup of the rehearsal database passed `integrity_check` with the same job counts. [Local rehearsal](load/RESULT.md)
+- Production model and lab cost for PA5 await the tagged Azure run. The rehearsal used `MODEL_OFF=1` and recorded zero model calls.
