@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { evaluateSubmission } from './checker/index.js';
 import { assertCppParserReady } from './checker/cpp.js';
 import { runSandbox } from './sandbox.js';
+import { workerTrace } from './backend/features/ops/telemetry.js';
 
 const LEASE_MS = 60_000;
 const POLL_MS = 300;
@@ -177,8 +178,8 @@ export function createWorker({
   }
 
   function finish(job, judgment, constraintIds, evaluation) {
-    transaction(db, () => {
-      if (!owns(job)) return;
+    return transaction(db, () => {
+      if (!owns(job)) return false;
       const timestamp = isoTime(now());
       const { verdicts, callLogs } = evaluation;
       const seen = new Set(verdicts.map(({ constraint }) => constraint));
@@ -218,6 +219,7 @@ export function createWorker({
       const detail = testIndex == null ? null : JSON.stringify({ testIndex, limit });
       query.judged.run(verdict, detail, timestamp, job.submissionId);
       query.done.run(timestamp, job.jobId);
+      return true;
     });
   }
 
@@ -225,6 +227,10 @@ export function createWorker({
     const job = claim();
     if (!job) return false;
     if (job.expired) return true;
+
+    const trace = workerTrace(db, job);
+    let traceStatus = 'stale';
+    let endStage = trace?.span('sandbox');
 
     const heartbeat = setInterval(() => {
       const time = now();
@@ -236,6 +242,8 @@ export function createWorker({
     }, LEASE_MS / 4);
     try {
       const judgment = await judge({ code: job.code, testCases: query.tests.all(job.labId) });
+      endStage?.('ok');
+      endStage = undefined;
       if (!owns(job)) return true;
       const constraints = judgment.verdict === 'Accepted' ? query.constraints.all(job.labId) : [];
       const constraintIds = new Map(constraints.map(({ id, code }) => [code, id]));
@@ -245,11 +253,19 @@ export function createWorker({
               statement: job.statement,
               code: job.code,
               constraints: constraints.map(({ code, text }) => ({ id: code, text })),
-              options: { modelOff, reserveModelCall: () => reserveModelCall(job) },
+              options: {
+                modelOff,
+                reserveModelCall: () => reserveModelCall(job),
+                span: trace?.span,
+              },
             })
           : { verdicts: [], callLogs: [] };
-      finish(job, judgment, constraintIds, evaluation);
+      endStage = trace?.span('save-verdict');
+      traceStatus = finish(job, judgment, constraintIds, evaluation) ? 'ok' : 'stale';
+      endStage?.(traceStatus);
     } catch {
+      traceStatus = 'error';
+      endStage?.(traceStatus);
       transaction(db, () => {
         if (!owns(job)) return;
         if (job.attempts >= MAX_ATTEMPTS) {
@@ -261,6 +277,7 @@ export function createWorker({
       });
     } finally {
       clearInterval(heartbeat);
+      trace?.finish(traceStatus);
     }
     return true;
   }

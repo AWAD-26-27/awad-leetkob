@@ -42,8 +42,8 @@ export function createSubmissionModel(db) {
       return Boolean(row);
     },
 
-    createQueuedSubmission({ labId, studentId, code }) {
-      return createSubmissionTransaction(db, { labId, studentId, code });
+    createQueuedSubmission({ labId, studentId, code, trace }) {
+      return createSubmissionTransaction(db, { labId, studentId, code, trace });
     },
 
     getSubmission(subId) {

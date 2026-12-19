@@ -12,6 +12,7 @@ import { createSubmissionRouter } from './features/submissions/router.js';
 import { createReviewRouter } from './features/reviews/router.js';
 import { createReviewModel } from './features/reviews/review-model.js';
 import { createDocsRouter } from './features/docs/router.js';
+import { createOps } from './features/ops/router.js';
 
 const HTML_PATH = new URL('../../public/index.html', import.meta.url);
 const PAGE = existsSync(HTML_PATH)
@@ -50,7 +51,12 @@ export async function readJson(req, limit = 1024 * 1024) {
 
 export function createApp(
   db,
-  { reviewSeed, sessionsOnly = false, commit = process.env.APP_COMMIT_SHA } = {},
+  {
+    reviewSeed,
+    sessionsOnly = false,
+    commit = process.env.APP_COMMIT_SHA,
+    opsPassword = process.env.OPS_PASSWORD,
+  } = {},
 ) {
   const releaseCommit = /^[0-9a-f]{40}$/.test(commit) ? commit : null;
   const sessions = sessionsOnly ? createSessions(db) : undefined;
@@ -84,6 +90,7 @@ export function createApp(
 
     const url = new URL(req.url, 'http://x');
     const pathname = url.pathname;
+    if (ops?.(req, res, url)) return;
 
     // Attach parsed query parameters
     req.query = Object.fromEntries(url.searchParams.entries());
@@ -213,6 +220,7 @@ export function createApp(
       rfc7807ErrorHandler(err, req, res);
     }),
   );
+  const ops = createOps(db, server, opsPassword);
 
   server.db = db;
   return server;
