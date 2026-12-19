@@ -775,3 +775,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Retry HTTP 503 after both datasets finish, up to twice per pair within the approved free-tier CI limits of 90 total and 28 per lab. The artifact retains all attempts.
 - Rejected: Dropping unavailable pairs would change the scoring denominator. Unlimited retries could exhaust the shared quota.
 - Validation: 87 unit and 62 contract tests passed. Simulated intermittent and complete outages retained all 122 predictions. The complete outage stopped at 90 calls and failed the gate.
+
+## 2026-12-19 · Tú · Azure staging with Gemini
+
+- Tools: SSH, Caddy, PM2, Node SQLite, Docker, Playwright, GitHub CLI and Codex. The live worker uses `gemini-3.5-flash-lite` on the configured Free tier with a lab budget of 80 model calls.
+- Changed: Two workers share a six-second dispatch interval through SQLite. The intake burst still sends all 80 student requests immediately. A copy of the PA4 Azure database migrated successfully with the verdict, appeal and pacing tables present and the original 299 job records intact.
+- Rejected: Increasing worker concurrency alone would increase Gemini request pressure. The Azure trace shows the global pacing path and provider statuses. The first private Docker build also failed under the unprivileged image user. Explicit readable file and directory modes fixed the build when the checkout had a private umask.
+- Measured staging: 80/80 `Accepted`, 80 model calls, USD 0, 79 model successes and one provider HTTP 503. No HTTP 429. Eight of 80 met the 60-second SLO, and its alert fired. [Evidence](load/RESULT.md#azure-staging--19-december-2026).

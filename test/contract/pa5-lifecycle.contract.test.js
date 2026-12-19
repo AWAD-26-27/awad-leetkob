@@ -142,6 +142,9 @@ test('PA5: counted submission is latest (Accepted then WA), testVerdicts & appea
   assert.equal(s2View.body.publishedGrade.score, 5);
   assert.equal(s2View.body.publishedGrade.deductions.length, 2);
   assert.equal(s2View.body.testCases, undefined);
+  const history = await stu2.get(`/api/labs/${labId}/submissions`);
+  assert.deepEqual(history.body.items[0].publishedGrade, s2View.body.publishedGrade);
+  assert.deepEqual(history.body.items[0].testVerdicts, s2View.body.testVerdicts);
 
   // Cross-student appeal returns 404
   const crossAppeal = await stu1.post(`/api/submissions/${s2.body.id}/appeals`, {

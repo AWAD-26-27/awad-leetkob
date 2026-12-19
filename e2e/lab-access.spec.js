@@ -41,6 +41,8 @@ test('the lab form preserves multiline tests and another class sees the server 4
     ['1\n42\n', '42\n'],
   ]);
   expect(payload.constraints).toHaveLength(2);
+  await page.goto(`/#/labs/${id}`);
+  await expect(page.getByText(new RegExp(`Mã bài: #${id}(?:\\D|$)`))).toBeVisible();
 
   const student = await browser.newPage({ baseURL: new URL(page.url()).origin });
   try {

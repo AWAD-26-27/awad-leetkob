@@ -130,7 +130,10 @@ export function createSubmissionModel(db) {
       if (user.role === 'admin' || user.role === 'ta') {
         return qListForStaff.all(labId);
       }
-      return qListForStudent.all(labId, user.id);
+      return qListForStudent.all(labId, user.id).map((sub) => {
+        const { testVerdicts, publishedGrade } = this.getSubmission(sub.id);
+        return { ...sub, testVerdicts, ...(publishedGrade && { publishedGrade }) };
+      });
     },
   };
 }

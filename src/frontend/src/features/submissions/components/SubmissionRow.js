@@ -23,6 +23,7 @@ export function SubmissionRow({ sub, isSelected = false, onSelect, onAppealSubmi
   const [appealReason, setAppealReason] = useState('');
   const [submittingAppeal, setSubmittingAppeal] = useState(false);
   const [showCodeModal, setShowCodeModal] = useState(false);
+  const [submittedAppeals, setSubmittedAppeals] = useState({});
 
   const isJudged = sub.status === 'judged';
   const isAccepted = sub.judgeVerdict === 'Accepted' || sub.judgeVerdict === 'AC';
@@ -40,6 +41,7 @@ export function SubmissionRow({ sub, isSelected = false, onSelect, onAppealSubmi
     setSubmittingAppeal(true);
     try {
       await submitAppeal(sub.id, { deductionId, reason });
+      setSubmittedAppeals((previous) => ({ ...previous, [deductionId]: true }));
       toast.success('Đã gửi yêu cầu phúc khảo');
       setAppealingDeductionId(null);
       setAppealReason('');
@@ -230,54 +232,56 @@ export function SubmissionRow({ sub, isSelected = false, onSelect, onAppealSubmi
                           `Phúc khảo: ${d.appeal.status.toUpperCase()}`,
                           d.appeal.decisionReason && ` — ${d.appeal.decisionReason}`,
                         )
-                      : appealingDeductionId === (d.id || d.deductionId)
-                        ? h(
-                            'div',
-                            {
-                              style: {
-                                display: 'flex',
-                                gap: '4px',
-                                alignItems: 'center',
-                                marginTop: '2px',
-                              },
-                            },
-                            h(Input, {
-                              placeholder: 'Lý do phúc khảo...',
-                              value: appealReason,
-                              onChange: (e) => setAppealReason(e.target.value),
-                            }),
-                            h(
-                              Button,
+                      : submittedAppeals[d.id || d.deductionId]
+                        ? h('div', { style: { color: '#1e40af' } }, 'Phúc khảo: PENDING')
+                        : appealingDeductionId === (d.id || d.deductionId)
+                          ? h(
+                              'div',
                               {
-                                size: 'sm',
-                                variant: 'primary',
-                                loading: submittingAppeal,
-                                onClick: () => handleAppealSubmit(d.id || d.deductionId),
-                              },
-                              'Gửi',
-                            ),
-                            h(
-                              Button,
-                              {
-                                size: 'sm',
-                                variant: 'secondary',
-                                onClick: () => {
-                                  setAppealingDeductionId(null);
-                                  setAppealReason('');
+                                style: {
+                                  display: 'flex',
+                                  gap: '4px',
+                                  alignItems: 'center',
+                                  marginTop: '2px',
                                 },
                               },
-                              'Hủy',
+                              h(Input, {
+                                placeholder: 'Lý do phúc khảo...',
+                                value: appealReason,
+                                onChange: (e) => setAppealReason(e.target.value),
+                              }),
+                              h(
+                                Button,
+                                {
+                                  size: 'sm',
+                                  variant: 'primary',
+                                  loading: submittingAppeal,
+                                  onClick: () => handleAppealSubmit(d.id || d.deductionId),
+                                },
+                                'Gửi',
+                              ),
+                              h(
+                                Button,
+                                {
+                                  size: 'sm',
+                                  variant: 'secondary',
+                                  onClick: () => {
+                                    setAppealingDeductionId(null);
+                                    setAppealReason('');
+                                  },
+                                },
+                                'Hủy',
+                              ),
+                            )
+                          : h(
+                              Button,
+                              {
+                                size: 'sm',
+                                variant: 'outline',
+                                onClick: () => setAppealingDeductionId(d.id || d.deductionId),
+                              },
+                              'Phúc khảo',
                             ),
-                          )
-                        : h(
-                            Button,
-                            {
-                              size: 'sm',
-                              variant: 'outline',
-                              onClick: () => setAppealingDeductionId(d.id || d.deductionId),
-                            },
-                            'Phúc khảo',
-                          ),
                   ),
                 ),
             )
