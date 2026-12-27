@@ -795,3 +795,9 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Used Codex, Git, Node and GitHub CLI to add four fake-model tests, one per commit. They cover prose before JSON, an unknown verdict, evidence quoted from a stripped comment and exact evidence at the wrong line.
 - Rejected a checker change because all four cases already returned `unsure` with empty evidence. The first version of the wrong-line control used a local identifier that the sanitizer masks. Replaced it with a return statement so the control isolates the line number.
 - Each focused test passed on the existing checker. The local `npm run check` passed with 92 unit and 68 contract tests. The combined candidate uses the existing dev and custom datasets, scorer and Gemini Free tier CI budget. [PR checks](https://github.com/AWAD-26-27/awad-leetkob/pull/44/checks)
+
+## 2026-12-27 — Nam Anh — PA6 rehearsal (#46)
+
+- Codex used Git, GitHub Actions logs and artifacts, PowerShell, Node and Docker. Added the [handoff](docs/pa6-demo.md) and an opt-in three-submission worker replay.
+- Rejected treating scripted responses as live TA evidence or attributing archived PR metrics to the deployed SHA. Left production settings, labels and gates unchanged.
+- Local checks passed (92 unit, 68 contract, nine Docker controls and the replay). Offline CLI and Docker predictions matched. The unchanged scorer failed offline at 40.5% recall and 46.1% unsure. Staging IDs and final live evaluation remain open.
