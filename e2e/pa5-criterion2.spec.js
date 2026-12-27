@@ -41,8 +41,7 @@ test('L02: student submission persists status after reload', async ({ page }) =>
   await page.locator('#code-editor-textarea').fill('#include <iostream>\nint main(){return 0;}');
   const submitResPromise = page.waitForResponse(
     (response) =>
-      response.url().endsWith('/api/labs/1/submissions') &&
-      response.request().method() === 'POST',
+      response.url().endsWith('/api/labs/1/submissions') && response.request().method() === 'POST',
   );
   await page.locator('#submit-code-btn').click();
   const submitRes = await submitResPromise;
@@ -56,6 +55,8 @@ test('L02: student submission persists status after reload', async ({ page }) =>
 
     // Reload and verify the submission remains visible in history
     await page.reload();
+    await page.locator('#student-class-tab-labs').click();
+    await page.locator('.student-enter-lab-btn').first().click();
     await page.locator('#student-lab-tab-history').click();
     await expect(page.locator(`#submission-row-${submitted.id}`)).toContainText(
       /QUEUED|JUDGING|JUDGED/,
