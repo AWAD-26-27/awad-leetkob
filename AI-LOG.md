@@ -795,3 +795,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Used Codex, Git, Node and GitHub CLI to add four fake-model tests, one per commit. They cover prose before JSON, an unknown verdict, evidence quoted from a stripped comment and exact evidence at the wrong line.
 - Rejected a checker change because all four cases already returned `unsure` with empty evidence. The first version of the wrong-line control used a local identifier that the sanitizer masks. Replaced it with a return statement so the control isolates the line number.
 - Each focused test passed on the existing checker. The local `npm run check` passed with 92 unit and 68 contract tests. The combined candidate uses the existing dev and custom datasets, scorer and Gemini Free tier CI budget. [PR checks](https://github.com/AWAD-26-27/awad-leetkob/pull/44/checks)
+
+## 2026-12-27 · Tường · PA6 L02/L03 browser regression and handoff brief
+
+- Tools: Antigravity, Git, Node 22 and Playwright (Chromium).
+- Changed: Added `docs/pa6/` (`l01-scenario.md`, `l02-demo-steps.md`, `l04-handoff-brief.md`), added `e2e/appeals.spec.js` (L03 role `403`, cross-student `404`, single-POST focus check), and expanded `e2e/pa5-criterion2.spec.js` (L02 publish `409` check and submission persistence after reload).
+- Rejected: Kept `eval/`, `test/`, scorers, and `SubmissionRow.js` unchanged because no bug reproduced in the focused appeal check on the baseline. Also avoided running `prettier --write .` globally due to Windows CRLF checkout line endings.
+- Verification: `npm run lint` passed (0 errors), unit tests passed, contract tests passed (68/68), and `npm run e2e` passed (6/6 in Chromium, 14.9s). First E2E draft failed because student navigation used `#/labs/1` directly instead of `#student-class-tab-labs` -> `.student-enter-lab-btn`; fixed and re-ran green.
