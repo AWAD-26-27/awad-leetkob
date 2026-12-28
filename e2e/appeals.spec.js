@@ -63,9 +63,7 @@ test('L03: Chromium appeal form stays single-POST when clicking Send while focus
     await reasonInput.fill('Kiểm tra focus và số POST khi gửi phúc khảo');
     await expect(reasonInput).toBeFocused();
     await page.getByRole('button', { name: 'Gửi' }).click();
-    await expect
-      .poll(() => appealPosts.length, { timeout: 5000 })
-      .toBe(1);
+    await expect.poll(() => appealPosts.length, { timeout: 5000 }).toBe(1);
     expect(appealPosts).toHaveLength(1);
   }
 });
