@@ -42,24 +42,13 @@ test('L03: Chromium appeal form stays single-POST when clicking Send while focus
 }) => {
   const taToken = await apiLogin(request, 'ta_a');
 
-  // Ensure lab 1 is reviewed and published so student_1 has a published deduction
-  const queueRes = await request.get('/api/labs/1/queue', {
+  // Ensure lab 1 submission #1 is confirmed and published so stu1 has a published deduction
+  const reviewRes = await request.post('/api/submissions/1/review', {
     headers: { Authorization: `Bearer ${taToken}` },
+    data: { decision: 'confirm' },
   });
-  expect(queueRes.status()).toBe(200);
-  const queueBody = await queueRes.json();
-  for (const item of queueBody.items || []) {
-    if (item.status === 'pending' && item.constraintCode) {
-      const reviewRes = await request.post(
-        `/api/submissions/${item.submissionId}/constraints/${item.constraintCode}/review`,
-        {
-          headers: { Authorization: `Bearer ${taToken}` },
-          data: { decision: 'confirm' },
-        },
-      );
-      expect(reviewRes.status()).toBe(200);
-    }
-  }
+  expect([200, 409]).toContain(reviewRes.status());
+
   const publishRes = await request.post('/api/labs/1/publish', {
     headers: { Authorization: `Bearer ${taToken}` },
   });
@@ -73,16 +62,13 @@ test('L03: Chromium appeal form stays single-POST when clicking Send while focus
     }
   });
   page.on('response', (res) => {
-    if (
-      res.request().method() === 'POST' &&
-      /\/api\/submissions\/\d+\/appeals$/.test(res.url())
-    ) {
+    if (res.request().method() === 'POST' && /\/api\/submissions\/\d+\/appeals$/.test(res.url())) {
       appealStatuses.push(res.status());
     }
   });
 
   await page.goto('/#/login');
-  await page.locator('#login-username').fill('student_1');
+  await page.locator('#login-username').fill('stu1');
   await page.locator('#login-password').fill('password123');
   await page.locator('#login-submit-btn').click();
   await expect(page.locator('#user-menu-role')).toHaveText('Sinh viên • Lớp 1');
@@ -101,6 +87,7 @@ test('L03: Chromium appeal form stays single-POST when clicking Send while focus
   await page.getByRole('button', { name: 'Gửi' }).click();
 
   await expect.poll(() => appealPosts.length, { timeout: 5000 }).toBe(1);
+  await expect.poll(() => appealStatuses.length, { timeout: 5000 }).toBe(1);
   expect(appealPosts).toHaveLength(1);
   expect(appealStatuses).toEqual([201]);
 
