@@ -808,3 +808,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Codex used Git, GitHub Actions logs and artifacts, PowerShell, Node and Docker. Added the [handoff](docs/pa6-demo.md) and an opt-in three-submission worker replay.
 - Rejected treating scripted responses as live TA evidence or attributing archived PR metrics to the deployed SHA. Left production settings, labels and gates unchanged.
 - Local checks passed (92 unit, 68 contract, nine Docker controls and the replay). Offline CLI and Docker predictions matched. The unchanged scorer failed offline at 40.5% recall and 46.1% unsure. Staging IDs and final live evaluation remain open.
+
+## 2026-12-28 · Tú · PA6 staging và bàn giao #47
+
+- Công cụ: Codex, Git/GitHub CLI, Docker, Node, SQLite, Chromium và SSH. Đối chiếu rubric, Form, rubric feedback đã được Tú cung cấp và lịch nhóm.
+- Changed: Dựng workspace từ `9ddc4be`, tích hợp phần replay của PR #48 với phần Tường đã merge và giữ cả hai mục log. Dựng staging chỉ loopback với DB và danh tính tổng hợp, snapshot SQLite PA5 qua backup online, và bổ sung [runbook bàn giao](docs/pa6/tu-readiness.md).
+- Rejected: Chưa chuyển URL chấm sang PA6 trong cửa sổ PA5. Vì chưa đối chiếu được ID key CI, chưa thu hồi `marking.env`. Một lượt smoke dùng mô tả ban-list tự viết cho C1 và cả hai constraint cần duyệt. Lượt sau dùng đúng ban-list có sẵn, ghi rõ source của từng verdict và duyệt đủ các mục trước Publish. App, scorer và ngưỡng không thay đổi.
+- Verification: Baseline `9ddc4be` qua `npm run check`, 6 browser tests và [CI đúng SHA](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52221120075). Staging lab 2 / bài 2 ghi `queued → Accepted`, một job, điểm hiện sau Publish, `/ops` nối qua sandbox đến `save-verdict`. Lượt này chạy `MODEL_OFF=1`. Ứng viên `7ae13be` qua 92 unit, 68 contract, 6 Playwright và 11 ca Docker/worker. Lab 3/bài 3 và thử rollback về `b66811a` trên bản sao staging có [minh chứng tổng hợp](evidence/pa6/tu-staging.json). Azure vẫn phục vụ `b66811a`; snapshot production qua `integrity_check`.
