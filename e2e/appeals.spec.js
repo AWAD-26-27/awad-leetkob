@@ -41,7 +41,6 @@ test('L03: Chromium appeal form stays single-POST when clicking Send while focus
   request,
 }) => {
   const taToken = await apiLogin(request, 'ta_a');
-  const student1Token = await apiLogin(request, 'student_1');
 
   // Ensure lab 1 is reviewed and published so student_1 has a published deduction
   const queueRes = await request.get('/api/labs/1/queue', {
