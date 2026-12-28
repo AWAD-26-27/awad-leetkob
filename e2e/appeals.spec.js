@@ -38,16 +38,37 @@ test('L03: appeal role checks and cross-student isolation per contract', async (
 
 test('L03: Chromium appeal form stays single-POST when clicking Send while focused', async ({
   page,
+  request,
 }) => {
+  const taToken = await apiLogin(request, 'ta_a');
+
+  // Ensure lab 1 submission #1 is confirmed and published so stu1 has a published deduction
+  const reviewRes = await request.post('/api/submissions/1/review', {
+    headers: { Authorization: `Bearer ${taToken}` },
+    data: { decision: 'confirm' },
+  });
+  expect([200, 409]).toContain(reviewRes.status());
+
+  const publishRes = await request.post('/api/labs/1/publish', {
+    headers: { Authorization: `Bearer ${taToken}` },
+  });
+  expect([200, 409]).toContain(publishRes.status());
+
   const appealPosts = [];
+  const appealStatuses = [];
   page.on('request', (req) => {
     if (req.method() === 'POST' && /\/api\/submissions\/\d+\/appeals$/.test(req.url())) {
       appealPosts.push(req.url());
     }
   });
+  page.on('response', (res) => {
+    if (res.request().method() === 'POST' && /\/api\/submissions\/\d+\/appeals$/.test(res.url())) {
+      appealStatuses.push(res.status());
+    }
+  });
 
   await page.goto('/#/login');
-  await page.locator('#login-username').fill('student_1');
+  await page.locator('#login-username').fill('stu1');
   await page.locator('#login-password').fill('password123');
   await page.locator('#login-submit-btn').click();
   await expect(page.locator('#user-menu-role')).toHaveText('Sinh viên • Lớp 1');
@@ -57,13 +78,23 @@ test('L03: Chromium appeal form stays single-POST when clicking Send while focus
   await page.locator('#student-lab-tab-history').click();
 
   const appealBtn = page.getByRole('button', { name: 'Phúc khảo' }).first();
-  if (await appealBtn.isVisible().catch(() => false)) {
-    await appealBtn.click();
-    const reasonInput = page.getByPlaceholder('Lý do phúc khảo...');
-    await reasonInput.fill('Kiểm tra focus và số POST khi gửi phúc khảo');
-    await expect(reasonInput).toBeFocused();
-    await page.getByRole('button', { name: 'Gửi' }).click();
-    await expect.poll(() => appealPosts.length, { timeout: 5000 }).toBe(1);
-    expect(appealPosts).toHaveLength(1);
-  }
+  await expect(appealBtn).toBeVisible();
+  await appealBtn.click();
+
+  const reasonInput = page.getByPlaceholder('Lý do phúc khảo...');
+  await reasonInput.fill('Kiểm tra focus và số POST khi gửi phúc khảo');
+  await expect(reasonInput).toBeFocused();
+  await page.getByRole('button', { name: 'Gửi' }).click();
+
+  await expect.poll(() => appealPosts.length, { timeout: 5000 }).toBe(1);
+  await expect.poll(() => appealStatuses.length, { timeout: 5000 }).toBe(1);
+  expect(appealPosts).toHaveLength(1);
+  expect(appealStatuses).toEqual([201]);
+
+  // Verify status persists after reload
+  await page.reload();
+  await page.locator('#student-class-tab-labs').click();
+  await page.locator('.student-enter-lab-btn').first().click();
+  await page.locator('#student-lab-tab-history').click();
+  await expect(page.getByText('Phúc khảo: PENDING').first()).toBeVisible();
 });

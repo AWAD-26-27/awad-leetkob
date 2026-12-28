@@ -1,4 +1,4 @@
-import { h, Fragment, useState } from '../../../lib/react.js';
+import { h, Fragment, useState, useRef } from '../../../lib/react.js';
 import { Badge, Button, Input } from '../../../components/ui/index.js';
 import { formatTime } from '../../../utils/formatTime.js';
 import { VERDICT_CONFIG } from '../../../config/constants.js';
@@ -21,6 +21,7 @@ export function SubmissionRow({ sub, isSelected = false, onSelect, onAppealSubmi
   const { toast } = useToast();
   const [appealingDeductionId, setAppealingDeductionId] = useState(null);
   const [appealReason, setAppealReason] = useState('');
+  const appealReasonRef = useRef('');
   const [submittingAppeal, setSubmittingAppeal] = useState(false);
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [submittedAppeals, setSubmittedAppeals] = useState({});
@@ -33,7 +34,7 @@ export function SubmissionRow({ sub, isSelected = false, onSelect, onAppealSubmi
   const publishedGrade = sub.publishedGrade;
 
   const handleAppealSubmit = async (deductionId) => {
-    const reason = appealReason.trim();
+    const reason = (appealReasonRef.current || appealReason).trim();
     if (!reason) {
       toast.error('Vui lòng nhập lý do phúc khảo');
       return;
@@ -44,6 +45,7 @@ export function SubmissionRow({ sub, isSelected = false, onSelect, onAppealSubmi
       setSubmittedAppeals((previous) => ({ ...previous, [deductionId]: true }));
       toast.success('Đã gửi yêu cầu phúc khảo');
       setAppealingDeductionId(null);
+      appealReasonRef.current = '';
       setAppealReason('');
       if (onAppealSubmitted) onAppealSubmitted();
     } catch (err) {
@@ -247,8 +249,10 @@ export function SubmissionRow({ sub, isSelected = false, onSelect, onAppealSubmi
                               },
                               h(Input, {
                                 placeholder: 'Lý do phúc khảo...',
-                                value: appealReason,
-                                onChange: (e) => setAppealReason(e.target.value),
+                                defaultValue: appealReasonRef.current,
+                                onInput: (e) => {
+                                  appealReasonRef.current = e.target.value;
+                                },
                               }),
                               h(
                                 Button,
@@ -267,6 +271,7 @@ export function SubmissionRow({ sub, isSelected = false, onSelect, onAppealSubmi
                                   variant: 'secondary',
                                   onClick: () => {
                                     setAppealingDeductionId(null);
+                                    appealReasonRef.current = '';
                                     setAppealReason('');
                                   },
                                 },

@@ -802,3 +802,26 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Added `docs/pa6/` (`l01-scenario.md`, `l02-demo-steps.md`, `l04-handoff-brief.md`), added `e2e/appeals.spec.js` (L03 role `403`, cross-student `404`, single-POST focus check), and expanded `e2e/pa5-criterion2.spec.js` (L02 publish `409` check and submission persistence after reload).
 - Rejected: Kept `eval/`, `test/`, scorers, and `SubmissionRow.js` unchanged because no bug reproduced in the focused appeal check on the baseline. Also avoided running `prettier --write .` globally due to Windows CRLF checkout line endings.
 - Verification: `npm run lint` passed (0 errors), unit tests passed, contract tests passed (68/68), and `npm run e2e` passed (6/6 in Chromium, 14.9s). First E2E draft failed because student navigation used `#/labs/1` directly instead of `#student-class-tab-labs` -> `.student-enter-lab-btn`; fixed and re-ran green.
+
+
+## 2026-12-29 — Tường — Fix L03 appeal focus POST bug and harden E2E assertions
+
+- **Tool/model:** Antigravity Assistant.
+- **Branch:** `fix/pa6-appeal-focus-post` (branched from `feat/pa6-tuong` @ `7a17cfa`).
+- **Root cause:**
+  1. `e2e/appeals.spec.js` previously guarded assertions behind `if (await appealBtn.isVisible().catch(() => false))`, silently skipping when no published deduction was present.
+  2. `src/frontend/src/features/submissions/components/SubmissionRow.js` bound native `onChange` (which fires on blur) on the appeal reason `<Input>`. In the custom runtime (`src/frontend/src/lib/react.js`), `updateDOM` replaces `container.innerHTML = ''`, destroying the `Gửi` button between `mousedown` (blur) and `mouseup`/`click` and dropping the `POST` (`0 POST`).
+- **Changed:**
+  - `docs/pa6/l03-red-evidence.md` & `e2e/appeals.spec.js` (commit `a5c0030`): removed silent `if (isVisible)`, asserted `Phúc khảo` button visibility, checked `POST 201` count and reload persistence, and recorded red run output before fixing.
+  - `src/frontend/src/features/submissions/components/SubmissionRow.js`: switched appeal reason input from `onChange` state updates to `onInput` + `useRef` so clicking `Gửi` while focused fires `click` directly without blur-triggered DOM replacement.
+  - `docs/pa6/l15-rehearsal.md`: updated rehearsal commit list to cover the red-to-green appeal focus fix.
+- **Validation:**
+  - Red run before fix: `npm run e2e -- e2e/appeals.spec.js` exited 1 (`Phúc khảo` button assertion enforced instead of skipped).
+  - Contract suite: `npm run contract` passed **68/68** (including `409 reviews-pending`, Publish `200`, counted latest submission AC→WA, and appeal workflow).
+  - Lint: `npm run lint` clean after removing unused `student1Token`.
+- **Evidence:**
+  - Red evidence: `docs/pa6/l03-red-evidence.md` (commit `a5c0030`)
+  - Fix diff: `src/frontend/src/features/submissions/components/SubmissionRow.js`
+  - Contract checks: `npm run contract` (`68/68` pass)
+  - Rehearsal checklist: `docs/pa6/l15-rehearsal.md`
+  - Remaining staging step: run on staging lab with published deduction to capture synthetic Lab ID, Submission ID, and 2 Appeal IDs (accept/reject) for Tú (#47) and Nam Anh (#46).

@@ -17,5 +17,5 @@
 
 ## 2–3 Commits Prepared to Explain
 1. `7195580` — `docs(pa6): add L01 scenario, L02 demo steps, and L04 handoff brief` (defines allowed files, preserved tests, and acceptance criteria before edits).
-2. `67179fb` — `test(e2e): add L03 appeal isolation/focus test and expand L02 lifecycle check` (verifies role `403`, cross-student `404`, single-POST Chromium appeal submission, `409` pending publish guard, and reload persistence).
-3. `78b465e` — `docs(pa6): log L02/L03 verification and handoff decision in AI-LOG` (records rejected changes and local verification evidence).
+2. `a5c0030` — `test(l03): record red run evidence for missing appeal button and focus bug` (removes silent `if (isVisible)` skip in `e2e/appeals.spec.js` and logs the red failure before fixing).
+3. `fix/pa6-appeal-focus-post` — fixes `SubmissionRow.js` to capture appeal reason via `onInput` + `useRef` instead of blur-triggered `onChange` full DOM tear-down, ensuring single `POST 201` when clicking `Gửi` while focused.
