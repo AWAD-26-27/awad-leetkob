@@ -802,3 +802,9 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Added `docs/pa6/` (`l01-scenario.md`, `l02-demo-steps.md`, `l04-handoff-brief.md`), added `e2e/appeals.spec.js` (L03 role `403`, cross-student `404`, single-POST focus check), and expanded `e2e/pa5-criterion2.spec.js` (L02 publish `409` check and submission persistence after reload).
 - Rejected: Kept `eval/`, `test/`, scorers, and `SubmissionRow.js` unchanged because no bug reproduced in the focused appeal check on the baseline. Also avoided running `prettier --write .` globally due to Windows CRLF checkout line endings.
 - Verification: `npm run lint` passed (0 errors), unit tests passed, contract tests passed (68/68), and `npm run e2e` passed (6/6 in Chromium, 14.9s). First E2E draft failed because student navigation used `#/labs/1` directly instead of `#student-class-tab-labs` -> `.student-enter-lab-btn`; fixed and re-ran green.
+
+## 2026-12-27 — Nam Anh — PA6 rehearsal (#46)
+
+- Codex used Git, GitHub Actions logs and artifacts, PowerShell, Node and Docker. Added the [handoff](docs/pa6-demo.md) and an opt-in three-submission worker replay.
+- Rejected treating scripted responses as live TA evidence or attributing archived PR metrics to the deployed SHA. Left production settings, labels and gates unchanged.
+- Local checks passed (92 unit, 68 contract, nine Docker controls and the replay). Offline CLI and Docker predictions matched. The unchanged scorer failed offline at 40.5% recall and 46.1% unsure. Staging IDs and final live evaluation remain open.
