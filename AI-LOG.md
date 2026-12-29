@@ -831,3 +831,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
   - Contract checks: `npm run contract` (`68/68` pass)
   - Rehearsal checklist: `docs/pa6/l15-rehearsal.md`
   - Remaining staging step: run on staging lab with published deduction to capture synthetic Lab ID, Submission ID, and 2 Appeal IDs (accept/reject) for Tú (#47) and Nam Anh (#46).
+
+## 2026-12-29 — Nam Anh — PA6 candidate verification & handoff (#53)
+
+- **Tools:** Antigravity, Git/GitHub CLI, Node, Docker, and Playwright (Chromium).
+- **Changed:** Branched `docs/pa6-demo-53` from `origin/main` (`6e0d8c4`, post-PR #55), merged prior #46 work (`d2bd70b`) preserving all `AI-LOG.md` entries, upgraded [test/pa6-demo.test.js](test/pa6-demo.test.js) to replay all three F5–F7 cases through the real HTTP server, Docker worker, TA review queue (`GET /api/labs/:labId/queue`), and `/ops?submissionId=` traces, and updated [docs/pa6-demo.md](docs/pa6-demo.md) with the 29 Dec verification results, recent live eval artifacts (`52316074099`, `52317576137`, `52359031602`), W2.2/W3 rule-diff chains, and consolidated PDF permalink table.
+- **Rejected:** Did not call the real Gemini API or modify production code, datasets, or thresholds without Tú's staging/quota approval. Changed Case 2 (F6) from a recursive `pass` to an iterative `Accepted` solution so the real model produces a `violation` with a mandatory exact evidence line that always appears in the TA review queue instead of being 10%-sampled.
+- **Validation:** On `6e0d8c4` + `#46`: `npm run check` passed (ESLint 0, Prettier 0, 92 unit, 68 contract), `npm run e2e` passed (6/6 Chromium), `test/sandbox.test.js` passed (9/9), `test/worker.test.js` passed (1/1), `test/pa6-demo.test.js` passed (1/1 with HTTP→`/ops` and TA queue assertions), and offline `--network none` CLI/Docker checker outputs matched SHA-256 on both `eval/dev` (`00a38f64...`, 102/102) and `eval/custom` (`c53a2472...`, 20/20). Live staging F6 model run, shared-flow `/ops` trace ID, and teammate W2.2/W3 sign-off remain open for 02/01.

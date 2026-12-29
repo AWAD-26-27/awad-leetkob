@@ -1,111 +1,169 @@
-# PA6 rehearsal · Nam Anh · [#46](https://github.com/AWAD-26-27/awad-leetkob/issues/46)
+# PA6 rehearsal & verification · Nam Anh · [#53](https://github.com/AWAD-26-27/awad-leetkob/issues/53) (cont. [#46](https://github.com/AWAD-26-27/awad-leetkob/issues/46))
 
-27 Dec 2026 · application and datasets at [b66811a](https://github.com/AWAD-26-27/awad-leetkob/tree/b66811a) (pa5 and origin/main). Open the following sections in order for F4–F7, F10–F11 and W2.2/W3. Use the deployed version probe and the actual demo accounts at rehearsal.
+29 Dec 2026 (ICT) · verified on `origin/main` at [6e0d8c4](https://github.com/AWAD-26-27/awad-leetkob/tree/6e0d8c4) (includes PR #55 appeal focus fix) with [#46](https://github.com/AWAD-26-27/awad-leetkob/issues/46) merged (`c6283bf`). Open the sections below in order for **F4–F7, F10–F11, W2.2, W3.1–W3.3** and Nam Anh's L15 demo slice. Keep local simulated results strictly separate from live staging evidence (due **02/01/2027 ICT**).
 
-## L05 · Sandbox
+## L05 · Sandbox & worker recovery
 
-[Green tag job](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/50522119174/job/155889592488) · [tests and assertions](../test/sandbox.test.js#L64) · [limits](../src/sandbox.js#L11) · [Docker arguments](../src/sandbox.js#L70). The [worker](../src/worker.js#L42) defaults to runSandbox and [passes only code and tests](../src/worker.js#L260). The replay below uses that default. Local image ID starts with `529af58d6629`. All nine passed locally without skips and in tag CI.
+[PA5 tag sandbox CI](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/50522119174/job/155889592488) · [PR #51 sandbox CI](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52317576108/job/161803713221) · [`main` 6e0d8c4 CI](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52363537887) · [sandbox tests](../test/sandbox.test.js#L64) · [worker recovery test](../test/worker.test.js#L58) · [limits](../src/sandbox.js#L11) · [Docker arguments](../src/sandbox.js#L70).
 
-| Test and control | Production setting | Observed locally |
+The [worker](../src/worker.js#L42) defaults to `runSandbox` and [passes only code and tests](../src/worker.js#L260). On 29 Dec 2026 (`6e0d8c4` base, sandbox image `sha256:cf50eb1ff107`), all **9/9** sandbox controls, **1/1** worker restart/recovery test (`test/worker.test.js`), **1/1** HTTP/Docker/TA/`/ops` replay (`test/pa6-demo.test.js`), `npm run check` (**92** unit + **68** contract + lint/format), and `npm run e2e` (**6/6** Chromium) passed locally without skips.
+
+| Test and control | Production setting | Observed locally (29 Dec) |
 | --- | --- | --- |
-| 01 outbound route | network none | loopback only |
-| 02 CPU | 1 CPU, 3 s soft / 4 s hard | 1 s test override, TLE before wall |
+| 01 outbound route | `--network none` | loopback only |
+| 02 CPU | 1 CPU, 3 s soft / 4 s hard | 1 s override, TLE before wall |
 | 03 wall | 8 s | 3 s override, TLE and container removed |
 | 04 memory | memory and memory-swap both 256 MiB | 270 MiB allocation hit MLE |
-| 05 tasks | PID limit 64 | next task refused |
-| 06 output | stdout and stderr share 64 KiB | 2048 B override, OLE |
+| 05 tasks | `--pids-limit 64` | 64-task cgroup limit refused next task |
+| 06 output | stdout + stderr share 64 KiB | 2048 B override, OLE |
 | 07 identity | UID/GID 10001 | UID 10001 |
-| 08 mounts | read-only root, scratch tmpfs | no host bind or Docker socket |
-| 09 secrets | no inherited host secrets, blank proxy variables | compiler and runtime canaries absent, unprivileged |
+| 08 mounts | read-only root, scratch tmpfs | no host bind mounts or Docker socket |
+| 09 secrets | no inherited host secrets, blank proxy vars | compiler and runtime canaries absent |
+| Worker recovery | SQLite lease expiry & restart | queued (1 attempt) and expired (2 attempts) judged exactly once |
 
-Run from the repo root in Bash after npm ci with Docker running.
+Run from the repo root in Bash after `npm ci` with Docker running:
 
 ```bash
-export SANDBOX_IMAGE=leetkob-cpp-sandbox:pa6-46
+export SANDBOX_IMAGE=leetkob-cpp-sandbox:pa6-53
 docker build -t "$SANDBOX_IMAGE" sandbox
 CI=true node --test --test-reporter=spec test/sandbox.test.js
+MODEL_OFF=1 node --test --test-reporter=spec test/worker.test.js
 node --test --test-reporter=spec test/pa6-demo.test.js
 node --test test/unit/checker-model.test.js test/unit/worker.test.js
 ```
 
-## L06 · Shared lab for [Tường](https://github.com/AWAD-26-27/awad-leetkob/issues/45)
+## L06 · Three synthetic cases for F5–F7 (shared with [Tường #52](https://github.com/AWAD-26-27/awad-leetkob/issues/52) & [Tú #54](https://github.com/AWAD-26-27/awad-leetkob/issues/54))
 
-Use [this lab definition](../test/fixtures/pa3-checker-handoff.json) with empty stdin and stdout. Return zero. C1 prohibits calling `std::min`. C2 requires recursion. Submit in order with separate synthetic students so each attempt stays visible. [Replay source](../test/pa6-demo.test.js) uses real Docker, SQLite, worker and checker with scripted C2 responses and two reservations in a fresh lab. All three were Accepted. Local lab 1, 06:21 UTC, zero external calls. Trace IDs are local and regenerated each run.
+Use the shared lab definition from [pa3-checker-handoff.json](../test/fixtures/pa3-checker-handoff.json): empty stdin, empty stdout, return `0`; **C1** `Do not call \`std::min\`.` (deduction 2, AST hard rule) and **C2** `Use recursion.` (deduction 2, semantic rule).
 
-| Submission | C1 hard_rule | C2 expected and observed | Simulated calls C1/C2 | Local trace |
-| --- | --- | --- | --- | --- |
-| 1 | violation L2 | violation L2, model | 0/1 | efb699d7-4cc0-4ad7-bbdc-89e40632494d |
-| 2 | pass | pass L1, model | 0/1 | 0237b8eb-a09f-42df-8f1c-2ec5c9f9f389 |
-| 3 | pass | unsure, no evidence, guardrail_fallback, lab_call_cap, pending | 0/0 | 598f086f-9f6d-4795-a3d0-af7139660618 |
+Submit the three synthetic cases in order into a fresh lab with **per-lab cap = 2** (so Cases 1 and 2 use the two model reservations and Case 3 exercises the `lab_call_cap` guardrail). Case 2 uses an iterative loop that returns `0` (`Accepted`), passes C1 (`0` model calls), and violates C2 so the model verdict is `violation` with a mandatory exact evidence line (`src/checker/model.js` rejects any `violation` with empty evidence) and is **always** shown in the TA review queue (`review-model.js` samples `pass` at 10% and a `pass` may omit evidence).
 
-**1 · Hard rule**
+**Case 1 · F5 (Hard rule violation + 0 model calls on C1)**
 
 ```cpp
 #include <algorithm>
 int main() { return std::min(0, 1); }
 ```
 
-**2 · Semantic**
+**Case 2 · F6 (Accepted + semantic model verdict + exact evidence line in TA queue)**
+
+```cpp
+int main() {
+  int s = 0;
+  for (int i = 0; i < 3; ++i) s += i;
+  return s - 3;
+}
+```
+
+**Case 3 · F7 (Guardrail cap fallback → `unsure` / `lab_call_cap` / `pending` TA review)**
 
 ```cpp
 int f(int n) { return n ? f(n - 1) : 0; }
 int main() { return f(3); }
 ```
 
-**3 · Review fixture**
+### Local simulated replay (29 Dec 2026, 02:17 UTC — zero external model calls)
 
-```cpp
-int main() { return 0; }
-```
+[Replay test](../test/pa6-demo.test.js) runs the real HTTP app (`createApp` + `/ops`), SQLite, Docker sandbox, worker, checker, and TA review queue (`GET /api/labs/:labId/queue`) with `maxModelCalls: 2` and deterministic fixture responses for C2 (`sim-req-1`, `sim-req-2`). Trace IDs below are local and regenerated each run.
 
-Staging still needed. Have Tú confirm the live model and available quota. In the TA view capture the actual Accepted result, C2 verdict, source and quoted line for case 2. A pass may omit evidence. If so, use case 1's live C2 violation to show the quote if returned. Record UTC, SHA, lab, submission, trace and provider request IDs and observed calls. Keep case 3 local unless staging has an isolated exhausted cap. With quota available it can get a real verdict. Show the pending row before TA action. Keep prompts and identities out of exports. [Sanitization and wrong-line tests](../test/unit/checker-model.test.js#L36) exercise synthetic names, comments and invalid evidence.
+| Case | Local sub ID | Judge | C1 (`hard_rule`, 0 calls) | C2 (TA queue view) | Sim calls C1/C2 | `/ops` trace stages | Local trace ID |
+| --- | ---: | --- | --- | --- | --- | --- | --- |
+| 1 (F5) | 4 | `Accepted` | `violation` L2 | `violation` L2, `model`, `pending` (`sim-req-1`) | 0/1 | `http → queue → sandbox → hard-rules → model → save-verdict → worker` | `5fd5e1eb-a50b-4441-b135-18d67a6785c2` |
+| 2 (F6) | 5 | `Accepted` | `pass` | `violation` L3 (`for (int i = 0; ...)`), `model`, `pending` (`sim-req-2`) | 0/1 | `http → queue → sandbox → hard-rules → model → save-verdict → worker` | `b1f7cc02-b3fa-4e60-8243-02ac0e35fb43` |
+| 3 (F7) | 6 | `Accepted` | `pass` | `unsure`, `guardrail_fallback`, `lab_call_cap`, `pending`, evidence `[]` | 0/0 | `http → queue → sandbox → hard-rules → save-verdict → worker` | `368b2701-1c84-4549-82bb-a8d6da29d5d7` |
 
-## L07–08 · CLI and evaluation for [Tú](https://github.com/AWAD-26-27/awad-leetkob/issues/47)
+Guardrail controls for sanitization, prose-before-JSON, unknown verdict, comment-quote injection, and wrong-line evidence are covered in [checker-model.test.js](../test/unit/checker-model.test.js#L36) (92 unit tests pass).
+
+### Staging live-model evidence (pending Tú staging/quota approval — due 02/01/2027 ICT)
+
+Do not fill from local simulations. Run on Tú's approved staging/demo host with the approved model/quota config, keep prompts and real student identities out of exports, and record only synthetic IDs:
+
+| Field | F5 (Hard rule) | F6 (Real model live) | F7 (Cap/fallback) |
+| --- | --- | --- | --- |
+| Deployed SHA (`/api/version`) | `<TBD>` | `<TBD>` | `<TBD>` |
+| Timestamp (UTC / ICT) | `<TBD>` | `<TBD>` | `<TBD>` |
+| Approved model / lab cap (Tú) | `<TBD>` | `<TBD>` | `<TBD>` |
+| Synthetic Lab ID / Submission ID | `<TBD>` | `<TBD>` | `<TBD>` |
+| Trace ID (`/ops?submissionId=`) | `<TBD>` | `<TBD>` | `<TBD>` |
+| Provider request ID (`llm_call_logs`) | `0` calls on C1 | `<TBD>` | `0` calls (capped) |
+| TA window verdict, source & quoted line | `<TBD>` | `<TBD>` | `unsure` / `lab_call_cap` / `pending` |
+
+## L07–L08 · Checker CLI/container, live eval artifacts & held-out separation
 
 ```bash
 out=$(mktemp -d)
-MODEL_OFF=1 CHECKER_CALL_LOG="$out/dev.calls.jsonl" node src/checker/cli.js eval/dev "$out/dev.jsonl"
-docker build -f checker.Dockerfile -t leetkob-checker:pa6-46 .
-docker run --rm --network none -e MODEL_OFF=1 -e CHECKER_CALL_LOG=/out/docker.calls.jsonl \
-  --user "$(id -u):$(id -g)" \
-  --mount "type=bind,source=$PWD/eval/dev,target=/dataset,readonly" \
-  --mount "type=bind,source=$out,target=/out" leetkob-checker:pa6-46 /dataset /out/docker.jsonl
-cmp "$out/dev.jsonl" "$out/docker.jsonl"
-node eval/dev/eval.mjs --data eval/dev --predictions "$out/dev.jsonl" --json "$out/dev.json"
+docker build -f checker.Dockerfile -t leetkob-checker:pa6-53 .
+for ds in dev custom; do
+  MODEL_OFF=1 CHECKER_CALL_LOG="$out/$ds.cli.calls.jsonl" \
+    node src/checker/cli.js "eval/$ds" "$out/$ds.cli.jsonl"
+  docker run --rm --network none -e MODEL_OFF=1 \
+    -e CHECKER_CALL_LOG="/out/$ds.docker.calls.jsonl" \
+    --user "$(id -u):$(id -g)" \
+    --mount "type=bind,source=$PWD/eval/$ds,target=/dataset,readonly" \
+    --mount "type=bind,source=$out,target=/out" \
+    leetkob-checker:pa6-53 /dataset "/out/$ds.docker.jsonl"
+  cmp "$out/$ds.cli.jsonl" "$out/$ds.docker.jsonl"
+  node eval/dev/eval.mjs --data "eval/$ds" --predictions "$out/$ds.cli.jsonl" --json "$out/$ds.eval.json"
+done
 ```
 
-Local b66811a on Windows, Node 26.5.0. Both [dev](../eval/dev) JSONL files matched SHA-256 `00a38f640e70176d1524eee8ba3887c551827514e149839a407232f9a5a17568`. 47 solutions, 102 rows, none missing, both call logs empty. Expect scorer failure offline. Thresholds remain zero wrongful, recall ≥90%, unsure ≤20%.
+Verified locally on 29 Dec 2026 (`6e0d8c4` base, `--network none`, `MODEL_OFF=1`):
+- `eval/dev` (47 solutions, 102 pairs, 0 missing): CLI and Docker JSONL matched SHA-256 `00a38f640e70176d1524eee8ba3887c551827514e149839a407232f9a5a17568`; both call logs empty (0 calls).
+- `eval/custom` (10 solutions, 20 pairs, 0 missing): CLI and Docker JSONL matched SHA-256 `c53a2472e8e376dbdeb1c382ee825f88d0fa155437a5387cb4a0f47da668b7bc`; both call logs empty (0 calls).
+- Official scorer (`eval/dev/eval.mjs`) exited `1` offline as expected with the model disabled. Thresholds remain unchanged: `maxWrongful = 0`, `minRecall >= 90%`, `maxUnsure <= 20%`.
 
-| Evidence | Calls | Wrongful | Recall | Unsure |
-| --- | ---: | ---: | ---: | ---: |
-| Local dev, model off | 0 | 0 | 15/37 (40.5%) | 47/102 (46.1%) |
-| [PA4 held-out](pa5-feedback-evidence.md) | unknown | 1 | 47.7% | 41.0% |
-| [PA5 live dev](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/50515111198#artifacts) | 50 | 0 | 36/37 (97.3%) | 0/102 |
-| Same run, [custom](../eval/custom) | 10 | 0 | 100% | 0/20 |
+| Evidence & dataset | Checkout SHA (`run.json`) | Calls (confirmed / 503 retries) | Wrongful | Recall | Unsure |
+| --- | --- | --- | ---: | ---: | ---: |
+| Local `dev`, `MODEL_OFF=1` (29 Dec) | `c6283bf` (`6e0d8c4` + `#46`) | 0 (0 / 0) | 0 | 15/37 (40.5%) | 47/102 (46.1%) |
+| Local `custom`, `MODEL_OFF=1` (29 Dec) | `c6283bf` (`6e0d8c4` + `#46`) | 0 (0 / 0) | 0 | 3/5 (60.0%) | 10/20 (50.0%) |
+| **PA4 held-out (separate lecturer set)** ([note](pa5-feedback-evidence.md#required-live-evaluation)) | lecturer run | unknown | **1** | **47.7%** | **41.0%** |
+| [PA5 live eval #50515111198](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/50515111198#artifacts) (`dev` / `custom`) | `7a94b05` (PR head `a778a8c`) | `dev` 50 (47 / 3) · `custom` 10 (10 / 0) | 0 / 0 | 97.3% / 100% | 0% / 0% |
+| [PA6 exact `main` dispatch #52316074099](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52316074099#artifacts) (`dev` / `custom`) | `9ddc4be` (exact `main`) | `dev` 56 (47 / 9) · `custom` 11 (10 / 1) | 0 / 0 | 100% / 100% | 0% / 0% |
+| [PA6 PR #51 candidate #52317576137](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52317576137#artifacts) (`dev` / `custom`) | `8f171ad` (PR head `a24e733`) | `dev` 51 (47 / 4) · `custom` 12 (10 / 2) | 0 / 0 | 100% / 100% | 0% / 0% |
+| [PA6 PR #55 (`main` `6e0d8c4`) #52359031602](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52359031602#artifacts) (`dev` / `custom`) | `bfdbc7c` (PR head `d010aa1`) | `dev` 49 (47 / 2) · `custom` 12 (10 / 2) | 0 / 0 | 100% / 100% | 0% / 0% |
 
-Use `node scripts/pa4-eval.mjs --live pa4-eval-output` only in [authorized CI](../.github/workflows/pa4-live-eval.yml). Archived PR head a778a8c, run.json checkout **7a94b05**, gemini-3.5-flash-lite, 6 s interval, 90 total / 28 per lab, USD 0 logged. Three dev 503s recovered, zero timeouts. For the final candidate compare run.json commit to deployed SHA and rerun on that ref with Tú if different. Save run.json and scorer summaries. The pa5 tag push ran ordinary CI only.
+All CI live runs above used `node scripts/pa4-eval.mjs --live pa4-eval-output` in [pa4-live-eval.yml](../.github/workflows/pa4-live-eval.yml) (`gemini-3.5-flash-lite`, Free tier, 6 s interval, 90 total / 28 per lab, 0 timeouts, USD 0 logged). Always compare `run.json`'s checkout SHA against the final deployed demo SHA; if they differ (e.g., PR merge-ref vs `main`), run `workflow_dispatch` on the final demo SHA with Tú before finalizing F10/F11.
 
-- [Required red job](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46383305638/job/141727355569) and [blocked PR #30](../evidence/pa4-eval/pr-30-eval-gate-blocked.png) replayed old c453d23. [Ownership correction](https://github.com/AWAD-26-27/awad-leetkob/commit/e7e87b6) had already passed [dispatch](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46370993960) and [PR #29](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46379397976/job/141714587592). The red replay came later.
-- Artifact analysis in lieu of an independently reviewed new set. [Wrongful](postmortem/2026-11-30-resource-lifetime.md) came from citing vector use as a leak. The sole PA5 dev miss was [sort-merge/s08 C2](../eval/dev/solutions/sort-merge/s08.cpp#L25). The model passed the helper at lines 7, 10, 11, 14 while main calls SORT. This is a verdict miss. Invalid line evidence instead falls back to unsure. Offline abstentions reflect disabled calls. Held-out aggregates cannot attribute misses to transport or establish improvement across different datasets.
-- Same dev set and scorer, [pilot](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46369349213) versus [corrected runs](../PA4.md#kết-quả-pilot) went from one wrongful and 100% recall to zero wrongful and 97.3–100% recall. Keep this separate from held-out. No new labels or tuning claims.
+- **Red eval gate & green fix:** [Red required job](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46383305638/job/141727355569) and [blocked PR #30](../evidence/pa4-eval/pr-30-eval-gate-blocked.png) replayed pre-fix `c453d23` (1 wrongful on C3 `std::vector`). [Ownership prompt fix `e7e87b6`](https://github.com/AWAD-26-27/awad-leetkob/commit/e7e87b6) passed [dispatch #46370993960](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46370993960) and [PR #29 #46379397976](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46379397976/job/141714587592) (the red replay on PR #30 was run afterward to document gate enforcement).
+- **Failure breakdown (no cross-dataset improvement claims):** [PA4 wrongful postmortem](postmortem/2026-11-30-resource-lifetime.md) was a false `resource_lifetime` deduction on `std::vector`; PA5 dev miss (`sort-merge/s08 C2`, [line 25](../eval/dev/solutions/sort-merge/s08.cpp#L25)) was a semantic verdict miss; PA4 pilot vs corrected dev runs ([pilot #46369349213](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46369349213) vs [PA4.md](../PA4.md#kết-quả-pilot)) moved from 1 wrongful to 0 wrongful on the same dev set, while PA4 held-out remains a separate instructor dataset.
 
-The first corrected run also missed sort-merge/s06 C2 despite a violation verdict because the evidence was outside the labelled lines. That is an evidence miss.
+## L09 & L12 · `/ops` trace, staging handoff & PA5 SLO alert
 
-## L09 and L12 · Trace, alert and performance
+Open `/ops?submissionId=<id>` on the demo host with `grader` Basic auth (never commit credentials), expand the JSONL block, and verify one `traceId` plus valid `parentSpanId` links across `http → queue → sandbox → hard-rules → model → save-verdict → worker`. Events expire from SQLite after 7 days.
 
-Open `/ops?submissionId=387` on the demo host with ops access, replacing 387 with the fresh ID. Expand JSONL and match trace and parent span IDs. Events expire after seven days. Use the [archived trace and samples](https://github.com/AWAD-26-27/awad-leetkob/releases/download/pa5/azure-load-ops.json) for lab 25, submission 387, trace `84b7020b-7cea-4bac-98fd-98ef3f12ab91`. Queue 104 ms → worker 18,556 ms containing sandbox 11,294 ms, hard rules 16 ms, model 1,057 ms (HTTP 200), save-verdict 11 ms.
+- **Shared-flow staging trace (waiting on [Tường #52](https://github.com/AWAD-26-27/awad-leetkob/issues/52) & [Tú #54](https://github.com/AWAD-26-27/awad-leetkob/issues/54)):** once Tường sends the synthetic Lab ID and Submission ID from the shared staging flow, open `/ops?submissionId=<id>` and fill the live table in L06 above.
+- **Archived PA5 Azure trace & SLO alert (for SLO explanation):** [azure-load-ops.json](https://github.com/AWAD-26-27/awad-leetkob/releases/download/pa5/azure-load-ops.json) · [RESULT.md](https://github.com/AWAD-26-27/awad-leetkob/releases/download/pa5/RESULT.md) · [dashboard PNG](https://github.com/AWAD-26-27/awad-leetkob/releases/download/pa5/azure-load-dashboard.png). At `b66811a`, lab 25 submission 387 (`traceId` `84b7020b-7cea-4bac-98fd-98ef3f12ab91`) recorded `http (1 ms) → queue (104 ms) → worker (18,556 ms: sandbox 11,294 ms, hard-rules 16 ms, model 1,057 ms HTTP 200, save-verdict 11 ms)`. Across all 80 submissions: 80/80 `Accepted`, 0 lost, 80 provider successes, USD 0, drain 489.246 s, server p95 462.485 s (queue p95 450.382 s). The [60 s / ≥95% SLO](pa5-ops.md#slo-and-staging-drill) recorded 10/82 eligible jobs on time at `2026-12-19T18:20:00Z` (`pending`) and `18:21:00Z` (`firing`).
+- **L12 & extended eval:** deferred until live flow evidence on the final SHA is complete and isolated equal-quota staging is available.
 
-[Load report](https://github.com/AWAD-26-27/awad-leetkob/releases/download/pa5/RESULT.md) · [dashboard](https://github.com/AWAD-26-27/awad-leetkob/releases/download/pa5/azure-load-dashboard.png). At b66811a all 80 finished Accepted, zero lost, 80 provider successes, USD 0. Drain took 489.246 s. Server p95 was 462.485 s with queue p95 450.382 s. Completion was reliable but too slow. [SLO](pa5-ops.md#slo-and-staging-drill) requires ≥95% non-SystemError results within 60 s for receipts aged 60 s to under 15 minutes. The service window included 82 eligible jobs. Only 10 met the target at both 18:20 and 18:21 UTC on 19 Dec 2026. The second consecutive miss fired the alert.
+## L11 & L15 · W2.2, W3 & PDF permalink table
 
-For rehearsal record queued count and oldest age during burst and after drain, lab judge time, reservations, calls and unsure percentage. Provider HTTP success alone cannot establish unsure rate. Defer L12 until isolated staging and equal quotas are available. Compare p95, queue wait, timeouts, 429/503, cost and unchanged quality metrics before proposing any change.
+### W2.2 & W3 sources to confirm with Tường and Tú
 
-## L11 and L15 · Workflow and rehearsal
+| Criterion | Verified repository chain | Teammate check needed before PDF |
+| --- | --- | --- |
+| **W2.2 (Option A — PR #24, cited in `tu-readiness.md`)** | Codex-assisted autosave fix [2674870](https://github.com/AWAD-26-27/awad-leetkob/commit/2674870) → [CI `gates` failed Prettier #45652212433](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/45652212433) → formatting fix [e941a94](https://github.com/AWAD-26-27/awad-leetkob/commit/e941a94) → [green CI #45652404260](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/45652404260) (merged [dd84584](https://github.com/AWAD-26-27/awad-leetkob/commit/dd84584), test [4a57bde](https://github.com/AWAD-26-27/awad-leetkob/commit/4a57bde)). | Confirm Tú's author attribution (PR #24 commits are by Tú, not Tường). |
+| **W2.2 (Option B — PR #55, functional + format red-to-green)** | Antigravity-assisted L03 fix [2c46aba](https://github.com/AWAD-26-27/awad-leetkob/commit/2c46aba) → [CI failed `gates` (Prettier) & `e2e` (missing `Phúc khảo` fixture) #52356592355](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52356592355) → fix [d010aa1](https://github.com/AWAD-26-27/awad-leetkob/commit/d010aa1) → [green CI #52359031562](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52359031562) (merged [6e0d8c4](https://github.com/AWAD-26-27/awad-leetkob/commit/6e0d8c4)). | Confirm with Tường & Tú whether to cite Option B (stronger functional CI catch) or Option A. |
+| **W3.1 (Rules in repo)** | [AGENTS.md](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/AGENTS.md#L25-L42) and [docs/permissions.md](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/docs/permissions.md) define stack, quality gates, sandbox/secret boundaries, model guardrails, and review policy. | Ready. |
+| **W3.2 (Rule adoption & subsequent rule diffs)** | Initial rules added in [431f57f](https://github.com/AWAD-26-27/awad-leetkob/commit/431f57f) after PA2 [hidden CI failure (`eba0b2a`→`09d9539`)](https://github.com/AWAD-26-27/awad-leetkob/commit/eba0b2a) & swallowed assertions. **Subsequent rule diffs:** [e771edb](https://github.com/AWAD-26-27/awad-leetkob/commit/e771edb) (`AGENTS.md` +6 lines: `<200`-line UI modularity, no deep cross-feature imports, no raw `fetch()` in components), [f6cc8c1](https://github.com/AWAD-26-27/awad-leetkob/commit/f6cc8c1) (`docs/permissions.md`: Gemini Free tier USD 0 billing boundary & authorized dev-set scope), and [efb5f7f](https://github.com/AWAD-26-27/awad-leetkob/commit/efb5f7f) (`AGENTS.md` PA3 stack update). | Confirm with Tường (`e771edb`/`efb5f7f`) and Tú which diff to highlight in PDF. |
+| **W3.3 (Rule applied in practice)** | Rule [AGENTS.md#L34](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/AGENTS.md#L34) ("Never catch and discard a test assertion") applied in **PA2** ([fc92efe](https://github.com/AWAD-26-27/awad-leetkob/commit/fc92efe) exposing 3 failures → [f274493](https://github.com/AWAD-26-27/awad-leetkob/commit/f274493)) and **PA6 PR #55** ([a5c0030](https://github.com/AWAD-26-27/awad-leetkob/commit/a5c0030) removing swallowed `if (isVisible)` in `e2e/appeals.spec.js` → [2c46aba](https://github.com/AWAD-26-27/awad-leetkob/commit/2c46aba) → [d010aa1](https://github.com/AWAD-26-27/awad-leetkob/commit/d010aa1)). | Confirm human reliance on `AGENTS.md#L34` with Tường. |
 
-| Criterion | Evidence and decision |
-| --- | --- |
-| W2.2 | [Codex-assisted autosave edit](https://github.com/AWAD-26-27/awad-leetkob/commit/2674870) includes its own log entry. [PR #24 gates](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/45652212433) failed Prettier on CodeEditorWindow.js, exit 1. [Formatting-only fix](https://github.com/AWAD-26-27/awad-leetkob/commit/e941a94) → [green](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/45652404260). The browser regression was found locally. Ask Tường to confirm attribution before PDF. |
-| W3.1 | [LeeTKOB rules](../AGENTS.md#L33-L41) cover pending reviews, sandbox secrets, model isolation and exact lines. |
-| W3.2 | [Hidden failures](../AI-LOG.md#incident-ci-hidden-failures) → [unmask](https://github.com/AWAD-26-27/awad-leetkob/commit/eba0b2a) → [fix](https://github.com/AWAD-26-27/awad-leetkob/commit/09d9539) → [initial written rules](https://github.com/AWAD-26-27/awad-leetkob/commit/431f57f). This documents adoption after the incident. If a later edit to an existing rule is required, that remains unverified. |
-| W3.3 | [No swallowed assertions](../AGENTS.md#L34) preceded [strict tests](https://github.com/AWAD-26-27/awad-leetkob/commit/fc92efe) exposing three failures including 200 instead of 409 → [guard](https://github.com/AWAD-26-27/awad-leetkob/commit/f274493). [Team record](../AI-LOG.md#L102) supports the sequence. Confirm explicit human reliance on this rule with Tường before claiming causality. |
+### PDF permalink index (F4–F7, F10–F11, W2.2, W3.1–W3.3)
 
-Explain [AST short circuit and evidence validation](https://github.com/AWAD-26-27/awad-leetkob/commit/ee847b5), [cap reason](https://github.com/AWAD-26-27/awad-leetkob/commit/85a1955) and [ownership prompt](https://github.com/AWAD-26-27/awad-leetkob/commit/e7e87b6). By 29 Dec 18:00 ICT share cases and order with Tường and the evidence index with Tú. By 2 Jan rehearse with real demo roles, attach filtered staging IDs and the matching live artifact, then update #46.
+| Row | Primary GitHub permalinks | Status |
+| --- | --- | --- |
+| **F4** (Sandbox & recovery) | [sandbox.js](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/src/sandbox.js#L11-L90) · [sandbox.test.js](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/test/sandbox.test.js) · [worker.test.js](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/test/worker.test.js) · [CI #52363537887](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52363537887) | Ready |
+| **F5** (Hard rules, 0 calls) | [checker/index.js](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/src/checker/index.js#L14-L35) · [checker/cpp.js](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/src/checker/cpp.js) · [replay test](../test/pa6-demo.test.js) | Local ready; confirm on staging |
+| **F6** (Semantic model + TA evidence) | [checker/model.js](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/src/checker/model.js#L44-L68) · [worker.js](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/src/worker.js#L247-L296) · [replay test](../test/pa6-demo.test.js) | **Needs live staging run + provider request ID** |
+| **F7** (Guardrails, cap & fallback) | [checker-model.test.js](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/test/unit/checker-model.test.js#L36-L205) · [PR #44 4 guardrail commits](https://github.com/AWAD-26-27/awad-leetkob/pull/44/commits) · [worker.test.js cap](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/test/unit/worker.test.js#L177-L202) | Local ready; confirm F7 staging/local split with Tú |
+| **F10** (Eval gate, CLI/Docker, red→green) | [pa4-live-eval.yml](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/.github/workflows/pa4-live-eval.yml) · [red job #46383305638](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/46383305638/job/141727355569) · [blocked PR #30](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/evidence/pa4-eval/pr-30-eval-gate-blocked.png) · [green #52316074099](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52316074099#artifacts) · [PR #51 #52317576137](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52317576137#artifacts) · [PR #55 #52359031602](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52359031602#artifacts) | Match final demo SHA before submission |
+| **F11** (Observability, trace & SLO) | [telemetry.js](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/src/backend/features/ops/telemetry.js) · [pa5-ops.md](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/docs/pa5-ops.md) · [PA5 trace/alert](https://github.com/AWAD-26-27/awad-leetkob/releases/download/pa5/azure-load-ops.json) · [RESULT.md](https://github.com/AWAD-26-27/awad-leetkob/releases/download/pa5/RESULT.md) · [pa5-feedback-evidence.md](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/docs/pa5-feedback-evidence.md) | **Needs live `/ops` trace ID on demo SHA** |
+| **W2.2** (CI caught AI-assisted change) | Option A: [2674870](https://github.com/AWAD-26-27/awad-leetkob/commit/2674870) → [#45652212433](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/45652212433) → [e941a94](https://github.com/AWAD-26-27/awad-leetkob/commit/e941a94) → [#45652404260](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/45652404260) · Option B: [2c46aba](https://github.com/AWAD-26-27/awad-leetkob/commit/2c46aba) → [#52356592355](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52356592355) → [d010aa1](https://github.com/AWAD-26-27/awad-leetkob/commit/d010aa1) → [#52359031562](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52359031562) | Lock choice with Tú & Tường |
+| **W3.1** (Rules in repo) | [AGENTS.md](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/AGENTS.md) · [docs/permissions.md](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/docs/permissions.md) | Ready |
+| **W3.2** (Rule diff) | [431f57f](https://github.com/AWAD-26-27/awad-leetkob/commit/431f57f) · [e771edb](https://github.com/AWAD-26-27/awad-leetkob/commit/e771edb) · [f6cc8c1](https://github.com/AWAD-26-27/awad-leetkob/commit/f6cc8c1) · [efb5f7f](https://github.com/AWAD-26-27/awad-leetkob/commit/efb5f7f) | Lock highlighted diff with Tú & Tường |
+| **W3.3** (Rule applied) | [AGENTS.md#L34](https://github.com/AWAD-26-27/awad-leetkob/blob/6e0d8c4/AGENTS.md#L34) → PA2 [fc92efe](https://github.com/AWAD-26-27/awad-leetkob/commit/fc92efe)→[f274493](https://github.com/AWAD-26-27/awad-leetkob/commit/f274493) · PA6 [a5c0030](https://github.com/AWAD-26-27/awad-leetkob/commit/a5c0030)→[2c46aba](https://github.com/AWAD-26-27/awad-leetkob/commit/2c46aba)→[d010aa1](https://github.com/AWAD-26-27/awad-leetkob/commit/d010aa1) | Confirm with Tường |
+
+### L15 oral defense commits (Nam Anh)
+
+1. [ee847b5](https://github.com/AWAD-26-27/awad-leetkob/commit/ee847b5) — AST hard-rule short-circuit and exact-line evidence validation.
+2. [85a1955](https://github.com/AWAD-26-27/awad-leetkob/commit/85a1955) — atomic per-lab quota reservation and `lab_call_cap` guardrail fallback reason.
+3. [e7e87b6](https://github.com/AWAD-26-27/awad-leetkob/commit/e7e87b6) — ownership prompt correction resolving the PA4 `resource_lifetime` false positive.
