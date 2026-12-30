@@ -235,7 +235,7 @@ export function LabAppealsTab({ labId, onDecision }) {
                     h(Input, {
                       placeholder: 'Nhập lý do chấp nhận hoặc từ chối...',
                       value: reasons[a.id] || '',
-                      onChange: (e) => setReasons((prev) => ({ ...prev, [a.id]: e.target.value })),
+                      onInput: (e) => setReasons((prev) => ({ ...prev, [a.id]: e.target.value })),
                     }),
                   ),
                   h(
