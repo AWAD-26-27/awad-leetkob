@@ -1,7 +1,8 @@
-import { h } from '../../../lib/react.js';
+import { h, useState } from '../../../lib/react.js';
 import { Card, Badge, Spinner } from '../../../components/ui/index.js';
 
 export function LabClassGradesTable({ students = [], loading = false }) {
+  const [selectedStudent, setSelectedStudent] = useState(null);
   const getStatusBadge = (status) => {
     if (status === 'Accepted') return { variant: 'success', text: 'Accepted (AC)' };
     if (status === 'WA') return { variant: 'danger', text: 'Wrong Answer (WA)' };
@@ -111,7 +112,12 @@ export function LabClassGradesTable({ students = [], loading = false }) {
                   const revInfo = getReviewBadge(stu.reviewStatus, stu.deductions);
                   return h(
                     'tr',
-                    { key: stu.id, style: { borderBottom: '1px solid #f1f5f9' } },
+                    {
+                      key: stu.id,
+                      onClick: () => setSelectedStudent(stu),
+                      title: 'Nhấn để xem danh sách bài nộp và điểm',
+                      style: { borderBottom: '1px solid #f1f5f9', cursor: 'pointer' },
+                    },
                     h('td', { style: { padding: '12px 10px', color: '#64748b' } }, idx + 1),
                     h(
                       'td',
@@ -212,5 +218,174 @@ export function LabClassGradesTable({ students = [], loading = false }) {
               ),
             ),
           ),
+
+    selectedStudent &&
+      h(
+        'div',
+        {
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': `Danh sách bài nộp của ${selectedStudent.name || selectedStudent.username}`,
+          onClick: () => setSelectedStudent(null),
+          style: {
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.45)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+          },
+        },
+        h(
+          'div',
+          {
+            onClick: (e) => e.stopPropagation(),
+            style: {
+              backgroundColor: '#fff',
+              borderRadius: '12px',
+              padding: '24px',
+              maxWidth: '640px',
+              width: '92%',
+              maxHeight: '80vh',
+              overflowY: 'auto',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.15)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '16px',
+            },
+          },
+          h(
+            'div',
+            {
+              style: {
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                borderBottom: '1px solid #e2e8f0',
+                paddingBottom: '12px',
+              },
+            },
+            h(
+              'div',
+              null,
+              h(
+                'h3',
+                { style: { margin: 0, fontSize: '17px', fontWeight: '700', color: '#0f172a' } },
+                `${selectedStudent.name || selectedStudent.username} (@${selectedStudent.username})`,
+              ),
+              h(
+                'div',
+                { style: { fontSize: '13px', color: '#64748b', marginTop: '2px' } },
+                `Điểm cuối cùng (lần nộp mới nhất): ${
+                  selectedStudent.score !== null && selectedStudent.score !== undefined
+                    ? `${selectedStudent.score} / 10`
+                    : '—'
+                }`,
+              ),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                onClick: () => setSelectedStudent(null),
+                style: {
+                  border: '1px solid #cbd5e1',
+                  background: '#fff',
+                  borderRadius: '8px',
+                  padding: '6px 12px',
+                  cursor: 'pointer',
+                  fontWeight: '600',
+                },
+              },
+              'Đóng',
+            ),
+          ),
+          !selectedStudent.submissions || selectedStudent.submissions.length === 0
+            ? h(
+                'div',
+                { style: { textAlign: 'center', color: '#64748b', padding: '20px' } },
+                'Sinh viên chưa có bài nộp nào.',
+              )
+            : h(
+                'table',
+                { style: { width: '100%', borderCollapse: 'collapse', fontSize: '13.5px' } },
+                h(
+                  'thead',
+                  null,
+                  h(
+                    'tr',
+                    { style: { borderBottom: '2px solid #e2e8f0', color: '#475569' } },
+                    h('th', { style: { padding: '8px', textAlign: 'left' } }, 'Mã bài nộp'),
+                    h('th', { style: { padding: '8px', textAlign: 'left' } }, 'Thời gian'),
+                    h('th', { style: { padding: '8px', textAlign: 'left' } }, 'Trạng thái'),
+                    h('th', { style: { padding: '8px', textAlign: 'center' } }, 'Điểm'),
+                  ),
+                ),
+                h(
+                  'tbody',
+                  null,
+                  selectedStudent.submissions.map((sub, i) => {
+                    const info = getStatusBadge(
+                      sub.status === 'judged' ? sub.judgeVerdict : sub.status,
+                    );
+                    const isLatest = i === 0;
+                    return h(
+                      'tr',
+                      {
+                        key: sub.id,
+                        style: {
+                          borderBottom: '1px solid #f1f5f9',
+                          backgroundColor: isLatest ? '#f0fdf4' : 'transparent',
+                        },
+                      },
+                      h(
+                        'td',
+                        { style: { padding: '10px 8px', fontWeight: '600' } },
+                        `#${sub.id}`,
+                        isLatest &&
+                          h(
+                            'span',
+                            {
+                              style: {
+                                marginLeft: '6px',
+                                fontSize: '11px',
+                                padding: '2px 6px',
+                                borderRadius: '999px',
+                                backgroundColor: '#dcfce7',
+                                color: '#166534',
+                                fontWeight: '700',
+                              },
+                            },
+                            'Điểm cuối',
+                          ),
+                      ),
+                      h(
+                        'td',
+                        { style: { padding: '10px 8px', color: '#64748b', fontSize: '12.5px' } },
+                        sub.createdAt ? new Date(sub.createdAt).toLocaleString('vi-VN') : '—',
+                      ),
+                      h(
+                        'td',
+                        { style: { padding: '10px 8px' } },
+                        h(Badge, { variant: info.variant }, info.text),
+                      ),
+                      h(
+                        'td',
+                        {
+                          style: {
+                            padding: '10px 8px',
+                            textAlign: 'center',
+                            fontWeight: '700',
+                          },
+                        },
+                        sub.score !== null && sub.score !== undefined ? `${sub.score} / 10` : '—',
+                      ),
+                    );
+                  }),
+                ),
+              ),
+        ),
+      ),
   );
 }

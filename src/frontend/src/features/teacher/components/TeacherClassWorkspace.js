@@ -1,4 +1,5 @@
 import { h, useState, useEffect } from '../../../lib/react.js';
+import { useUrlTab } from '../../../lib/useUrlTab.js';
 import { Card, Button, Spinner } from '../../../components/ui/index.js';
 import { ClassOverviewTab } from './ClassOverviewTab.js';
 import { ClassAnnouncementsTab } from './ClassAnnouncementsTab.js';
@@ -16,7 +17,12 @@ import { useToast } from '../../../providers/ToastProvider.js';
 
 export function TeacherClassWorkspace({ classId, onBack, onSelectLab }) {
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview', 'announcements', 'roster', 'labs'
+  const [activeTab, setActiveTab] = useUrlTab('tab', 'overview', [
+    'overview',
+    'announcements',
+    'roster',
+    'labs',
+  ]);
   const [showCreateLab, setShowCreateLab] = useState(false);
   const [classroom, setClassroom] = useState(null);
   const [labs, setLabs] = useState([]);

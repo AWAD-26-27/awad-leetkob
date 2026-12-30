@@ -1,4 +1,5 @@
 import { h, useState, useEffect } from '../../../lib/react.js';
+import { useUrlTab } from '../../../lib/useUrlTab.js';
 import { Spinner } from '../../../components/ui/index.js';
 import { fetchStudentClassDetails, fetchClassAnnouncements } from '../api/studentApi.js';
 import { StudentClassHeader } from './StudentClassHeader.js';
@@ -19,7 +20,7 @@ export function StudentClassWorkspace({
   refreshDetails,
   refreshLabs,
 }) {
-  const [activeTab, setActiveTab] = useState('info');
+  const [activeTab, setActiveTab] = useUrlTab('tab', 'info', ['info', 'roster', 'labs']);
   const [classroom, setClassroom] = useState(null);
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);

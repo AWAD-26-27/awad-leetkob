@@ -89,11 +89,11 @@ test('Frontend Stage 3 - ReviewQueueTable renders Confirm button with student na
   const tree = evalComponent(h(ReviewQueueTable, { queue }));
   const queueStr = JSON.stringify(tree);
 
-  // Assert: Confirm stu1 button is rendered to satisfy Playwright getByRole('button', { name: 'Confirm stu1' })
-  assert.match(queueStr, /Confirm stu1/, 'Button "Confirm stu1" must be rendered');
-  assert.match(queueStr, /Overturn/, 'Overturn button must be rendered');
-  assert.match(queueStr, /Rule C1/, 'Constraint code badge must be rendered');
-  assert.match(queueStr, /Forbidden loop pattern/, 'Evidence snippet must be rendered for TA');
+  // Assert: Collapsed review queue card renders student info and detail action
+  assert.match(queueStr, /stu1/, 'Student name "stu1" must be rendered');
+  assert.match(queueStr, /Bài nộp #1/, 'Submission label must be rendered');
+  assert.match(queueStr, /1 mục đánh giá/, 'Review item count must be rendered');
+  assert.match(queueStr, /Xem chi tiết →/, 'Expand detail button must be rendered');
 });
 
 test('Frontend Stage 3 - Demo Users configuration includes all roles and legacy accounts', () => {

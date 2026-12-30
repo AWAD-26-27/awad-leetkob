@@ -43,6 +43,7 @@ export function createSubmissionModel(db) {
   const qListForStaff = db.prepare(`
     SELECT s.id, s.lab_id as labId, s.student_id as studentId, u.name as studentName,
            u.username as studentUsername, s.status, s.judge_verdict as judgeVerdict,
+           s.source_code as sourceCode,
            s.created_at as createdAt, s.judged_at as judgedAt
     FROM submissions s
     LEFT JOIN users u ON u.id = s.student_id

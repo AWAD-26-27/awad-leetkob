@@ -145,6 +145,21 @@ export function TeacherClassLabsTab({ labs = [], onSelectLab, onCreateLab, loadi
                       },
                       lab.statement,
                     ),
+                  lab.deadlineAt &&
+                    h(
+                      'div',
+                      { style: { marginTop: '8px' } },
+                      h(
+                        Badge,
+                        {
+                          variant: new Date(lab.deadlineAt) <= new Date() ? 'danger' : 'info',
+                          style: { fontSize: '11.5px', fontWeight: '600' },
+                        },
+                        `⏰ Hạn nộp: ${new Date(lab.deadlineAt).toLocaleString('vi-VN')}${
+                          new Date(lab.deadlineAt) <= new Date() ? ' (Đã quá hạn)' : ''
+                        }`,
+                      ),
+                    ),
                 ),
                 h(
                   'div',
