@@ -272,7 +272,9 @@ export function createLabController(db, labModel, reviewModel) {
         WHERE u.role = 'student' AND (u.class_id = ? OR e.class_id = ?)
         ORDER BY u.name ASC
       `);
-      const students = qStudents.all(lab.classId, lab.classId);
+      const students = staff
+        ? qStudents.all(lab.classId, lab.classId)
+        : db.prepare('SELECT id, username, name FROM users WHERE id = ?').all(req.user.id);
 
       const qSubmissions = db.prepare(`
         SELECT id, status, judge_verdict as judgeVerdict, judge_detail as judgeDetail,
