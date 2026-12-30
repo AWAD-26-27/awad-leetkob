@@ -1,4 +1,5 @@
 import { h, useState, useEffect } from '../../../lib/react.js';
+import { useUrlTab } from '../../../lib/useUrlTab.js';
 import { LabClassGradesTable } from './LabClassGradesTable.js';
 import { LabStatementAndRules } from './LabStatementAndRules.js';
 import { TeacherLabEditCard } from './TeacherLabEditCard.js';
@@ -20,7 +21,12 @@ export function TeacherLabDetailPage({
   setE2eStatusText,
 }) {
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState('grades'); // 'grades', 'statement', 'queue'
+  const [activeTab, setActiveTab] = useUrlTab('tab', 'grades', [
+    'grades',
+    'statement',
+    'queue',
+    'appeals',
+  ]);
   const [gradesData, setGradesData] = useState(null);
   const [loadingGrades, setLoadingGrades] = useState(false);
   const [publishing, setPublishing] = useState(false);

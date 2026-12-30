@@ -28,7 +28,8 @@ export function createRateLimiter(options = {}) {
       return next ? next() : true;
     }
 
-    const clientIp = req.socket?.remoteAddress || '127.0.0.1';
+    const rawIp = req.socket?.remoteAddress || '127.0.0.1';
+    const clientIp = rawIp === '::1' || rawIp === '::ffff:127.0.0.1' ? '127.0.0.1' : rawIp;
     const path = req.url ? req.url.split('?')[0] : '';
     const scope = options.key ? options.key(req) : `${clientIp}:${path}`;
     const key = options.recordStatus ? `${scope}:status:${options.recordStatus}` : scope;

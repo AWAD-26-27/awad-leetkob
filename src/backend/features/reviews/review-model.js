@@ -4,13 +4,15 @@ export function createReviewModel(db, { seed } = {}) {
   const samplingSeed = db.prepare('SELECT seed FROM review_sampling WHERE id = 1');
   const qQueueVerdicts = db.prepare(`
     SELECT cv.id as verdictId, s.id as submissionId, c.code as constraint_code, cv.verdict,
-           cv.evidence_json, cv.source, cv.fallback_reason AS reason, c.deduction, cv.review_status as reviewStatus,
-           u.username as studentUsername
+           cv.evidence_json, cv.source, cv.fallback_reason AS reason, c.deduction,
+           cv.review_status as reviewStatus, cv.reviewed_at as reviewedAt,
+           u.username as studentUsername, r.username as reviewedBy
     FROM constraint_verdicts cv
     JOIN submissions s ON s.id = cv.submission_id
     JOIN labs l ON l.id = s.lab_id
     JOIN constraints c ON c.id = cv.constraint_id
     LEFT JOIN users u ON u.id = s.student_id
+    LEFT JOIN users r ON r.id = cv.reviewed_by
     WHERE s.lab_id = ? AND s.status = 'judged' AND s.judge_verdict = 'Accepted'
       AND (
         l.deadline_at IS NULL
@@ -103,6 +105,8 @@ export function createReviewModel(db, { seed } = {}) {
               ...(r.reason && { reason: r.reason }),
               deduction: r.deduction,
               reviewStatus: r.reviewStatus,
+              ...(r.reviewedAt && { reviewedAt: r.reviewedAt }),
+              ...(r.reviewedBy && { reviewedBy: r.reviewedBy }),
             };
           });
       }

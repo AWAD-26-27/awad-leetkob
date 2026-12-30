@@ -74,6 +74,24 @@ export function ReviewQueueItem({ item, processingId, onAction }) {
       ),
     ),
     item.reason === 'lab_call_cap' && h('p', { role: 'note' }, 'Đã đạt hạn mức gọi model của lab.'),
+    hasReviewed &&
+      (item.reviewedBy || item.reviewedAt) &&
+      h(
+        'div',
+        {
+          style: {
+            fontSize: '12px',
+            color: '#475569',
+            backgroundColor: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            borderRadius: '6px',
+            padding: '6px 10px',
+          },
+        },
+        `Lịch sử xét duyệt: ${item.decision === 'confirm' || item.reviewStatus === 'confirmed' ? 'Xác nhận vi phạm' : 'Bác bỏ (Overturn)'}${
+          item.reviewedBy ? ` bởi ${item.reviewedBy}` : ''
+        }${item.reviewedAt ? ` • ${new Date(item.reviewedAt).toLocaleString('vi-VN')}` : ''}`,
+      ),
     hasEvidence &&
       h(
         'div',

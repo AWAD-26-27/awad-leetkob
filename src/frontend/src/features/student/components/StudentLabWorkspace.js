@@ -1,4 +1,5 @@
 import { h, useState } from '../../../lib/react.js';
+import { useUrlTab } from '../../../lib/useUrlTab.js';
 import { Button, Card } from '../../../components/ui/index.js';
 import { LabDetailsCard } from '../../labs/index.js';
 import {
@@ -18,7 +19,12 @@ export function StudentLabWorkspace({
   refreshDetails,
   refreshLabs,
 }) {
-  const [activeTab, setActiveTab] = useState('summaries');
+  const [activeTab, setActiveTab] = useUrlTab('tab', 'summaries', [
+    'summaries',
+    'coding',
+    'history',
+    'comments',
+  ]);
   const [commentText, setCommentText] = useState('');
   const storageKey = `lab_comments_${lab?.id || '1'}`;
   const [comments, setComments] = useState(() => {
