@@ -1,7 +1,9 @@
-import { h, useState } from '../../../lib/react.js';
+import { h, useState, useEffect } from '../../../lib/react.js';
 import { useUrlTab } from '../../../lib/useUrlTab.js';
-import { Button, Card } from '../../../components/ui/index.js';
+import { Button } from '../../../components/ui/index.js';
 import { LabDetailsCard } from '../../labs/index.js';
+import { fetchLabGrades } from '../../teacher/api/index.js';
+import { LabClassGradesTable } from '../../teacher/components/LabClassGradesTable.js';
 import {
   CodeEditorWindow,
   SubmissionStepper,
@@ -23,39 +25,35 @@ export function StudentLabWorkspace({
     'summaries',
     'coding',
     'history',
-    'comments',
+    'grades',
   ]);
-  const [commentText, setCommentText] = useState('');
-  const storageKey = `lab_comments_${lab?.id || '1'}`;
-  const [comments, setComments] = useState(() => {
-    try {
-      const raw = globalThis.localStorage?.getItem(storageKey);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [gradesData, setGradesData] = useState(null);
+  const [loadingGrades, setLoadingGrades] = useState(false);
 
-  const handleAddComment = (e) => {
-    if (e?.preventDefault) e.preventDefault();
-    const text = commentText.trim();
-    if (!text) return;
-    const next = [
-      { id: Date.now(), author: 'Student', text, createdAt: new Date().toLocaleString() },
-      ...comments,
-    ];
-    setComments(next);
-    setCommentText('');
-    try {
-      globalThis.localStorage?.setItem(storageKey, JSON.stringify(next));
-    } catch {}
-  };
+  useEffect(() => {
+    if (activeTab !== 'grades' || !lab?.id) return;
+    let cancelled = false;
+    setLoadingGrades(true);
+    fetchLabGrades(lab.id)
+      .then((res) => {
+        if (!cancelled) setGradesData(res);
+      })
+      .catch(() => {
+        if (!cancelled) setGradesData(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingGrades(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, lab?.id]);
 
   const tabs = [
     { key: 'summaries', label: 'Summaries' },
     { key: 'coding', label: 'Coding' },
     { key: 'history', label: 'History & Queue', count: submissionsList?.length || 0 },
-    { key: 'comments', label: 'Comments', count: comments.length },
+    { key: 'grades', label: 'Bảng điểm lớp' },
   ];
 
   return h(
@@ -212,86 +210,11 @@ export function StudentLabWorkspace({
         h(StudentSubmissionsTable, { submissions: submissionsList }),
       ),
 
-    // Tab 4: Comments (Ask Teacher)
-    activeTab === 'comments' &&
-      h(
-        Card,
-        {
-          title: 'Hỏi đáp với giảng viên',
-          style: {
-            border: '1px solid #e2e8f0',
-            borderRadius: '12px',
-            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-          },
-        },
-        h(
-          'form',
-          {
-            onSubmit: handleAddComment,
-            style: { display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '16px' },
-          },
-          h('textarea', {
-            value: commentText,
-            onInput: (e) => setCommentText(e.target.value),
-            placeholder: 'Đặt câu hỏi cho giảng viên về đề bài hoặc ràng buộc...',
-            rows: 3,
-            style: {
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: '8px',
-              border: '1px solid #cbd5e1',
-              fontSize: '13.5px',
-              fontFamily: 'inherit',
-              resize: 'vertical',
-            },
-          }),
-          h(
-            'div',
-            { style: { display: 'flex', justifyContent: 'flex-end' } },
-            h(Button, { type: 'submit', variant: 'primary', size: 'sm' }, 'Gửi câu hỏi'),
-          ),
-        ),
-        comments.length === 0
-          ? h(
-              'div',
-              {
-                style: { fontSize: '13px', color: '#64748b', textAlign: 'center', padding: '16px' },
-              },
-              'Chưa có câu hỏi nào. Hãy đặt câu hỏi đầu tiên cho giảng viên.',
-            )
-          : h(
-              'div',
-              { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
-              comments.map((c) =>
-                h(
-                  'div',
-                  {
-                    key: c.id,
-                    style: {
-                      padding: '12px 14px',
-                      borderRadius: '8px',
-                      border: '1px solid #e2e8f0',
-                      backgroundColor: '#f8fafc',
-                    },
-                  },
-                  h(
-                    'div',
-                    {
-                      style: {
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: '12px',
-                        color: '#64748b',
-                        marginBottom: '4px',
-                      },
-                    },
-                    h('strong', { style: { color: '#0f172a' } }, c.author),
-                    h('span', null, c.createdAt),
-                  ),
-                  h('div', { style: { fontSize: '13.5px', color: '#1e293b' } }, c.text),
-                ),
-              ),
-            ),
-      ),
+    // Tab 4: Class Grades
+    activeTab === 'grades' &&
+      h(LabClassGradesTable, {
+        students: gradesData?.students || [],
+        loading: loadingGrades,
+      }),
   );
 }

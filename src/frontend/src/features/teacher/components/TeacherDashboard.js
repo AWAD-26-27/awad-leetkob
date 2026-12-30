@@ -19,6 +19,7 @@ export function TeacherDashboard({
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
+  const [showPublishConfirm, setShowPublishConfirm] = useState(false);
 
   const loadClasses = async () => {
     setLoading(true);
@@ -36,8 +37,25 @@ export function TeacherDashboard({
     loadClasses();
   }, []);
 
+  const getPendingReviewCount = () =>
+    (queue || []).filter(
+      (item) => item.reviewStatus === 'pending' || (!item.reviewStatus && !item.decision),
+    ).length;
+
   const handlePublish = async () => {
+    const pendingCount = getPendingReviewCount();
+    if (pendingCount > 0) {
+      const msg = `Không thể công bố điểm: còn ${pendingCount} bài nộp đang chờ xét duyệt.`;
+      toast.error(msg);
+      if (setE2eStatusText) setE2eStatusText(msg);
+      return;
+    }
+    setShowPublishConfirm(true);
+  };
+
+  const confirmPublish = async () => {
     const targetLabId = activeLabId || 1;
+    setShowPublishConfirm(false);
     setPublishing(true);
     try {
       const res = await publishLab(targetLabId);
@@ -45,7 +63,9 @@ export function TeacherDashboard({
       if (setE2eStatusText) setE2eStatusText(`Published at ${res.publishedAt}`);
       if (onPublished) onPublished();
     } catch (err) {
-      toast.error(err.detail || err.message || 'Không thể công bố điểm');
+      const errMsg = err.detail || err.message || 'Không thể công bố điểm';
+      toast.error(errMsg);
+      if (setE2eStatusText) setE2eStatusText(errMsg);
     } finally {
       setPublishing(false);
     }
@@ -169,6 +189,88 @@ export function TeacherDashboard({
           },
           setE2eStatusText,
         }),
+      ),
+
+    showPublishConfirm &&
+      h(
+        'div',
+        {
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': 'Xác nhận công bố điểm',
+          style: {
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.45)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+          },
+        },
+        h(
+          'div',
+          {
+            style: {
+              backgroundColor: '#fff',
+              borderRadius: '12px',
+              padding: '24px',
+              maxWidth: '420px',
+              width: '90%',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '16px',
+            },
+          },
+          h(
+            'h3',
+            { style: { margin: 0, fontSize: '18px', fontWeight: '700' } },
+            'Xác nhận công bố điểm',
+          ),
+          h(
+            'p',
+            { style: { margin: 0, fontSize: '14px', color: '#475569', lineHeight: '1.5' } },
+            'Tất cả các mục review đã hoàn tất. Bạn có chắc chắn muốn công bố điểm cho toàn bộ sinh viên trong lớp không?',
+          ),
+          h(
+            'div',
+            { style: { display: 'flex', justifyContent: 'flex-end', gap: '10px' } },
+            h(
+              'button',
+              {
+                type: 'button',
+                onClick: () => setShowPublishConfirm(false),
+                style: {
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  backgroundColor: '#fff',
+                  cursor: 'pointer',
+                  fontWeight: '600',
+                },
+              },
+              'Hủy',
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                onClick: confirmPublish,
+                style: {
+                  padding: '8px 16px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  backgroundColor: '#2563eb',
+                  color: '#fff',
+                  cursor: 'pointer',
+                  fontWeight: '700',
+                },
+              },
+              'Xác nhận công bố',
+            ),
+          ),
+        ),
       ),
   );
 }
