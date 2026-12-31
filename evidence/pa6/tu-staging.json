@@ -1,0 +1,48 @@
+{
+  "scope": "Isolated loopback staging; synthetic database; no external model calls",
+  "checks": {
+    "unit": 92,
+    "contract": 68,
+    "browser": 6,
+    "dockerAndWorker": 11
+  },
+  "smoke": {
+    "utc": "2026-12-28T14:36:47.665Z",
+    "commit": "7ae13bee7a40efd7632de880d6f76b14dabcd00c",
+    "labId": 3,
+    "submissionId": 3,
+    "roles": ["admin", "ta", "ta", "student", "student"],
+    "browser": ["queued", "Accepted without reload", "Accepted after reload"],
+    "crossClass": 404,
+    "crossStudent": 404,
+    "publish": [409, 200],
+    "grade": 10,
+    "ops": [401, 405, 200],
+    "traceStages": ["http", "queue", "sandbox", "save-verdict"],
+    "job": {
+      "status": "done",
+      "attempts": 1
+    },
+    "verdicts": [
+      {
+        "code": "C1",
+        "verdict": "pass",
+        "source": "hard_rule"
+      },
+      {
+        "code": "C2",
+        "verdict": "unsure",
+        "source": "model_off"
+      }
+    ],
+    "modelCalls": 0
+  },
+  "rollback": {
+    "candidate": "7ae13bee7a40efd7632de880d6f76b14dabcd00c",
+    "previous": "b66811a44e51c1a074670779dab2ed3a3964c60e",
+    "snapshotIntegrity": "ok",
+    "snapshotSha256": "f8872b6c8fab8a9ff56704a8c714d02b6d82a83ef73582e61cbf20b965f1330a",
+    "health": 200,
+    "preservedTraceSubmissionId": 3
+  }
+}
