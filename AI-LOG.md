@@ -825,3 +825,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
   - Contract checks: `npm run contract` (`68/68` pass)
   - Rehearsal checklist: `docs/pa6/l15-rehearsal.md`
   - Remaining staging step: run on staging lab with published deduction to capture synthetic Lab ID, Submission ID, and 2 Appeal IDs (accept/reject) for Tú (#47) and Nam Anh (#46).
+
+## 2026-12-31 · PA6 · TA appeal reason focus
+
+- **Tool:** OpenAI Codex with Git, Node.js 22 and Playwright Chromium.
+- **Changed:** Added a two-appeal keyboard regression before changing the UI (`671e8e2`). Moved the appeal card to `LabAppealCard.js` and gave each reason field an ID based on its appeal ID, so the existing renderer restores focus to the same field.
+- **Rejected:** A test that only fills an input in one step misses the focus change between keystrokes. The regression types one character at a time and checks both fields before posting.
+- **Verification:** The regression on `4287d0c` failed with `K` in place of `Keep the deduction`. With the fix, both decisions sent one POST `200`, preserved their own reasons after reload and produced the expected scores (reject `6 → 6`, accept `6 → 8`). Local checks passed with 92 unit, 71 contract and 7 E2E tests. [Handoff and rehearsal steps](docs/pa6/handoff-drafts.md#l03--phúc-khảo-phía-ta--31122026)

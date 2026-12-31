@@ -1,7 +1,10 @@
+import { once } from 'node:events';
 import { test, expect } from '@playwright/test';
+import { createApp } from '../src/backend/app.js';
+import { open } from '../src/backend/db.js';
 
-async function apiLogin(request, username) {
-  const res = await request.post('/api/login', {
+async function apiLogin(request, username, baseUrl = '') {
+  const res = await request.post(`${baseUrl}/api/login`, {
     data: { username, password: 'password123' },
   });
   expect(res.status()).toBe(200);
@@ -97,4 +100,116 @@ test('L03: Chromium appeal form stays single-POST when clicking Send while focus
   await page.locator('.student-enter-lab-btn').first().click();
   await page.locator('#student-lab-tab-history').click();
   await expect(page.getByText('Phúc khảo: PENDING').first()).toBeVisible();
+});
+
+test('L03: typing in either pending TA appeal keeps its reason and submits once', async ({
+  page,
+  request,
+}) => {
+  const db = open({ path: ':memory:', seedLegacyLabs: false });
+  db.exec(`
+    INSERT INTO labs (id, class_id, title, statement_md, created_by, published_at)
+    VALUES (1, 1, 'Two appeals', 'Synthetic lab',
+      (SELECT id FROM users WHERE username = 'ta_a'), datetime('now'));
+    INSERT INTO submissions (id, lab_id, student_id, source_code, status, judge_verdict)
+    VALUES (1, 1, (SELECT id FROM users WHERE username = 'student_1'),
+      'int main() {}', 'judged', 'Accepted');
+    INSERT INTO constraints (id, lab_id, code, text, deduction)
+    VALUES (1, 1, 'C1', 'First synthetic rule', 2), (2, 1, 'C2', 'Second synthetic rule', 2);
+    INSERT INTO constraint_verdicts
+      (id, submission_id, constraint_id, verdict, source, review_status)
+    VALUES (1, 1, 1, 'violation', 'hard_rule', 'confirmed'),
+           (2, 1, 2, 'violation', 'hard_rule', 'confirmed');
+    INSERT INTO appeals (id, submission_id, deduction_id, student_id, reason)
+    SELECT verdict.id, verdict.submission_id, verdict.id, submission.student_id,
+      'Synthetic appeal ' || verdict.id
+    FROM constraint_verdicts AS verdict
+    JOIN submissions AS submission ON submission.id = verdict.submission_id;
+  `);
+
+  const server = createApp(db, { sessionsOnly: true }).listen(0, '127.0.0.1');
+  try {
+    await once(server, 'listening');
+    const baseUrl = `http://127.0.0.1:${server.address().port}`;
+    await page.goto(`${baseUrl}/#/login`);
+    await page.locator('#login-username').fill('ta_a');
+    await page.locator('#login-password').fill('password123');
+    await page.locator('#login-submit-btn').click();
+    await expect(page.locator('#user-menu-role')).toBeVisible();
+
+    await page.goto(`${baseUrl}/#/labs/1`);
+    const appealsTab = page.getByRole('button', { name: 'Phúc khảo (Appeals)' });
+    await appealsTab.click();
+
+    const cases = [
+      { id: 1, outcome: 'rejected', button: /Từ chối/, reason: 'Keep the deduction', score: 6 },
+      { id: 2, outcome: 'accepted', button: /Chấp nhận/, reason: 'Restore two points', score: 8 },
+    ].map((decision) => ({
+      ...decision,
+      card: page.getByText(new RegExp(`^Phúc khảo #${decision.id} ·`)).locator('xpath=../..'),
+    }));
+    const reasons = cases.map(({ card }) =>
+      card.getByPlaceholder('Nhập lý do chấp nhận hoặc từ chối...'),
+    );
+    for (const reason of reasons) await expect(reason).toBeEmpty();
+    for (const [index, decision] of cases.entries()) {
+      await reasons[index].click();
+      await reasons[index].pressSequentially(decision.reason, { delay: 25 });
+      await expect(reasons[index]).toHaveValue(decision.reason);
+      await expect(reasons[index]).toBeFocused();
+      await expect(reasons[1 - index]).toHaveValue(index === 0 ? '' : cases[0].reason);
+    }
+
+    const posted = [];
+    page.on('request', (req) => {
+      if (req.method() === 'POST' && /\/api\/appeals\/\d+\/decision$/.test(req.url())) {
+        posted.push(req.url());
+      }
+    });
+    for (const [index, { id, outcome, button, reason, score, card }] of cases.entries()) {
+      await expect(reasons[index]).toHaveValue(reason);
+      await reasons[index].click();
+      await expect(reasons[index]).toBeFocused();
+      const responsePromise = page.waitForResponse(
+        (response) =>
+          response.request().method() === 'POST' &&
+          response.url() === `${baseUrl}/api/appeals/${id}/decision`,
+        { timeout: 5000 },
+      );
+      await card.getByRole('button', { name: button }).click();
+      const response = await responsePromise;
+      expect(response.status()).toBe(200);
+      expect(response.request().postDataJSON()).toEqual({ outcome, reason });
+      expect(await response.json()).toMatchObject({
+        status: outcome,
+        decisionReason: reason,
+        oldScore: 6,
+        newScore: score,
+      });
+      await expect(card.getByText(reason, { exact: false })).toBeVisible();
+    }
+    expect(posted).toEqual(cases.map(({ id }) => `${baseUrl}/api/appeals/${id}/decision`));
+
+    await page.reload();
+    await appealsTab.click();
+    for (const { card, reason } of cases) {
+      await expect(card.getByText(reason, { exact: false })).toBeVisible();
+    }
+    const studentToken = await apiLogin(request, 'student_1', baseUrl);
+    const submission = await request.get(`${baseUrl}/api/submissions/1`, {
+      headers: { Authorization: `Bearer ${studentToken}` },
+    });
+    expect(submission.status()).toBe(200);
+    const { publishedGrade } = await submission.json();
+    expect(publishedGrade).toMatchObject({
+      score: 8,
+      deductions: [
+        { appeal: { id: 1, status: 'rejected', decisionReason: cases[0].reason } },
+        { appeal: { id: 2, status: 'accepted', decisionReason: cases[1].reason } },
+      ],
+    });
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    db.close();
+  }
 });

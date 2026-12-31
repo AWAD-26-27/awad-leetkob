@@ -14,6 +14,7 @@
 - **L01 (lab creation, multiline tests, hidden test protection, TA B `404`, overdue lab):** `<OK / retry note>`
 - **L02 (submit, polling, reload, AC & WA counted policy, evidence review, `409` pending block, Publish):** `<OK / retry note>`
 - **L03 (2 independent deductions: accept changes score, reject keeps score, focus single-POST, duplicate `409`, cross-student `404`):** `<OK / retry note>`
+- **TA rehearsal with two pending appeals:** Type into both reason fields before deciding. Verify each field keeps its own text, then click Reject and Accept while the corresponding input is focused. Check both decisions after reload. [L03 handoff](handoff-drafts.md#l03--phúc-khảo-phía-ta--31122026)
 
 ## 2–3 Commits Prepared to Explain
 1. `7195580` — `docs(pa6): add L01 scenario, L02 demo steps, and L04 handoff brief` (defines allowed files, preserved tests, and acceptance criteria before edits).
