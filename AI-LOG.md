@@ -796,6 +796,12 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Rejected a checker change because all four cases already returned `unsure` with empty evidence. The first version of the wrong-line control used a local identifier that the sanitizer masks. Replaced it with a return statement so the control isolates the line number.
 - Each focused test passed on the existing checker. The local `npm run check` passed with 92 unit and 68 contract tests. The combined candidate uses the existing dev and custom datasets, scorer and Gemini Free tier CI budget. [PR checks](https://github.com/AWAD-26-27/awad-leetkob/pull/44/checks)
 
+## 2026-12-27 — Nam Anh — PA6 rehearsal (#46)
+
+- Codex used Git, GitHub Actions logs and artifacts, PowerShell, Node and Docker. Added the [handoff](docs/pa6-demo.md) and an opt-in three-submission worker replay.
+- Rejected treating scripted responses as live TA evidence or attributing archived PR metrics to the deployed SHA. Left production settings, labels and gates unchanged.
+- Local checks passed (92 unit, 68 contract, nine Docker controls and the replay). Offline CLI and Docker predictions matched. The unchanged scorer failed offline at 40.5% recall and 46.1% unsure. Staging IDs and final live evaluation remain open.
+
 ## 2026-12-27 · Tường · PA6 L02/L03 browser regression and handoff brief
 
 - Tools: Antigravity, Git, Node 22 and Playwright (Chromium).
@@ -803,11 +809,6 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Rejected: Kept `eval/`, `test/`, scorers, and `SubmissionRow.js` unchanged because no bug reproduced in the focused appeal check on the baseline. Also avoided running `prettier --write .` globally due to Windows CRLF checkout line endings.
 - Verification: `npm run lint` passed (0 errors), unit tests passed, contract tests passed (68/68), and `npm run e2e` passed (6/6 in Chromium, 14.9s). First E2E draft failed because student navigation used `#/labs/1` directly instead of `#student-class-tab-labs` -> `.student-enter-lab-btn`; fixed and re-ran green.
 
-## 2026-12-27 — Nam Anh — PA6 rehearsal (#46)
-
-- Codex used Git, GitHub Actions logs and artifacts, PowerShell, Node and Docker. Added the [handoff](docs/pa6-demo.md) and an opt-in three-submission worker replay.
-- Rejected treating scripted responses as live TA evidence or attributing archived PR metrics to the deployed SHA. Left production settings, labels and gates unchanged.
-- Local checks passed (92 unit, 68 contract, nine Docker controls and the replay). Offline CLI and Docker predictions matched. The unchanged scorer failed offline at 40.5% recall and 46.1% unsure. Staging IDs and final live evaluation remain open.
 
 ## 2026-12-28 · Tú · PA6 staging và bàn giao #47
 
@@ -815,3 +816,32 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Changed: Dựng workspace từ `9ddc4be`, tích hợp phần replay của PR #48 với phần Tường đã merge và giữ cả hai mục log. Dựng staging chỉ loopback với DB và danh tính tổng hợp, snapshot SQLite PA5 qua backup online, và bổ sung [runbook bàn giao](docs/pa6/tu-readiness.md).
 - Rejected: Chưa chuyển URL chấm sang PA6 trong cửa sổ PA5. Vì chưa đối chiếu được ID key CI, chưa thu hồi `marking.env`. Một lượt smoke dùng mô tả ban-list tự viết cho C1 và cả hai constraint cần duyệt. Lượt sau dùng đúng ban-list có sẵn, ghi rõ source của từng verdict và duyệt đủ các mục trước Publish. App, scorer và ngưỡng không thay đổi.
 - Verification: Baseline `9ddc4be` qua `npm run check`, 6 browser tests và [CI đúng SHA](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52221120075). Staging lab 2 / bài 2 ghi `queued → Accepted`, một job, điểm hiện sau Publish, `/ops` nối qua sandbox đến `save-verdict`. Lượt này chạy `MODEL_OFF=1`. Ứng viên `7ae13be` qua 92 unit, 68 contract, 6 Playwright và 11 ca Docker/worker. Lab 3/bài 3 và thử rollback về `b66811a` trên bản sao staging có [minh chứng tổng hợp](evidence/pa6/tu-staging.json). Azure vẫn phục vụ `b66811a`; snapshot production qua `integrity_check`.
+
+## 2026-12-29 — Tường — Fix L03 appeal focus POST bug and harden E2E assertions
+
+- **Tool/model:** Antigravity Assistant.
+- **Branch:** `fix/pa6-appeal-focus-post` (branched from `feat/pa6-tuong` @ `7a17cfa`).
+- **Root cause:**
+  1. `e2e/appeals.spec.js` previously guarded assertions behind `if (await appealBtn.isVisible().catch(() => false))`, silently skipping when no published deduction was present.
+  2. `src/frontend/src/features/submissions/components/SubmissionRow.js` bound native `onChange` (which fires on blur) on the appeal reason `<Input>`. In the custom runtime (`src/frontend/src/lib/react.js`), `updateDOM` replaces `container.innerHTML = ''`, destroying the `Gửi` button between `mousedown` (blur) and `mouseup`/`click` and dropping the `POST` (`0 POST`).
+- **Changed:**
+  - `docs/pa6/l03-red-evidence.md` & `e2e/appeals.spec.js` (commit `a5c0030`): removed silent `if (isVisible)`, asserted `Phúc khảo` button visibility, checked `POST 201` count and reload persistence, and recorded red run output before fixing.
+  - `src/frontend/src/features/submissions/components/SubmissionRow.js`: switched appeal reason input from `onChange` state updates to `onInput` + `useRef` so clicking `Gửi` while focused fires `click` directly without blur-triggered DOM replacement.
+  - `docs/pa6/l15-rehearsal.md`: updated rehearsal commit list to cover the red-to-green appeal focus fix.
+- **Validation:**
+  - Red run before fix: `npm run e2e -- e2e/appeals.spec.js` exited 1 (`Phúc khảo` button assertion enforced instead of skipped).
+  - Contract suite: `npm run contract` passed **68/68** (including `409 reviews-pending`, Publish `200`, counted latest submission AC→WA, and appeal workflow).
+  - Lint: `npm run lint` clean after removing unused `student1Token`.
+- **Evidence:**
+  - Red evidence: `docs/pa6/l03-red-evidence.md` (commit `a5c0030`)
+  - Fix diff: `src/frontend/src/features/submissions/components/SubmissionRow.js`
+  - Contract checks: `npm run contract` (`68/68` pass)
+  - Rehearsal checklist: `docs/pa6/l15-rehearsal.md`
+  - Remaining staging step: run on staging lab with published deduction to capture synthetic Lab ID, Submission ID, and 2 Appeal IDs (accept/reject) for Tú (#47) and Nam Anh (#46).
+
+## 2026-12-29 — Nam Anh — PA6 candidate verification & handoff (#53)
+
+- **Tools:** Antigravity, Git/GitHub CLI, Node, Docker, and Playwright (Chromium).
+- **Changed:** Branched `docs/pa6-demo-53` from `origin/main` (`6e0d8c4`, post-PR #55), merged prior #46 work (`d2bd70b`) preserving all `AI-LOG.md` entries, upgraded [test/pa6-demo.test.js](test/pa6-demo.test.js) to replay all three F5–F7 cases through the real HTTP server, Docker worker, TA review queue (`GET /api/labs/:labId/queue`), and `/ops?submissionId=` traces, and updated [docs/pa6-demo.md](docs/pa6-demo.md) with the 29 Dec verification results, recent live eval artifacts (`52316074099`, `52317576137`, `52359031602`), W2.2/W3 rule-diff chains, and consolidated PDF permalink table.
+- **Rejected:** Did not call the real Gemini API or modify production code, datasets, or thresholds without Tú's staging/quota approval. Changed Case 2 (F6) from a recursive `pass` to an iterative `Accepted` solution so the real model produces a `violation` with a mandatory exact evidence line that always appears in the TA review queue instead of being 10%-sampled.
+- **Validation:** On `6e0d8c4` + `#46`: `npm run check` passed (ESLint 0, Prettier 0, 92 unit, 68 contract), `npm run e2e` passed (6/6 Chromium), `test/sandbox.test.js` passed (9/9), `test/worker.test.js` passed (1/1), `test/pa6-demo.test.js` passed (1/1 with HTTP→`/ops` and TA queue assertions), and offline `--network none` CLI/Docker checker outputs matched SHA-256 on both `eval/dev` (`00a38f64...`, 102/102) and `eval/custom` (`c53a2472...`, 20/20). Live staging F6 model run, shared-flow `/ops` trace ID, and teammate W2.2/W3 sign-off remain open for 02/01.
