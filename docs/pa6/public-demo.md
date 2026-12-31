@@ -1,0 +1,15 @@
+# PA6 · Bàn giao bản demo Azure · 31/12/2026
+
+| Hạng mục | Đã xác minh |
+| --- | --- |
+| SHA demo | [`0b5621c712324a45cd239fd5337b536a0a7c1acd`](https://github.com/AWAD-26-27/awad-leetkob/commit/0b5621c712324a45cd239fd5337b536a0a7c1acd). [Version](https://leetkob-awad-26-kr.koreacentral.cloudapp.azure.com/api/version) · [Health](https://leetkob-awad-26-kr.koreacentral.cloudapp.azure.com/api/health) · [CI đúng SHA](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52945388745). |
+| Quyết định release | Tú yêu cầu chuyển bản sau cửa sổ PA5. Kiểm CI và image trước khi chuyển lúc 19:49 ICT. Dừng nhận bài, xác nhận hàng đợi rỗng, tạo bản sao SQLite và kiểm `integrity_check = ok` cùng checksum. Xác minh lại HTTPS và toàn bộ smoke rồi lưu PM2. |
+| #52 · Luồng nhiều vai | Admin, TA lớp 6, TA lớp 7 và hai sinh viên lớp 6 đăng nhập qua Chromium. TA lớp 7 nhận `404` ở lab và queue, UI báo bị chặn. Lab tổng hợp **#30** có hai test nhiều dòng. Bài **#554** chuyển `queued → Accepted` và bài **#555** thành `WA`. Bảng điểm chỉ hiện dòng của chính sinh viên. Publish khi còn review trả `409`, sau duyệt và xác nhận trên UI trả `200`. |
+| #52 · Hai đơn phúc khảo | Sinh viên gửi mỗi đơn ngay lần bấm đầu (`201`). TA gõ từng ký tự vào hai ô và kiểm lý do giữ đúng ô. Đơn **#9** bị từ chối, giữ điểm **6 → 6**. Đơn **#10** được chấp nhận, tăng **6 → 8**. Mỗi quyết định gửi một POST `200`. Sau khi tải lại, sinh viên thấy 8 điểm và cả hai lý do. Gửi trùng trả `409`, sinh viên khác trả `404`. |
+| #53 · Model thật | Bài **#554** qua worker Azure. C1 có nguồn `hard_rule`, dòng 7 và không gọi model. C2 có nguồn `model`, trả `violation` với bằng chứng chính xác dòng **6**. TA mở được dòng này trong hàng đợi xét duyệt. Gemini Flash Lite trả HTTP `200`, provider request ID `Y082a4KaM_LM1e8PlJ3e8A0`, 331 token vào / 58 token ra, USD 0 theo meter. |
+| #53 · Trace và eval | Trace `a2cd2aa1-2896-4104-9f43-21078a1aaf3e` nối HTTP, queue, sandbox, hard rules, model và verdict, có đủ liên kết span. [`/ops` theo bài #554](https://leetkob-awad-26-kr.koreacentral.cloudapp.azure.com/ops?submissionId=554) trả `200` với quyền đọc và `401` khi đăng xuất. [Live eval đúng SHA](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52966835926#artifacts) đạt dev 102 cặp và custom 20 cặp, cả hai 100% recall, 0 trừ điểm sai và 0% unsure. |
+| #54 · Video | [Walkthrough PA5 trên YouTube](https://youtu.be/k2pm5TprY2k), kiểm mở không cần đăng nhập. |
+
+Dữ liệu kiểm thử, bài nộp và lý do phúc khảo đều tổng hợp. Dùng lab mới trong buổi demo. Tài khoản theo vai và quyền đọc dashboard được cấp riêng. [Minh chứng xuất từ Azure và CI](../../evidence/pa6/public-demo-0b5621c.json).
+
+Nếu cần rollback, dừng nhận bài, chờ hai worker rút hết hàng đợi, rồi khôi phục cấu hình PM2 riêng đã sao lưu cùng checkout/image PA5 `b66811a`. Giữ SQLite hiện tại khi schema tương thích. Chỉ khôi phục snapshot sau khi đối chiếu các lần ghi mới. Kiểm lại HTTPS, `/api/version`, `/api/health`, worker và `/ops` trước khi lưu cấu hình.

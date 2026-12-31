@@ -1,0 +1,231 @@
+{
+  "sha": "0b5621c712324a45cd239fd5337b536a0a7c1acd",
+  "base": "https://leetkob-awad-26-kr.koreacentral.cloudapp.azure.com",
+  "startedAt": "2026-12-31T12:49:33.275Z",
+  "scope": "Public Azure HTTPS; disposable synthetic lab and identities in two new classes",
+  "environment": {
+    "https": true,
+    "commit": "0b5621c712324a45cd239fd5337b536a0a7c1acd",
+    "health": "healthy",
+    "database": "WAL"
+  },
+  "roles": {
+    "sessions": ["admin", "ta-own-class", "ta-other-class", "student-1", "student-2"],
+    "labels": [
+      "Quản trị viên",
+      "Giảng viên • Lớp 6",
+      "Giảng viên • Lớp 7",
+      "Sinh viên • Lớp 6",
+      "Sinh viên • Lớp 6"
+    ],
+    "classes": [6, 7]
+  },
+  "lab": {
+    "id": 30,
+    "multilineTests": 2,
+    "constraints": ["C1", "C2"],
+    "otherClassLab": 404,
+    "otherClassQueue": 404,
+    "otherClassBrowserDenied": true
+  },
+  "submission": {
+    "id": 554,
+    "wrongId": 555,
+    "queuedViaHttp": 202,
+    "firstVerdict": "Accepted",
+    "secondVerdict": "WA",
+    "browserAutoUpdated": true,
+    "retainedAfterReload": true
+  },
+  "worker": {
+    "c1": {
+      "source": "hard_rule",
+      "verdict": "violation",
+      "evidence": [
+        {
+          "line": 7,
+          "text": "  std::cout << std::min(sum, sum) << \"\\n\";"
+        }
+      ]
+    },
+    "c2": {
+      "source": "model",
+      "verdict": "violation",
+      "evidence": [
+        {
+          "line": 6,
+          "text": "  for (int i = 0; i < n; ++i) { std::cin >> value; sum += value; }"
+        }
+      ],
+      "exact": true,
+      "taUiVisible": true
+    },
+    "ops": {
+      "url": "https://leetkob-awad-26-kr.koreacentral.cloudapp.azure.com/ops?submissionId=554",
+      "http": 200,
+      "signedOut": 401
+    }
+  },
+  "publish": {
+    "pending": 409,
+    "reviewedAndConfirmedInBrowser": 200,
+    "studentOwnRows": [1, 1],
+    "staffRows": 2,
+    "scoresHiddenBefore": true,
+    "scoresVisibleAfter": true,
+    "studentScore": 6
+  },
+  "studentAppeals": {
+    "ids": [9, 10],
+    "firstClick": [201, 201],
+    "duplicate": 409,
+    "crossStudent": 404
+  },
+  "appeals": {
+    "decisions": [
+      {
+        "id": 9,
+        "outcome": "rejected",
+        "reason": "Keep the first deduction",
+        "oldScore": 6,
+        "newScore": 6,
+        "firstClick": 200
+      },
+      {
+        "id": 10,
+        "outcome": "accepted",
+        "reason": "Restore two points",
+        "oldScore": 6,
+        "newScore": 8,
+        "firstClick": 200
+      }
+    ],
+    "onePostPerButton": true,
+    "twoReasonsTypedInOwnFields": true,
+    "afterStudentReload": {
+      "score": 8,
+      "bothReasonsVisible": true
+    }
+  },
+  "completedAt": "2026-12-31T12:49:56.380Z",
+  "trace": {
+    "id": 554,
+    "traceId": "a2cd2aa1-2896-4104-9f43-21078a1aaf3e",
+    "traceStages": ["http", "queue", "sandbox", "hard-rules", "model", "save-verdict", "worker"],
+    "parentSpanLinksValid": true,
+    "modelCalls": [
+      {
+        "constraintCode": "C2",
+        "providerRequestId": "Y082a4KaM_LM1e8PlJ3e8A0",
+        "model": "gemini-3.5-flash-lite",
+        "status": "ok",
+        "latencyMs": 1252,
+        "promptTokens": 331,
+        "completionTokens": 58,
+        "costUsd": 0
+      }
+    ],
+    "history": [
+      {
+        "name": "http",
+        "durationMs": 1,
+        "status": 202,
+        "spanId": "91f10555-d460-46b6-8d7b-d81c02d162a1",
+        "parentSpanId": null
+      },
+      {
+        "name": "queue",
+        "durationMs": 81,
+        "spanId": "9051888c-8ffd-4211-89df-1699a75b39cd",
+        "parentSpanId": "91f10555-d460-46b6-8d7b-d81c02d162a1"
+      },
+      {
+        "name": "sandbox",
+        "durationMs": 2283,
+        "status": "ok",
+        "spanId": "cf7baebf-c637-429c-bad2-d8c289c7759c",
+        "parentSpanId": "187922ee-8cea-48c5-a5eb-7fc5e175cc02"
+      },
+      {
+        "name": "hard-rules",
+        "durationMs": 11,
+        "status": "ok",
+        "spanId": "f41d217e-7579-4b9e-89c8-eb33870ea516",
+        "parentSpanId": "187922ee-8cea-48c5-a5eb-7fc5e175cc02"
+      },
+      {
+        "name": "model",
+        "durationMs": 1252,
+        "status": "ok",
+        "providerHttpStatus": 200,
+        "spanId": "c93114a8-2ccf-4906-9691-174e57dc8658",
+        "parentSpanId": "187922ee-8cea-48c5-a5eb-7fc5e175cc02"
+      },
+      {
+        "name": "save-verdict",
+        "durationMs": 12,
+        "status": "ok",
+        "spanId": "4b37a76e-9548-43f9-974e-e00b1e2fec95",
+        "parentSpanId": "187922ee-8cea-48c5-a5eb-7fc5e175cc02"
+      },
+      {
+        "name": "worker",
+        "durationMs": 3593,
+        "status": "ok",
+        "spanId": "187922ee-8cea-48c5-a5eb-7fc5e175cc02",
+        "parentSpanId": "9051888c-8ffd-4211-89df-1699a75b39cd"
+      }
+    ]
+  },
+  "release": {
+    "decision": "GO after five-role Chromium and live worker smoke",
+    "codeSha": "0b5621c712324a45cd239fd5337b536a0a7c1acd",
+    "previousSha": "b66811a44e51c1a074670779dab2ed3a3964c60e",
+    "switchedAtUtc": "2026-12-31T12:49:17Z",
+    "pm2Persisted": true,
+    "sandboxImage": "sha256:519700c3de56cb0797ba1cfc42b684fc2e9b278a627be80cbb6385aaaedab4c3",
+    "snapshotIntegrity": "ok",
+    "snapshotSha256": "22ac50e29ce0b4fda8fefeb95e91821e261b119af6c5dbc004b4e1aa3d5af4d6"
+  },
+  "eval": {
+    "commit": "0b5621c712324a45cd239fd5337b536a0a7c1acd",
+    "passed": true,
+    "datasets": [
+      {
+        "name": "dev",
+        "calls": 48,
+        "retries": 1,
+        "confirmed": 47,
+        "scorerExit": 0,
+        "pairs": 102,
+        "missing": 0,
+        "wrongful": 0,
+        "recall": 1,
+        "unsureRate": 0,
+        "httpErrors": {
+          "503": 1
+        },
+        "timeouts": 0,
+        "costUsd": 0
+      },
+      {
+        "name": "custom",
+        "calls": 10,
+        "retries": 0,
+        "confirmed": 10,
+        "scorerExit": 0,
+        "pairs": 20,
+        "missing": 0,
+        "wrongful": 0,
+        "recall": 1,
+        "unsureRate": 0,
+        "httpErrors": {},
+        "timeouts": 0,
+        "costUsd": 0
+      }
+    ],
+    "run": "https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52966835926",
+    "scope": "Repository dev/custom"
+  },
+  "video": "https://youtu.be/k2pm5TprY2k"
+}

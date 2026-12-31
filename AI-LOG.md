@@ -852,3 +852,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - **Changed:** Added a two-appeal keyboard regression before changing the UI (`671e8e2`). Moved the appeal card to `LabAppealCard.js` and gave each reason field an ID based on its appeal ID, so the existing renderer restores focus to the same field.
 - **Rejected:** A test that only fills an input in one step misses the focus change between keystrokes. The regression types one character at a time and checks both fields before posting.
 - **Verification:** The regression on `4287d0c` failed with `K` in place of `Keep the deduction`. With the fix, both decisions sent one POST `200`, preserved their own reasons after reload and produced the expected scores (reject `6 → 6`, accept `6 → 8`). Local checks passed with 92 unit, 71 contract and 7 E2E tests. [Handoff and rehearsal steps](docs/pa6/handoff-drafts.md#l03--phúc-khảo-phía-ta--31122026)
+
+## 2026-12-31 · PA6 · Azure demo and submission evidence
+
+- **Tool:** OpenAI Codex, GitHub Actions, SSH, Node.js and Chromium.
+- **Changed:** Staged and switched Azure to `0b5621c` after Tú authorized the PA6 release. Backed up SQLite, checked integrity and checksum, and saved PM2 after the public smoke succeeded. Recorded the synthetic lab, submissions, appeals, trace and exact-SHA eval in the [demo handoff](docs/pa6/public-demo.md).
+- **Rejected:** Used a new synthetic class and lab for rehearsal to avoid affecting the PA5 marking data. Reused the existing Free-tier model configuration and did not use a load run for the one-submission live smoke.
+- **Verification:** Public HTTPS reported the expected SHA and healthy WAL database. Five Chromium role sessions passed. Submission #554 made one Gemini call, got HTTP `200`, and exposed exact C2 evidence to the TA. Both appeal reasons persisted and the student's score changed from 6 to 8. The [exact-SHA dev/custom eval](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/52966835926) passed.

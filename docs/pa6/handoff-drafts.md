@@ -53,3 +53,7 @@ Cập nhật bàn giao PA6 từ Tường (phạm vi L01–L04, phần sản ph�
 - Nhánh `fix/pa6-ta-appeal-reason` gán ID theo từng đơn để UI đặt lại focus vào đúng ô. Bài kiểm Chromium gõ từng ký tự vào cả hai ô, giữ lý do riêng và kiểm đúng một POST `200` cho mỗi nút.
 - Fixture cục bộ dùng lab #1, bài nộp #1 và đơn #1/#2. Từ chối giữ điểm `6 → 6`, chấp nhận tăng `6 → 8`. TA tải lại vẫn thấy cả hai lý do và API sinh viên trả điểm 8.
 - Khi tổng duyệt trên SHA demo, dùng lab tổng hợp có hai khoản trừ đã công bố. Gõ hai lý do trước khi bấm nút, kiểm focus và nội dung ở từng ô, rồi từ chối một đơn và chấp nhận đơn còn lại. Lưu SHA, lab/bài nộp, hai mã đơn và điểm trước/sau để Tú đưa vào biên bản nghiệm thu.
+
+## Nghiệm thu trên bản demo công khai
+
+Lab **#30**, bài **#554** (`Accepted`) và **#555** (`WA`), phúc khảo **#9** bị từ chối và **#10** được chấp nhận. Hai quyết định gửi một lần, dữ liệu còn sau reload. Bản ghi [nghiệm thu Azure](public-demo.md) có đủ năm vai, SHA, trace model thật và permalink eval cho Nam Anh và Tú.

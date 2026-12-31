@@ -167,3 +167,7 @@ Open `/ops?submissionId=<id>` on the demo host with `grader` Basic auth (never c
 1. [ee847b5](https://github.com/AWAD-26-27/awad-leetkob/commit/ee847b5) — AST hard-rule short-circuit and exact-line evidence validation.
 2. [85a1955](https://github.com/AWAD-26-27/awad-leetkob/commit/85a1955) — atomic per-lab quota reservation and `lab_call_cap` guardrail fallback reason.
 3. [e7e87b6](https://github.com/AWAD-26-27/awad-leetkob/commit/e7e87b6) — ownership prompt correction resolving the PA4 `resource_lifetime` false positive.
+
+## Nghiệm thu trên Azure ngày 31/12/2026
+
+[Handoff bản demo công khai](pa6/public-demo.md) ghi SHA `0b5621c`, lab #30, bài #554, provider request ID, bằng chứng C2 dòng 6 từ cửa sổ TA, trace `/ops` và artefact eval dev/custom chạy trên chính SHA triển khai.
