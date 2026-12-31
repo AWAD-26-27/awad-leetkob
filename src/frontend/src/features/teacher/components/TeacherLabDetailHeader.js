@@ -91,6 +91,17 @@ export function TeacherLabDetailHeader({
             { variant: isPublished ? 'success' : 'warning' },
             isPublished ? '✓ Đã công bố' : 'Bản nháp',
           ),
+          labDetails?.deadlineAt &&
+            h(
+              Badge,
+              {
+                variant: new Date(labDetails.deadlineAt) <= new Date() ? 'danger' : 'info',
+                style: { fontSize: '11.5px', fontWeight: '600' },
+              },
+              `⏰ Hạn nộp: ${new Date(labDetails.deadlineAt).toLocaleString('vi-VN')}${
+                new Date(labDetails.deadlineAt) <= new Date() ? ' (Đã quá hạn)' : ''
+              }`,
+            ),
         ),
         h(
           'div',

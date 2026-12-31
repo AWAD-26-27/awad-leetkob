@@ -251,9 +251,19 @@ export function createLabController(db, labModel, reviewModel) {
         return problem(res, 404, 'not-found', 'No such lab');
       }
 
-      if (!isStaff(req.user, lab.classId)) {
+      const staff = isStaff(req.user, lab.classId);
+      const isEnrolledStudent =
+        req.user.role === 'student' &&
+        (req.user.classId === lab.classId ||
+          Boolean(
+            db
+              .prepare('SELECT 1 FROM enrollments WHERE user_id = ? AND class_id = ?')
+              .get(req.user.id, lab.classId),
+          ));
+      if (!staff && !isEnrolledStudent) {
         return problem(res, 404, 'not-found', 'No such lab');
       }
+      const showDeductions = staff || Boolean(lab.publishedAt);
 
       const qStudents = db.prepare(`
         SELECT DISTINCT u.id, u.username, u.name
@@ -262,7 +272,9 @@ export function createLabController(db, labModel, reviewModel) {
         WHERE u.role = 'student' AND (u.class_id = ? OR e.class_id = ?)
         ORDER BY u.name ASC
       `);
-      const students = qStudents.all(lab.classId, lab.classId);
+      const students = staff
+        ? qStudents.all(lab.classId, lab.classId)
+        : db.prepare('SELECT id, username, name FROM users WHERE id = ?').all(req.user.id);
 
       const qSubmissions = db.prepare(`
         SELECT id, status, judge_verdict as judgeVerdict, judge_detail as judgeDetail,
@@ -298,45 +310,60 @@ export function createLabController(db, labModel, reviewModel) {
           };
         }
 
-        const latest = subs[0];
-        const cvs = qVerdicts.all(latest.id);
-
-        let totalDeductions = 0;
-        const appliedDeductions = [];
-
-        for (const cv of cvs) {
-          if (cv.verdict === 'violation' && cv.reviewStatus !== 'overturned') {
-            totalDeductions += Number(cv.deduction || 0);
-            appliedDeductions.push({
-              code: cv.code,
-              text: cv.text,
-              deduction: Number(cv.deduction || 0),
-              status: cv.reviewStatus,
-            });
+        const submissionSummaries = subs.map((sub) => {
+          const cvs = qVerdicts.all(sub.id);
+          let subDeductions = 0;
+          const subApplied = [];
+          if (showDeductions) {
+            for (const cv of cvs) {
+              if (cv.verdict === 'violation' && cv.reviewStatus !== 'overturned') {
+                subDeductions += Number(cv.deduction || 0);
+                subApplied.push({
+                  code: cv.code,
+                  text: cv.text,
+                  deduction: Number(cv.deduction || 0),
+                  status: cv.reviewStatus,
+                });
+              }
+            }
+            if (cvs.length === 0 && sub.verdict === 'violation' && sub.decision === 'confirm') {
+              subDeductions += 2;
+              subApplied.push({
+                code: 'C1',
+                text: 'Vi phạm quy ước',
+                deduction: 2,
+                status: 'confirmed',
+              });
+            }
           }
-        }
+          let subScore = null;
+          if (showDeductions && sub.status === 'judged' && sub.judgeVerdict === 'Accepted') {
+            subScore = Math.max(0, 10 - subDeductions);
+          } else if (showDeductions && sub.status === 'judged') {
+            subScore = 0;
+          }
+          return {
+            id: sub.id,
+            status: sub.status,
+            judgeVerdict: sub.judgeVerdict,
+            createdAt: sub.createdAt,
+            score: subScore,
+            totalDeductions: subDeductions,
+            deductions: subApplied,
+          };
+        });
 
-        if (cvs.length === 0 && latest.verdict === 'violation' && latest.decision === 'confirm') {
-          totalDeductions += 2;
-          appliedDeductions.push({
-            code: 'C1',
-            text: 'Vi phạm quy ước',
-            deduction: 2,
-            status: 'confirmed',
-          });
-        }
-
-        let score = 0;
-        if (latest.status === 'judged' && latest.judgeVerdict === 'Accepted') {
-          score = Math.max(0, 10 - totalDeductions);
-        } else if (latest.status === 'judged') {
-          score = 0;
-        } else {
-          score = null;
-        }
+        const latest = subs[0];
+        const latestSummary = submissionSummaries[0];
+        const cvs = qVerdicts.all(latest.id);
+        const totalDeductions = latestSummary.totalDeductions;
+        const appliedDeductions = latestSummary.deductions;
+        const score = latestSummary.score;
 
         let reviewStatus = 'clean';
-        if (cvs.some((c) => c.verdict === 'violation' && c.reviewStatus === 'pending')) {
+        if (!showDeductions) {
+          reviewStatus = 'pending';
+        } else if (cvs.some((c) => c.verdict === 'violation' && c.reviewStatus === 'pending')) {
           reviewStatus = 'pending';
         } else if (appliedDeductions.length > 0) {
           reviewStatus = 'confirmed';
@@ -358,6 +385,7 @@ export function createLabController(db, labModel, reviewModel) {
           deductions: appliedDeductions,
           totalDeductions,
           reviewStatus,
+          submissions: submissionSummaries,
         };
       });
 

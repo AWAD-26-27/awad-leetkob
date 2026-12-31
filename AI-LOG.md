@@ -796,12 +796,6 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Rejected a checker change because all four cases already returned `unsure` with empty evidence. The first version of the wrong-line control used a local identifier that the sanitizer masks. Replaced it with a return statement so the control isolates the line number.
 - Each focused test passed on the existing checker. The local `npm run check` passed with 92 unit and 68 contract tests. The combined candidate uses the existing dev and custom datasets, scorer and Gemini Free tier CI budget. [PR checks](https://github.com/AWAD-26-27/awad-leetkob/pull/44/checks)
 
-## 2026-12-27 — Nam Anh — PA6 rehearsal (#46)
-
-- Codex used Git, GitHub Actions logs and artifacts, PowerShell, Node and Docker. Added the [handoff](docs/pa6-demo.md) and an opt-in three-submission worker replay.
-- Rejected treating scripted responses as live TA evidence or attributing archived PR metrics to the deployed SHA. Left production settings, labels and gates unchanged.
-- Local checks passed (92 unit, 68 contract, nine Docker controls and the replay). Offline CLI and Docker predictions matched. The unchanged scorer failed offline at 40.5% recall and 46.1% unsure. Staging IDs and final live evaluation remain open.
-
 ## 2026-12-27 · Tường · PA6 L02/L03 browser regression and handoff brief
 
 - Tools: Antigravity, Git, Node 22 and Playwright (Chromium).
@@ -809,6 +803,12 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - Rejected: Kept `eval/`, `test/`, scorers, and `SubmissionRow.js` unchanged because no bug reproduced in the focused appeal check on the baseline. Also avoided running `prettier --write .` globally due to Windows CRLF checkout line endings.
 - Verification: `npm run lint` passed (0 errors), unit tests passed, contract tests passed (68/68), and `npm run e2e` passed (6/6 in Chromium, 14.9s). First E2E draft failed because student navigation used `#/labs/1` directly instead of `#student-class-tab-labs` -> `.student-enter-lab-btn`; fixed and re-ran green.
 
+
+## 2026-12-27 — Nam Anh — PA6 rehearsal (#46)
+
+- Codex used Git, GitHub Actions logs and artifacts, PowerShell, Node and Docker. Added the [handoff](docs/pa6-demo.md) and an opt-in three-submission worker replay.
+- Rejected treating scripted responses as live TA evidence or attributing archived PR metrics to the deployed SHA. Left production settings, labels and gates unchanged.
+- Local checks passed (92 unit, 68 contract, nine Docker controls and the replay). Offline CLI and Docker predictions matched. The unchanged scorer failed offline at 40.5% recall and 46.1% unsure. Staging IDs and final live evaluation remain open.
 
 ## 2026-12-28 · Tú · PA6 staging và bàn giao #47
 
@@ -845,3 +845,10 @@ Tại baseline `55a5c30`, test `it refuses while reviews are pending` trong [pub
 - **Changed:** Branched `docs/pa6-demo-53` from `origin/main` (`6e0d8c4`, post-PR #55), merged prior #46 work (`d2bd70b`) preserving all `AI-LOG.md` entries, upgraded [test/pa6-demo.test.js](test/pa6-demo.test.js) to replay all three F5–F7 cases through the real HTTP server, Docker worker, TA review queue (`GET /api/labs/:labId/queue`), and `/ops?submissionId=` traces, and updated [docs/pa6-demo.md](docs/pa6-demo.md) with the 29 Dec verification results, recent live eval artifacts (`52316074099`, `52317576137`, `52359031602`), W2.2/W3 rule-diff chains, and consolidated PDF permalink table.
 - **Rejected:** Did not call the real Gemini API or modify production code, datasets, or thresholds without Tú's staging/quota approval. Changed Case 2 (F6) from a recursive `pass` to an iterative `Accepted` solution so the real model produces a `violation` with a mandatory exact evidence line that always appears in the TA review queue instead of being 10%-sampled.
 - **Validation:** On `6e0d8c4` + `#46`: `npm run check` passed (ESLint 0, Prettier 0, 92 unit, 68 contract), `npm run e2e` passed (6/6 Chromium), `test/sandbox.test.js` passed (9/9), `test/worker.test.js` passed (1/1), `test/pa6-demo.test.js` passed (1/1 with HTTP→`/ops` and TA queue assertions), and offline `--network none` CLI/Docker checker outputs matched SHA-256 on both `eval/dev` (`00a38f64...`, 102/102) and `eval/custom` (`c53a2472...`, 20/20). Live staging F6 model run, shared-flow `/ops` trace ID, and teammate W2.2/W3 sign-off remain open for 02/01.
+
+## 2026-12-31 · PA6 · TA appeal reason focus
+
+- **Tool:** OpenAI Codex with Git, Node.js 22 and Playwright Chromium.
+- **Changed:** Added a two-appeal keyboard regression before changing the UI (`671e8e2`). Moved the appeal card to `LabAppealCard.js` and gave each reason field an ID based on its appeal ID, so the existing renderer restores focus to the same field.
+- **Rejected:** A test that only fills an input in one step misses the focus change between keystrokes. The regression types one character at a time and checks both fields before posting.
+- **Verification:** The regression on `4287d0c` failed with `K` in place of `Keep the deduction`. With the fix, both decisions sent one POST `200`, preserved their own reasons after reload and produced the expected scores (reject `6 → 6`, accept `6 → 8`). Local checks passed with 92 unit, 71 contract and 7 E2E tests. [Handoff and rehearsal steps](docs/pa6/handoff-drafts.md#l03--phúc-khảo-phía-ta--31122026)

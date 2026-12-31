@@ -1,5 +1,5 @@
 import { h } from '../../../lib/react.js';
-import { Button } from '../../../components/ui/index.js';
+import { Badge, Button } from '../../../components/ui/index.js';
 
 export function StudentLabCard({ lab, submissions = [], onSelectLab }) {
   const labSubmissions = submissions.filter((s) => s.labId === lab.id);
@@ -126,6 +126,21 @@ export function StudentLabCard({ lab, submissions = [], onSelectLab }) {
         },
         lab.statement || 'Không có mô tả chi tiết.',
       ),
+      lab.deadlineAt &&
+        h(
+          'div',
+          { style: { marginTop: '8px' } },
+          h(
+            Badge,
+            {
+              variant: new Date(lab.deadlineAt) <= new Date() ? 'danger' : 'info',
+              style: { fontSize: '11.5px', fontWeight: '600' },
+            },
+            `⏰ Hạn nộp: ${new Date(lab.deadlineAt).toLocaleString('vi-VN')}${
+              new Date(lab.deadlineAt) <= new Date() ? ' (Đã quá hạn)' : ''
+            }`,
+          ),
+        ),
     ),
     h(
       'div',

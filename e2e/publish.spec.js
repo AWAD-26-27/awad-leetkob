@@ -7,9 +7,11 @@ test('a TA reviews the pending submission, then publishes the lab', async ({ pag
   await page.getByLabel('Signed in as').selectOption('ta_a');
 
   const publish = page.getByRole('button', { name: 'Publish grades' });
+  await page.getByRole('button', { name: /stu1.*Xem chi tiết/ }).click();
   await page.getByRole('button', { name: 'Confirm stu1' }).click();
   await expect(page.getByRole('status')).toHaveText('Reviewed submission 1');
 
   await publish.click();
+  await page.getByRole('button', { name: 'Xác nhận công bố' }).click();
   await expect(page.getByRole('status')).toHaveText(/^Published at /);
 });

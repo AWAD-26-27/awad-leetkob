@@ -44,3 +44,12 @@ Cập nhật bàn giao PA6 từ Tường (phạm vi L01–L04, phần sản ph�
 - **Kiểm local hiện tại:** `npm run lint` pass, unit pass, contract `68/68` pass, `npm run e2e` `6/6` pass (Chromium, 14.9s).
 - **Còn thiếu / cần retry:** `<ghi rõ sau khi chạy staging — hiện còn chờ staging ID cho L01/L02/L03>`.
 ```
+
+## L03 · Phúc khảo phía TA · 31/12/2026
+
+[#52](https://github.com/AWAD-26-27/awad-leetkob/issues/52) · [PR #59](https://github.com/AWAD-26-27/awad-leetkob/pull/59) · [Regression trước bản sửa](https://github.com/AWAD-26-27/awad-leetkob/commit/671e8e2)
+
+- Trên `main` `4287d0c`, khi hai đơn cùng chờ, gõ `Keep the deduction` vào đơn #1 chỉ giữ lại `K` ở ô đó. Sau khi nhập ký tự đầu, UI đặt focus vào ô có cùng placeholder của đơn kia.
+- Nhánh `fix/pa6-ta-appeal-reason` gán ID theo từng đơn để UI đặt lại focus vào đúng ô. Bài kiểm Chromium gõ từng ký tự vào cả hai ô, giữ lý do riêng và kiểm đúng một POST `200` cho mỗi nút.
+- Fixture cục bộ dùng lab #1, bài nộp #1 và đơn #1/#2. Từ chối giữ điểm `6 → 6`, chấp nhận tăng `6 → 8`. TA tải lại vẫn thấy cả hai lý do và API sinh viên trả điểm 8.
+- Khi tổng duyệt trên SHA demo, dùng lab tổng hợp có hai khoản trừ đã công bố. Gõ hai lý do trước khi bấm nút, kiểm focus và nội dung ở từng ô, rồi từ chối một đơn và chấp nhận đơn còn lại. Lưu SHA, lab/bài nộp, hai mã đơn và điểm trước/sau để Tú đưa vào biên bản nghiệm thu.
