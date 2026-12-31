@@ -1,9 +1,9 @@
 import { h, useState, useEffect } from '../../../lib/react.js';
-import { Badge, Button, Input } from '../../../components/ui/index.js';
+import { Badge } from '../../../components/ui/index.js';
 import { Callout, EmptyState } from '../../../components/feedback/index.js';
 import { getLabAppeals, decideAppeal } from '../api/index.js';
 import { useToast } from '../../../providers/ToastProvider.js';
-import { formatTime } from '../../../utils/formatTime.js';
+import { LabAppealCard } from './LabAppealCard.js';
 
 export function LabAppealsTab({ labId, onDecision }) {
   const { toast } = useToast();
@@ -138,131 +138,16 @@ export function LabAppealsTab({ labId, onDecision }) {
         h(
           'div',
           { style: { padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' } },
-          group.items.map((a) => {
-            const isPending = a.status === 'pending';
-            const statusVariant =
-              a.status === 'accepted' ? 'success' : a.status === 'rejected' ? 'danger' : 'warning';
-
-            return h(
-              'div',
-              {
-                key: a.id,
-                style: {
-                  padding: '14px 16px',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: '8px',
-                  backgroundColor: '#ffffff',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '8px',
-                },
-              },
-              h(
-                'div',
-                {
-                  style: {
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: '8px',
-                    flexWrap: 'wrap',
-                  },
-                },
-                h(
-                  'div',
-                  { style: { fontWeight: '600', fontSize: '13.5px', color: '#0f172a' } },
-                  `Phúc khảo #${a.id} · Khoản trừ #${a.deductionId}`,
-                  a.constraintCode && ` · Rule ${a.constraintCode}`,
-                  a.deduction !== undefined && ` (-${a.deduction}đ)`,
-                ),
-                h(Badge, { variant: statusVariant }, a.status.toUpperCase()),
-              ),
-              a.constraintText &&
-                h(
-                  'div',
-                  { style: { fontSize: '12.5px', color: '#64748b' } },
-                  h('strong', null, 'Ràng buộc: '),
-                  a.constraintText,
-                ),
-              h(
-                'div',
-                { style: { fontSize: '13px', color: '#334155' } },
-                h('strong', null, 'Lý do sinh viên: '),
-                a.reason,
-              ),
-              a.createdAt &&
-                h(
-                  'div',
-                  { style: { fontSize: '12px', color: '#94a3b8' } },
-                  `Gửi lúc: ${formatTime(a.createdAt)}`,
-                ),
-              a.decisionReason &&
-                h(
-                  'div',
-                  {
-                    style: {
-                      fontSize: '12.5px',
-                      color: '#475569',
-                      backgroundColor: '#f8fafc',
-                      padding: '8px 10px',
-                      borderRadius: '6px',
-                    },
-                  },
-                  h('strong', null, 'Quyết định: '),
-                  a.decisionReason,
-                  a.decidedBy && ` (bởi #${a.decidedBy}`,
-                  a.decidedAt && ` lúc ${formatTime(a.decidedAt)}`,
-                  a.decidedBy && ')',
-                  a.oldScore !== undefined &&
-                    a.newScore !== undefined &&
-                    ` · Điểm: ${a.oldScore} → ${a.newScore}`,
-                ),
-              isPending &&
-                h(
-                  'div',
-                  {
-                    style: {
-                      display: 'flex',
-                      gap: '8px',
-                      alignItems: 'flex-end',
-                      flexWrap: 'wrap',
-                      marginTop: '4px',
-                    },
-                  },
-                  h(
-                    'div',
-                    { style: { flex: '1 1 240px' } },
-                    h(Input, {
-                      placeholder: 'Nhập lý do chấp nhận hoặc từ chối...',
-                      value: reasons[a.id] || '',
-                      onInput: (e) => setReasons((prev) => ({ ...prev, [a.id]: e.target.value })),
-                    }),
-                  ),
-                  h(
-                    Button,
-                    {
-                      size: 'sm',
-                      variant: 'primary',
-                      loading: submittingId === a.id,
-                      disabled: submittingId === a.id,
-                      onClick: () => handleDecision(a.id, 'accepted'),
-                    },
-                    '✓ Chấp nhận',
-                  ),
-                  h(
-                    Button,
-                    {
-                      size: 'sm',
-                      variant: 'danger',
-                      loading: submittingId === a.id,
-                      disabled: submittingId === a.id,
-                      onClick: () => handleDecision(a.id, 'rejected'),
-                    },
-                    '✕ Từ chối',
-                  ),
-                ),
-            );
-          }),
+          group.items.map((appeal) =>
+            h(LabAppealCard, {
+              key: appeal.id,
+              appeal,
+              reason: reasons[appeal.id] || '',
+              submitting: submittingId === appeal.id,
+              onReasonChange: (reason) => setReasons((prev) => ({ ...prev, [appeal.id]: reason })),
+              onDecision: (outcome) => handleDecision(appeal.id, outcome),
+            }),
+          ),
         ),
       );
     }),
