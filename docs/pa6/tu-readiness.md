@@ -39,6 +39,14 @@ Ngày kiểm 28/12/2026 (ICT). Phạm vi [issue #47](https://github.com/AWAD-26-
 
 **Quyết định hiện tại của đợt chuẩn bị là chưa chuyển Azure sang PA6.** Trong cửa sổ chấm, chỉ chạy ứng viên trên staging. Sau khi hết cửa sổ, Tú hoặc người giữ quyền release phải duyệt bản SHA cụ thể, backup, model/quota, tài khoản và điều kiện rollback. Ghi người duyệt, giờ và URL trước khi tính W4.2. Sau chuyển bản, đối chiếu HTTPS, health, SHA, năm vai, worker chạy một bài mới và `/ops`; nếu sai SHA, health hay smoke thì dừng chuyển và khôi phục.
 
+## W4.3 · Tự tạo VM Korea Central
+
+Tú xác nhận đã trực tiếp tạo VM Azure ở Korea Central ngày **25/11/2026**. Tú giữ thao tác cấp tài nguyên trong tài khoản của mình để kiểm soát cấu hình và việc sử dụng **100 USD Azure credit** từ GitHub Student Developer Pack.
+
+Ban đầu nhóm dùng East Asia vì cấu hình cần thiết khả dụng tại thời điểm đó. Khi lập kế hoạch duy trì deployment đến hết mốc chấm **30/12** và qua buổi vấn đáp, Tú rà các region có loại VM và lựa chọn ổ đĩa phù hợp để tối ưu chi phí. Tú đã hỏi AI về chi phí East Asia và Korea Central trong quá trình cân nhắc. Metadata của VM đang dùng xác nhận Korea Central, loại máy `Standard_B2ls_v2`, OS disk **30 GB `StandardSSD_LRS`** và không có data disk.
+
+**Phạm vi `Tool: none` là thao tác trực tiếp tạo VM.** Sau khi tạo xong, lúc **18:06 ICT ngày 25/11**, Tú báo đã có VM Korea Central và yêu cầu Codex kết nối. Codex tiếp quản từ SSH, clone repo, cài runtime, triển khai web/worker và chạy kiểm chứng sandbox. [Log bàn giao PA3](https://github.com/AWAD-26-27/awad-leetkob/commit/a5503ad) · [Kết quả trên Korea Central](https://github.com/AWAD-26-27/awad-leetkob/blob/0b5621c712324a45cd239fd5337b536a0a7c1acd/PA3.md#L14-L22) · [Issue #61](https://github.com/AWAD-26-27/awad-leetkob/issues/61).
+
 ## L14 · Checklist trước khi nộp
 
 1. Điền điểm F1–F11 và W1.1–W4.3 từ tổng duyệt. Chỉ ghi mức Full khi chạy được bằng backend thật và đúng vai theo rubric. Ghi rõ lượt nào là fixture hoặc live và phần nào sẽ trình bày.
@@ -52,7 +60,7 @@ Ngày kiểm 28/12/2026 (ICT). Phạm vi [issue #47](https://github.com/AWAD-26-
 | 0–1 | Tú | Mở `/api/version` và `git log -1`. Nêu snapshot/rollback, CI đúng SHA và quyền quyết định release. |
 | 1–6 | Tường | Admin và hai TA, tạo lab mới. Hai sinh viên nộp; kiểm polling, reload, quyền lớp khác, pending review, Publish, hai nhánh appeal. Dùng [kịch bản Tường](l15-rehearsal.md); ghi lab, hai bài, hai appeal và kết quả thực tế. |
 | 6–8 | Nam Anh | Mở trace của bài vừa nộp. Cho thấy sandbox, hard rule, model và fallback, sau đó CLI/gate và SLO. Dùng [chỉ mục Nam Anh](../pa6-demo.md); ghi trace và provider request ID nếu lượt live thành công. |
-| 8–12 | Nhóm | Tường trình bày thay đổi và review. Tú trình bày W2.1/W4.2. Nam Anh trình bày rule, lần CI đỏ và guardrail. W4.3 chỉ ghi sau khi một thành viên xác nhận việc mình thật sự làm thủ công và lý do. |
+| 8–12 | Nhóm | Tường trình bày thay đổi và review. Tú trình bày W2.1/W4.2. Nam Anh trình bày rule, lần CI đỏ và guardrail. Tú trình bày [W4.3](#w43--tự-tạo-vm-korea-central) và mốc bàn giao VM cho Codex. |
 
 - Tú luyện ba commit [09d9539](https://github.com/AWAD-26-27/awad-leetkob/commit/09d9539) (gates đỏ/xanh PA2), [65acd70](https://github.com/AWAD-26-27/awad-leetkob/commit/65acd70) (live eval bắt buộc), [b66811a](https://github.com/AWAD-26-27/awad-leetkob/commit/b66811a) (tích hợp PA5, tag và deploy). PA2 có [CI đỏ](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/42751983807) và [CI xanh](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/42755020550), nhưng nguồn hiện có chỉ xác nhận lỗi đã tồn tại. W2.2 có chuỗi tốt hơn tại [#24](https://github.com/AWAD-26-27/awad-leetkob/pull/24), từ sửa autosave có Codex sang [lint format đỏ](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/45652212433), rồi [commit sửa](https://github.com/AWAD-26-27/awad-leetkob/commit/e941a94) và [CI xanh](https://github.com/AWAD-26-27/awad-leetkob/actions/runs/45652404260).
 - Việc tổng duyệt nhóm vẫn theo hai mốc 03–04/01 và 06/01. Lượt staging ở trên đã kiểm một phần kỹ thuật trước buổi nhóm. L12 tạm hoãn vì chưa có hai lượt staging live cùng quota để so sánh; [số đo PA5](https://github.com/AWAD-26-27/awad-leetkob/releases/download/pa5/RESULT.md) vẫn là mốc lịch sử.
